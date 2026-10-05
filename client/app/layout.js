@@ -12,6 +12,10 @@ export const metadata = {
   title: "Ebooks by Manik! | Technical E-Books",
   description:
     "Practical Microsoft Dynamics 365 CE, Dataverse and Power Platform e-books by Manikya Sohane.",
+  icons: {
+    icon: "/ebooks-by-manik-logo.png",
+    apple: "/ebooks-by-manik-logo.png",
+  },
 };
 
 export default function RootLayout({ children }) {
