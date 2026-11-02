@@ -26,6 +26,12 @@ export default function EbookShowcase({ showAll = false }) {
     return () => { active = false; clearTimeout(timer); controller.abort(); };
   }, [attempt]);
 
+  useEffect(() => {
+    if (status !== "ready" || !window.location.hash) return;
+    const target = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+    target?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [status, ebooks]);
+
   return (
     <section className="w-full">
       <div className="mx-auto max-w-7xl">

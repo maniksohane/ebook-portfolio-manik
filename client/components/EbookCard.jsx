@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { BookOpen } from "lucide-react";
 import RazorpayCheckout from "./RazorpayCheckout";
+import EbookShare from "./EbookShare";
+import { ebookAnchor } from "../lib/ebookShare.mjs";
 
 const DESCRIPTION_PREVIEW_LENGTH = 190;
 
@@ -25,7 +27,7 @@ export default function EbookCard({ ebook }) {
   const descriptionId = `ebook-description-${ebook.id}`;
 
   return (
-    <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03]">
+    <article id={ebookAnchor(ebook)} className="flex h-full min-w-0 scroll-mt-24 flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] transition-shadow duration-500 target:ring-2 target:ring-blue-400 target:shadow-[0_0_45px_rgba(59,130,246,0.28)]">
       <div className="aspect-[3/4] w-full shrink-0 overflow-hidden border-b border-white/10 bg-[#101418]">
         {showCover ? (
           <img
@@ -83,7 +85,10 @@ export default function EbookCard({ ebook }) {
             </p>
           </div>
 
-          <RazorpayCheckout ebook={ebook} />
+          <div className="flex flex-wrap justify-end gap-2">
+            <EbookShare ebook={ebook} />
+            <RazorpayCheckout ebook={ebook} />
+          </div>
         </div>
       </div>
     </article>
