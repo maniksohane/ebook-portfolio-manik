@@ -85,6 +85,7 @@ test("cover endpoints enforce admin auth, accept binary uploads and safely repor
     express, "../middleware/auth": auth, "../controllers/coverController": controller,
     "../controllers/deleteEbookController": { deleteEbook: unused },
     "../controllers/ebookController": { createEbook: unused, listAdminEbooks: unused, updateEbook: unused, createUploadUrl: unused },
+    "../controllers/consultingController": { createConsultingAgreement: unused, getAdminConsultingAgreements: unused, resendConsultingReminder: unused },
   });
   const app = express();
   app.use(express.json({ limit: "2mb" }));

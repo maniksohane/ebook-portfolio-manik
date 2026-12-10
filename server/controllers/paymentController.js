@@ -122,6 +122,11 @@ async function razorpayWebhook(req, res, next) {
     const raw = Buffer.isBuffer(req.body) ? req.body : Buffer.from(req.body || "");
     if (!webhookIsValid(raw, req.headers["x-razorpay-signature"])) return res.status(400).json({ success: false, message: "Invalid webhook signature." });
     const event = JSON.parse(raw.toString("utf8"));
+    if (event.event?.startsWith("invoice.")) {
+      const { processInvoiceWebhook } = require("../services/consultingBillingService");
+      await processInvoiceWebhook(event, req.headers["x-razorpay-event-id"]);
+      return res.json({ success: true });
+    }
     const payment = event.payload?.payment?.entity;
     if (event.event === "payment.captured" && payment?.order_id && payment?.id) {
       const { data: transaction, error } = await supabase.from("transactions").select("*").eq("razorpay_order_id", payment.order_id).maybeSingle();

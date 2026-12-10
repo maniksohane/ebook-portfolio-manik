@@ -1,0 +1,325 @@
+const supabase = require("../config/supabase");
+const razorpay = require("./razorpayService");
+const {
+  sendConsultingInvoiceReminder,
+  sendConsultingPaymentReceipt,
+} = require("./emailService");
+
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const phonePattern = /^\+?[0-9()\-\s]{7,20}$/;
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function dateParts(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ""));
+  if (!match) return null;
+  const year = Number(match[1]), month = Number(match[2]), day = Number(match[3]);
+  const candidate = new Date(Date.UTC(year, month - 1, day));
+  if (candidate.getUTCFullYear() !== year || candidate.getUTCMonth() !== month - 1 || candidate.getUTCDate() !== day) return null;
+  return { year, month, day };
+}
+
+function formatDate(date) {
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
+}
+
+function addMonths(value, months) {
+  const parts = dateParts(value);
+  if (!parts) throw Object.assign(new Error("A valid first due date is required."), { status: 400 });
+  const targetMonth = parts.month - 1 + months;
+  const year = parts.year + Math.floor(targetMonth / 12);
+  const month = ((targetMonth % 12) + 12) % 12;
+  const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  return formatDate(new Date(Date.UTC(year, month, Math.min(parts.day, lastDay))));
+}
+
+function addDays(value, days) {
+  const parts = dateParts(value);
+  if (!parts) throw Object.assign(new Error("A valid billing date is required."), { status: 400 });
+  return formatDate(new Date(Date.UTC(parts.year, parts.month - 1, parts.day + days)));
+}
+
+function daysBetween(earlier, later) {
+  const first = dateParts(earlier), second = dateParts(later);
+  if (!first || !second) return NaN;
+  const firstTime = Date.UTC(first.year, first.month - 1, first.day);
+  const secondTime = Date.UTC(second.year, second.month - 1, second.day);
+  return Math.round((secondTime - firstTime) / 86400000);
+}
+
+function todayInIndia(now = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit",
+  }).format(now);
+}
+
+function endOfDueDateSeconds(value) {
+  const parts = dateParts(value);
+  if (!parts) throw new Error("Invalid invoice due date.");
+  const dueEnd = Date.UTC(parts.year, parts.month - 1, parts.day, 18, 29, 59) / 1000;
+  return Math.floor(Math.max(dueEnd, Date.now() / 1000 + 86400));
+}
+
+function validateAgreement(input = {}) {
+  const clientName = String(input.clientName || "").trim();
+  const clientEmail = String(input.clientEmail || "").trim().toLowerCase();
+  const clientPhone = String(input.clientPhone || "").trim();
+  const description = String(input.serviceDescription || "Microsoft Dynamics 365 CRM consulting and support").trim();
+  const monthlyFee = Number(input.monthlyFee);
+  const durationMonths = Number(input.durationMonths);
+  const firstDueDate = String(input.firstDueDate || "");
+  const firstReminderDate = String(input.firstReminderDate || "");
+  const reminderDaysBefore = firstReminderDate ? daysBetween(firstReminderDate, firstDueDate) : Number(input.reminderDaysBefore);
+  if (!clientName || !emailPattern.test(clientEmail) || !phonePattern.test(clientPhone)) {
+    throw Object.assign(new Error("Client name, valid email and valid phone number are required."), { status: 400 });
+  }
+  if (!description || description.length > 500) throw Object.assign(new Error("A service description of 500 characters or fewer is required."), { status: 400 });
+  if (!Number.isFinite(monthlyFee) || monthlyFee <= 0 || monthlyFee > 10000000) throw Object.assign(new Error("Enter a valid monthly fee."), { status: 400 });
+  if (!Number.isInteger(durationMonths) || durationMonths < 1 || durationMonths > 4) throw Object.assign(new Error("Duration must be between one and four months."), { status: 400 });
+  if (!dateParts(firstDueDate)) throw Object.assign(new Error("Enter a valid first payment due date."), { status: 400 });
+  if (!Number.isInteger(reminderDaysBefore) || reminderDaysBefore < 0 || reminderDaysBefore > 28) throw Object.assign(new Error("The reminder date must be on or up to 28 days before the payment due date."), { status: 400 });
+  return {
+    client_name: clientName,
+    client_email: clientEmail,
+    client_phone: clientPhone,
+    service_description: description,
+    monthly_fee_paise: Math.round(monthlyFee * 100),
+    currency: "INR",
+    duration_months: durationMonths,
+    first_due_date: firstDueDate,
+    reminder_days_before: reminderDaysBefore,
+  };
+}
+
+function buildInvoiceRows(agreement) {
+  return Array.from({ length: agreement.duration_months }, (_, index) => {
+    const dueDate = addMonths(agreement.first_due_date, index);
+    const nextDueDate = addMonths(agreement.first_due_date, index + 1);
+    return {
+      agreement_id: agreement.id,
+      cycle_number: index + 1,
+      service_period_start: dueDate,
+      service_period_end: addDays(nextDueDate, -1),
+      due_date: dueDate,
+      reminder_date: addDays(dueDate, -agreement.reminder_days_before),
+      amount_paise: agreement.monthly_fee_paise,
+      currency: agreement.currency,
+      status: "scheduled",
+    };
+  });
+}
+
+async function createAgreement(input, adminUserId) {
+  const payload = { ...validateAgreement(input), created_by: adminUserId };
+  const { data: agreement, error } = await supabase.from("consulting_agreements").insert(payload).select().single();
+  if (error) {
+    if (error.code === "23505") throw Object.assign(new Error("An active agreement already exists for this client and start date."), { status: 409 });
+    throw error;
+  }
+  const { data: invoices, error: invoiceError } = await supabase.from("consulting_invoices").insert(buildInvoiceRows(agreement)).select();
+  if (invoiceError) {
+    await supabase.from("consulting_agreements").delete().eq("id", agreement.id);
+    throw invoiceError;
+  }
+  return { ...agreement, invoices: invoices || [] };
+}
+
+async function listAgreements() {
+  const { data, error } = await supabase.from("consulting_agreements")
+    .select("*,consulting_invoices(*)")
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data || []).map(normalizeAgreement);
+}
+
+function normalizeAgreement(agreement) {
+  const invoices = (agreement.consulting_invoices || agreement.invoices || []).slice().sort((a, b) => a.cycle_number - b.cycle_number);
+  const { consulting_invoices, ...rest } = agreement;
+  return { ...rest, invoices };
+}
+
+async function linkClientAgreements(user) {
+  if (!user?.id || !emailPattern.test(String(user.email || ""))) return;
+  const email = user.email.trim().toLowerCase();
+  const { data: unlinked, error } = await supabase.from("consulting_agreements")
+    .select("id").is("client_user_id", null).ilike("client_email", email);
+  if (error) throw error;
+  if (!unlinked?.length) return;
+  const ids = unlinked.map((item) => item.id);
+  const { error: updateError } = await supabase.from("consulting_agreements")
+    .update({ client_user_id: user.id }).in("id", ids).is("client_user_id", null);
+  if (updateError) throw updateError;
+}
+
+async function getClientPortal(user) {
+  await linkClientAgreements(user);
+  const { data, error } = await supabase.from("consulting_agreements")
+    .select("*,consulting_invoices(*)")
+    .eq("client_user_id", user.id)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data || []).map(normalizeAgreement);
+}
+
+async function loadInvoice(id) {
+  if (!uuidPattern.test(String(id || ""))) throw Object.assign(new Error("Invalid consulting invoice."), { status: 400 });
+  const { data, error } = await supabase.from("consulting_invoices")
+    .select("*,consulting_agreements(*)").eq("id", id).single();
+  if (error || !data?.consulting_agreements) throw Object.assign(new Error("Consulting invoice not found."), { status: 404 });
+  return data;
+}
+
+async function createRazorpayInvoice(invoice) {
+  const agreement = invoice.consulting_agreements;
+  const receipt = `consult_${invoice.id.replace(/-/g, "").slice(0, 24)}`;
+  const existing = await razorpay.invoices.all({ receipt });
+  const provider = existing?.items?.[0] || await razorpay.invoices.create({
+    type: "invoice",
+    receipt,
+    description: `${agreement.service_description} (${invoice.service_period_start} to ${invoice.service_period_end})`,
+    partial_payment: false,
+    customer: {
+      name: agreement.client_name,
+      contact: agreement.client_phone,
+      email: agreement.client_email,
+    },
+    line_items: [{
+      name: "Monthly Microsoft Dynamics 365 CRM consulting",
+      description: agreement.service_description,
+      amount: Number(invoice.amount_paise),
+      currency: invoice.currency,
+      quantity: 1,
+    }],
+    sms_notify: false,
+    email_notify: false,
+    currency: invoice.currency,
+    expire_by: endOfDueDateSeconds(invoice.due_date),
+    notes: { agreement_id: agreement.id, consulting_invoice_id: invoice.id, cycle: String(invoice.cycle_number), gst: "not_applicable" },
+  });
+  if (!provider?.id || provider.status !== "issued" || !provider.short_url) throw new Error("Razorpay did not issue the consulting invoice.");
+  const { data, error } = await supabase.from("consulting_invoices").update({
+    status: "issued",
+    razorpay_invoice_id: provider.id,
+    razorpay_invoice_number: provider.invoice_number || null,
+    razorpay_order_id: provider.order_id || null,
+    payment_url: provider.short_url,
+    provider_status: provider.status,
+    issued_at: provider.issued_at ? new Date(provider.issued_at * 1000).toISOString() : new Date().toISOString(),
+    last_processing_error: null,
+  }).eq("id", invoice.id).eq("status", "processing").select("*,consulting_agreements(*)").single();
+  if (error) throw error;
+  return data;
+}
+
+async function claimAndIssueInvoice(invoice) {
+  if (invoice.status !== "scheduled") return loadInvoice(invoice.id);
+  const { data: claimed, error } = await supabase.from("consulting_invoices")
+    .update({ status: "processing", last_processing_error: null })
+    .eq("id", invoice.id).eq("status", "scheduled").select("*,consulting_agreements(*)").maybeSingle();
+  if (error) throw error;
+  if (!claimed) return loadInvoice(invoice.id);
+  try {
+    return await createRazorpayInvoice(claimed);
+  } catch (error) {
+    await supabase.from("consulting_invoices").update({ status: "scheduled", last_processing_error: error.message }).eq("id", invoice.id).eq("status", "processing");
+    throw error;
+  }
+}
+
+async function sendReminder(invoiceId, { force = false } = {}) {
+  let invoice = await loadInvoice(invoiceId);
+  if (["paid", "expired", "cancelled"].includes(invoice.status)) throw Object.assign(new Error("This invoice can no longer receive a payment reminder."), { status: 409 });
+  if (invoice.reminder_sent_at && !force) return invoice;
+  invoice = await claimAndIssueInvoice(invoice);
+  if (!invoice.payment_url || invoice.status !== "issued") throw new Error("The consulting invoice is not ready to send.");
+  try {
+    await sendConsultingInvoiceReminder({ agreement: invoice.consulting_agreements, invoice });
+    const { data, error } = await supabase.from("consulting_invoices").update({
+      reminder_sent_at: new Date().toISOString(), last_email_error: null,
+    }).eq("id", invoice.id).select("*,consulting_agreements(*)").single();
+    if (error) throw error;
+    return data;
+  } catch (error) {
+    await supabase.from("consulting_invoices").update({ last_email_error: error.message }).eq("id", invoice.id);
+    throw error;
+  }
+}
+
+async function processDueReminders(now = new Date()) {
+  const today = todayInIndia(now);
+  const { data, error } = await supabase.from("consulting_invoices")
+    .select("id,status").lte("reminder_date", today).in("status", ["scheduled", "issued"])
+    .is("reminder_sent_at", null).order("reminder_date", { ascending: true }).limit(50);
+  if (error) throw error;
+  const results = [];
+  for (const invoice of data || []) {
+    try {
+      await sendReminder(invoice.id);
+      results.push({ id: invoice.id, sent: true });
+    } catch (sendError) {
+      console.error("Consulting reminder failed:", invoice.id, sendError.code || sendError.message);
+      results.push({ id: invoice.id, sent: false });
+    }
+  }
+  return results;
+}
+
+function providerInvoiceMatches(local, provider) {
+  return provider?.id === local.razorpay_invoice_id && provider.status === "paid" &&
+    Number(provider.amount) === Number(local.amount_paise) && provider.currency === local.currency &&
+    Number(provider.amount_due) === 0;
+}
+
+async function recordWebhookEvent(eventId, eventType) {
+  if (!eventId) return true;
+  const { error } = await supabase.from("consulting_webhook_events").insert({ event_id: eventId, event_type: eventType });
+  if (!error) return true;
+  if (error.code === "23505") return false;
+  throw error;
+}
+
+async function processInvoiceWebhook(event, eventId) {
+  if (!["invoice.paid", "invoice.expired", "invoice.cancelled"].includes(event.event)) return false;
+  const payload = event.payload?.invoice?.entity;
+  if (!payload?.id) return true;
+  const { data: local, error } = await supabase.from("consulting_invoices")
+    .select("*,consulting_agreements(*)").eq("razorpay_invoice_id", payload.id).maybeSingle();
+  if (error) throw error;
+  if (!local) return true;
+  if (event.event === "invoice.paid") {
+    const provider = await razorpay.invoices.fetch(payload.id);
+    if (!providerInvoiceMatches(local, provider)) throw Object.assign(new Error("Paid invoice does not match the consulting agreement."), { status: 409 });
+    if (!(await recordWebhookEvent(eventId, event.event))) return true;
+    const paidAt = provider.paid_at ? new Date(provider.paid_at * 1000).toISOString() : new Date().toISOString();
+    const { data: paid, error: updateError } = await supabase.from("consulting_invoices").update({
+      status: "paid", provider_status: provider.status, razorpay_payment_id: provider.payment_id || null, paid_at: paidAt,
+    }).eq("id", local.id).select("*,consulting_agreements(*)").single();
+    if (updateError) throw updateError;
+    if (!paid.receipt_sent_at) {
+      try {
+        await sendConsultingPaymentReceipt({ agreement: paid.consulting_agreements, invoice: paid });
+        await supabase.from("consulting_invoices").update({ receipt_sent_at: new Date().toISOString(), last_email_error: null }).eq("id", paid.id);
+      } catch (emailError) {
+        await supabase.from("consulting_invoices").update({ last_email_error: emailError.message }).eq("id", paid.id);
+        console.error("Consulting receipt email failed:", paid.id, emailError.code || emailError.message);
+      }
+    }
+  } else {
+    if (!(await recordWebhookEvent(eventId, event.event))) return true;
+    const status = event.event === "invoice.expired" ? "expired" : "cancelled";
+    await supabase.from("consulting_invoices").update({ status, provider_status: payload.status || status }).eq("id", local.id).neq("status", "paid");
+  }
+  return true;
+}
+
+module.exports = {
+  addDays,
+  addMonths,
+  createAgreement,
+  getClientPortal,
+  listAgreements,
+  processDueReminders,
+  processInvoiceWebhook,
+  sendReminder,
+  todayInIndia,
+  validateAgreement,
+};

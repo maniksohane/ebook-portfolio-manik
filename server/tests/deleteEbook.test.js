@@ -103,6 +103,7 @@ test("DELETE route requires a verified session and an admin database role", asyn
     "../controllers/deleteEbookController": api.controller,
     "../controllers/coverController": { uploadCover: unused, importCover: unused },
     "../controllers/ebookController": { createEbook: unused, listAdminEbooks: unused, updateEbook: unused, createUploadUrl: unused },
+    "../controllers/consultingController": { createConsultingAgreement: unused, getAdminConsultingAgreements: unused, resendConsultingReminder: unused },
   });
   const app = express();
   app.use("/api/admin", router);

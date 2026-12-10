@@ -396,6 +396,11 @@ export default function AdminPage() {
   return (
     <main className="min-h-screen bg-[#020304] px-6 py-20 text-white">
       <div className="mx-auto max-w-5xl">
+        <div className="mb-8 flex justify-end">
+          <Link href="/admin/consulting" className="rounded-full border border-blue-400/30 bg-blue-400/10 px-5 py-2.5 text-sm font-semibold text-blue-300 transition hover:bg-blue-400/20">
+            Consulting billing →
+          </Link>
+        </div>
         <Link
           href="/ebooks"
           className="text-sm text-blue-400 transition hover:text-blue-300"

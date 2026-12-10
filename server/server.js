@@ -11,6 +11,7 @@ const rateLimit = require("express-rate-limit");
 const ebookRoutes = require("./routes/ebookRoutes");
 const paymentRoutes = require("./routes/paymentRoutes");
 const adminRoutes = require("./routes/adminRoutes");
+const consultingRoutes = require("./routes/consultingRoutes");
 const { razorpayWebhook } = require("./controllers/paymentController");
 const { createCorsOriginCheck } = require("./services/clientOrigins");
 const { getPublicApiOrigin } = require("./services/publicApiOrigin");
@@ -63,6 +64,7 @@ app.get("/api/health", (req, res) => {
 app.use("/api/ebooks", ebookRoutes);
 app.use("/api/payment", paymentRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/consulting", consultingRoutes);
 
 app.use((req, res) => res.status(404).json({ success: false, message: "API route not found." }));
 

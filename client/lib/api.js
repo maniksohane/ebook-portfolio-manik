@@ -93,3 +93,25 @@ export async function importCover(path) {
     body: JSON.stringify({ path }),
   });
 }
+
+export async function getConsultingPortal() {
+  return request("/api/consulting/portal");
+}
+
+export async function getConsultingAgreements() {
+  return request("/api/admin/consulting/agreements");
+}
+
+export async function createConsultingAgreement(data) {
+  return request("/api/admin/consulting/agreements", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+}
+
+export async function resendConsultingReminder(invoiceId) {
+  return request(`/api/admin/consulting/invoices/${encodeURIComponent(invoiceId)}/remind`, {
+    method: "POST",
+  });
+}

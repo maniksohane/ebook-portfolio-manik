@@ -228,6 +228,28 @@ References: [Razorpay verification and testing](https://razorpay.com/docs/paymen
 [webhook validation](https://razorpay.com/docs/webhooks/validate-test/),
 [Nodemailer recipient acceptance](https://nodemailer.com/).
 
+## Consulting billing portal
+
+Admins can open `/admin/consulting` to create a client agreement with a custom
+monthly fee, a one-to-four-month term, the first due date, and the first reminder
+date. The server creates one invoice schedule for each month. GST is marked as not
+applicable and partial payment is disabled. Clients sign in with the same verified
+email address at `/consulting/account` to see their agreement, monthly invoices,
+payment status, and Razorpay-hosted payment links.
+
+Vercel runs `GET /api/consulting/reminders/run` daily from `server/vercel.json`.
+Set a private `CRON_SECRET`; Vercel includes it as `Authorization: Bearer ...`.
+The job catches up overdue reminders, creates or reuses the matching Razorpay
+invoice, and emails the client. Admins can also resend an issued invoice from the
+consulting billing page without creating another invoice.
+
+Keep the existing `/api/payment/webhook` registered in Razorpay and enable the
+`invoice.paid`, `invoice.expired`, and `invoice.cancelled` events. The webhook
+signature is checked with `RAZORPAY_WEBHOOK_SECRET`; paid invoices are fetched
+from Razorpay again before local status is changed or a receipt email is sent.
+Apply `supabase/migrations/20261210083244_consulting_billing_portal.sql` to any
+additional Supabase environment before deploying it.
+
 ## Automatic GitHub sync (Windows)
 
 Saved source changes are automatically committed and pushed to `main` in

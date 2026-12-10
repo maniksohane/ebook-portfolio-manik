@@ -3,6 +3,11 @@ const { requireUser, requireAdmin } = require("../middleware/auth");
 const { createEbook, listAdminEbooks, updateEbook, createUploadUrl } = require("../controllers/ebookController");
 const { deleteEbook } = require("../controllers/deleteEbookController");
 const { uploadCover, importCover } = require("../controllers/coverController");
+const {
+  createConsultingAgreement,
+  getAdminConsultingAgreements,
+  resendConsultingReminder,
+} = require("../controllers/consultingController");
 
 const router = express.Router();
 router.use(requireUser, requireAdmin);
@@ -13,5 +18,8 @@ router.post("/ebooks", createEbook);
 router.patch("/ebooks/:id", updateEbook);
 router.delete("/ebooks/:id", deleteEbook);
 router.post("/uploads/signed-url", createUploadUrl);
+router.get("/consulting/agreements", getAdminConsultingAgreements);
+router.post("/consulting/agreements", createConsultingAgreement);
+router.post("/consulting/invoices/:invoiceId/remind", resendConsultingReminder);
 
 module.exports = router;

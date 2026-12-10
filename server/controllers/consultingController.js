@@ -1,0 +1,52 @@
+const {
+  createAgreement,
+  getClientPortal,
+  listAgreements,
+  processDueReminders,
+  sendReminder,
+} = require("../services/consultingBillingService");
+
+async function createConsultingAgreement(req, res, next) {
+  try {
+    const agreement = await createAgreement(req.body, req.user.id);
+    res.status(201).json({ success: true, agreement });
+  } catch (error) { next(error); }
+}
+
+async function getAdminConsultingAgreements(req, res, next) {
+  try {
+    res.json({ success: true, agreements: await listAgreements() });
+  } catch (error) { next(error); }
+}
+
+async function getConsultingPortal(req, res, next) {
+  try {
+    res.json({ success: true, agreements: await getClientPortal(req.user) });
+  } catch (error) { next(error); }
+}
+
+async function resendConsultingReminder(req, res, next) {
+  try {
+    const invoice = await sendReminder(req.params.invoiceId, { force: true });
+    res.json({ success: true, invoice, message: "Payment reminder sent." });
+  } catch (error) { next(error); }
+}
+
+async function runConsultingReminders(req, res, next) {
+  try {
+    const secret = String(process.env.CRON_SECRET || "");
+    if (!secret || /^YOUR_|^placeholder/i.test(secret) || req.headers.authorization !== `Bearer ${secret}`) {
+      return res.status(401).json({ success: false, message: "Invalid reminder scheduler authorization." });
+    }
+    const results = await processDueReminders();
+    res.json({ success: true, processed: results.length, sent: results.filter((item) => item.sent).length });
+  } catch (error) { next(error); }
+}
+
+module.exports = {
+  createConsultingAgreement,
+  getAdminConsultingAgreements,
+  getConsultingPortal,
+  resendConsultingReminder,
+  runConsultingReminders,
+};

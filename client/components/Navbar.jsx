@@ -7,6 +7,7 @@ import { BookOpen, Menu, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 
 const navigation = [
+  { label: "Consulting", href: "/consulting" },
   { label: "About the Author", href: "/about" },
 ];
 
