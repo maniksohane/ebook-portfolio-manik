@@ -11,6 +11,8 @@ export default function AccountPage() {
   const [password, setPassword] = useState("");
   const [notice, setNotice] = useState("");
   const [purchases, setPurchases] = useState([]);
+  const [authMode, setAuthMode] = useState("signIn");
+  const [authenticating, setAuthenticating] = useState(false);
 
   async function load() {
     const { data } = await supabase.auth.getUser();
@@ -33,20 +35,22 @@ export default function AccountPage() {
   async function submit(event) {
     event.preventDefault();
     setNotice("");
-    const { error } = user
-      ? await supabase.auth.signOut()
-      : await supabase.auth.signInWithPassword({ email, password });
-    if (error) setNotice(error.message);
-  }
-
-  async function signUp() {
-    setNotice("");
-    const { error } = await supabase.auth.signUp({ email, password });
-    setNotice(
-      error
-        ? error.message
-        : "Check your email to confirm your account, then sign in."
-    );
+    if (user) {
+      const { error } = await supabase.auth.signOut();
+      if (error) setNotice(error.message);
+      return;
+    }
+    setAuthenticating(true);
+    const credentials = { email: email.trim().toLowerCase(), password };
+    const { data, error } = authMode === "signUp"
+      ? await supabase.auth.signUp(credentials)
+      : await supabase.auth.signInWithPassword(credentials);
+    setAuthenticating(false);
+    if (error) {
+      setNotice(error.message);
+    } else if (authMode === "signUp" && !data.session) {
+      setNotice("Check your email to confirm your account, then sign in.");
+    }
   }
 
   return (
@@ -62,8 +66,9 @@ export default function AccountPage() {
             onSubmit={submit}
             className="mt-8 max-w-md rounded-3xl border border-white/10 bg-white/[.03] p-6"
           >
-            <p className="text-white/60">
-              Sign in to keep and re-download your purchases.
+            <h2 className="text-xl font-bold">{authMode === "signUp" ? "Create your account" : "Sign in"}</h2>
+            <p className="mt-2 text-white/60">
+              {authMode === "signUp" ? "Create an account to keep and re-download your purchases." : "Sign in to keep and re-download your purchases."}
             </p>
             <input
               required
@@ -82,15 +87,15 @@ export default function AccountPage() {
               value={password}
               onChange={(event) => setPassword(event.target.value)}
             />
-            <button className="mt-5 w-full rounded-xl bg-white p-3 font-semibold text-black">
-              Sign in
+            <button disabled={authenticating} className="mt-5 w-full rounded-xl bg-white p-3 font-semibold text-black disabled:cursor-wait disabled:opacity-60">
+              {authenticating ? "Please wait…" : authMode === "signUp" ? "Create account" : "Sign in"}
             </button>
             <button
               type="button"
-              onClick={signUp}
+              onClick={() => { setAuthMode(authMode === "signUp" ? "signIn" : "signUp"); setNotice(""); }}
               className="mt-3 w-full text-sm text-blue-400"
             >
-              Create an account
+              {authMode === "signUp" ? "Already have an account? Sign in" : "Create an account"}
             </button>
             {notice && <p className="mt-4 text-sm text-white/60">{notice}</p>}
           </form>

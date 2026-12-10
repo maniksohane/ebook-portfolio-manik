@@ -21,6 +21,8 @@ export default function ConsultingAccountPage() {
   const [agreements, setAgreements] = useState([]);
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(true);
+  const [authMode, setAuthMode] = useState("signIn");
+  const [authenticating, setAuthenticating] = useState(false);
 
   async function load() {
     setLoading(true);
@@ -42,17 +44,20 @@ export default function ConsultingAccountPage() {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  async function signIn(event) {
+  async function authenticate(event) {
     event.preventDefault();
     setNotice("");
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) setNotice(error.message);
-  }
-
-  async function signUp() {
-    setNotice("");
-    const { error } = await supabase.auth.signUp({ email, password });
-    setNotice(error ? error.message : "Check your email to confirm the account, then sign in with the same address used for your consulting agreement.");
+    setAuthenticating(true);
+    const credentials = { email: email.trim().toLowerCase(), password };
+    const { data, error } = authMode === "signUp"
+      ? await supabase.auth.signUp(credentials)
+      : await supabase.auth.signInWithPassword(credentials);
+    setAuthenticating(false);
+    if (error) {
+      setNotice(error.message);
+    } else if (authMode === "signUp" && !data.session) {
+      setNotice("Check your email to confirm the account, then sign in with the same address used for your consulting agreement.");
+    }
   }
 
   async function signOut() {
@@ -69,13 +74,13 @@ export default function ConsultingAccountPage() {
         </div>
 
         {!user && !loading && (
-          <form onSubmit={signIn} className="mt-10 max-w-md rounded-3xl border border-white/10 bg-white/[.03] p-6">
-            <h2 className="text-xl font-bold">Sign in</h2>
-            <p className="mt-2 text-sm leading-6 text-white/50">Use the email address on your consulting agreement.</p>
+          <form onSubmit={authenticate} className="mt-10 max-w-md rounded-3xl border border-white/10 bg-white/[.03] p-6">
+            <h2 className="text-xl font-bold">{authMode === "signUp" ? "Create client account" : "Sign in"}</h2>
+            <p className="mt-2 text-sm leading-6 text-white/50">{authMode === "signUp" ? "Create an account using the email address on your consulting agreement." : "Use the email address on your consulting agreement."}</p>
             <input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="Email address" className="mt-5 w-full rounded-xl border border-white/10 bg-white/5 p-3 outline-none focus:border-blue-400" />
             <input required minLength="6" type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Password" className="mt-3 w-full rounded-xl border border-white/10 bg-white/5 p-3 outline-none focus:border-blue-400" />
-            <button className="mt-5 w-full rounded-xl bg-blue-500 p-3 font-semibold">Sign in</button>
-            <button type="button" onClick={signUp} className="mt-3 w-full text-sm text-blue-400">Create client account</button>
+            <button disabled={authenticating} className="mt-5 w-full rounded-xl bg-blue-500 p-3 font-semibold disabled:cursor-wait disabled:opacity-60">{authenticating ? "Please wait…" : authMode === "signUp" ? "Create account" : "Sign in"}</button>
+            <button type="button" onClick={() => { setAuthMode(authMode === "signUp" ? "signIn" : "signUp"); setNotice(""); }} className="mt-3 w-full text-sm text-blue-400">{authMode === "signUp" ? "Already have an account? Sign in" : "Create client account"}</button>
           </form>
         )}
 
