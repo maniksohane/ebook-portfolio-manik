@@ -94,8 +94,11 @@ export async function importCover(path) {
   });
 }
 
-export async function getConsultingPortal() {
-  return request("/api/consulting/portal");
+export async function getConsultingPortal(accessToken, { signal } = {}) {
+  return requestJson("/api/consulting/portal", {
+    headers: { Authorization: `Bearer ${accessToken}` },
+    signal,
+  });
 }
 
 export async function getConsultingAgreements() {

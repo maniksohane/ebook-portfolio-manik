@@ -15,34 +15,42 @@ function date(value) {
 }
 
 export default function ConsultingAccountPage() {
-  const [user, setUser] = useState(null);
+  const [accessToken, setAccessToken] = useState(undefined);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [agreements, setAgreements] = useState([]);
+  const [portal, setPortal] = useState(null);
   const [notice, setNotice] = useState("");
-  const [loading, setLoading] = useState(true);
   const [authMode, setAuthMode] = useState("signIn");
   const [authenticating, setAuthenticating] = useState(false);
 
-  async function load() {
-    setLoading(true);
-    const { data } = await supabase.auth.getUser();
-    const current = data.user || null;
-    setUser(current);
-    if (current) {
-      try {
-        const response = await getConsultingPortal();
-        setAgreements(response.agreements || []);
-      } catch (error) { setNotice(error.message); }
-    } else setAgreements([]);
-    setLoading(false);
-  }
-
   useEffect(() => {
-    load();
-    const { data } = supabase.auth.onAuthStateChange(() => load());
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      setAccessToken(session?.access_token ?? null);
+    });
     return () => data.subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    if (!accessToken) {
+      setPortal(null);
+      return;
+    }
+
+    const controller = new AbortController();
+    const { signal } = controller;
+    getConsultingPortal(accessToken, { signal }).then(
+      ({ agreements }) => {
+        if (!signal.aborted) setPortal({ accessToken, agreements });
+      },
+      (error) => {
+        if (!signal.aborted) setPortal({ accessToken, error: error.message });
+      },
+    );
+    return () => controller.abort();
+  }, [accessToken]);
+
+  const currentPortal = accessToken && portal?.accessToken === accessToken ? portal : null;
+  const agreements = currentPortal?.agreements ?? [];
 
   async function authenticate(event) {
     event.preventDefault();
@@ -70,10 +78,10 @@ export default function ConsultingAccountPage() {
         <Link href="/consulting" className="text-sm text-blue-400">← Consulting overview</Link>
         <div className="mt-7 flex flex-wrap items-end justify-between gap-4">
           <div><p className="text-sm uppercase tracking-[.2em] text-white/40">Private client portal</p><h1 className="mt-2 text-4xl font-black">Consulting invoices</h1></div>
-          {user && <button onClick={signOut} className="flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-sm text-white/70"><LogOut size={15} /> Sign out</button>}
+          {accessToken && <button onClick={signOut} className="flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-sm text-white/70"><LogOut size={15} /> Sign out</button>}
         </div>
 
-        {!user && !loading && (
+        {accessToken === null && (
           <form onSubmit={authenticate} className="mt-10 max-w-md rounded-3xl border border-white/10 bg-white/[.03] p-6">
             <h2 className="text-xl font-bold">{authMode === "signUp" ? "Create client account" : "Sign in"}</h2>
             <p className="mt-2 text-sm leading-6 text-white/50">{authMode === "signUp" ? "Create an account using the email address on your consulting agreement." : "Use the email address on your consulting agreement."}</p>
@@ -84,7 +92,10 @@ export default function ConsultingAccountPage() {
           </form>
         )}
 
-        {user && !loading && !agreements.length && <div className="mt-10 rounded-3xl border border-dashed border-white/15 p-8 text-white/55"><p className="font-semibold text-white">No consulting agreement is linked yet.</p><p className="mt-2 text-sm leading-6">Your account email must match the address used by the consultant. Contact support if your agreement was created with another address.</p></div>}
+        {accessToken === undefined && <p role="status" className="mt-10 text-white/65">Checking your sign-in…</p>}
+        {accessToken && !currentPortal && <p role="status" className="mt-10 text-white/65">Loading consulting invoices…</p>}
+        {currentPortal?.error && <p role="alert" className="mt-10 rounded-xl border border-amber-400/20 p-4 text-sm text-amber-200">Could not load consulting invoices. {currentPortal.error}</p>}
+        {currentPortal?.agreements?.length === 0 && <div className="mt-10 rounded-3xl border border-dashed border-white/15 p-8 text-white/55"><p className="font-semibold text-white">No consulting agreement is linked yet.</p><p className="mt-2 text-sm leading-6">Your account email must match the address used by the consultant. Contact support if your agreement was created with another address.</p></div>}
 
         <div className="mt-10 space-y-8">
           {agreements.map((agreement) => (
