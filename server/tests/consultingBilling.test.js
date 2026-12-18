@@ -71,6 +71,52 @@ test("duplicate release cannot generate a second payable invoice", async () => {
   assert.equal(providerCalls, 0);
 });
 
+test("successful hourly release issues one matching provider invoice and emails the client", async () => {
+  const id = "12345678-1234-1234-1234-123456789012";
+  const invoiceId = "fedcba98-7654-3210-9876-123456789012";
+  const agreement = { ...service().validateEngagement({ ...client, billingMode: "hourly", hourlyRate: 1000 }), id, status: "active" };
+  let row;
+  let payload;
+  let sent;
+  const supabase = { from(table) {
+    let action = "read";
+    let values;
+    const query = {
+      select() { return this; }, eq() { return this; },
+      insert(data) { action = "insert"; values = data; return this; },
+      update(data) { action = "update"; values = data; return this; },
+      async maybeSingle() { return this.single(); },
+      async single() {
+        if (table === "consulting_agreements") return { data: agreement };
+        if (action === "insert") row = { ...values, id: invoiceId };
+        if (action === "update") row = { ...row, ...values };
+        return { data: { ...row, consulting_agreements: agreement } };
+      },
+    };
+    return query;
+  } };
+  const billing = service({
+    "../config/supabase": supabase,
+    "./razorpayService": { invoices: {
+      async all() { return { items: [] }; },
+      async create(data) {
+        payload = data;
+        return { id: "inv_example", receipt: data.receipt, status: "issued", amount: data.line_items[0].amount, currency: data.currency, short_url: "https://rzp.io/i/example", invoice_number: "CS-1" };
+      },
+    } },
+    "./emailService": { async sendConsultingInvoiceReminder(data) { sent = data; } },
+  });
+  const result = await billing.releaseInvoice(id, { billingMonth: "2026-12", dueDate: "2027-01-10", hours: 35.5 });
+  assert.equal(result.emailSent, true);
+  assert.equal(result.invoice.status, "issued");
+  assert.equal(payload.line_items[0].amount, 3550000);
+  assert.match(payload.line_items[0].description, /35.5 hours/);
+  assert.equal(payload.partial_payment, false);
+  assert.equal(sent.agreement.client_email, client.clientEmail);
+  assert.equal(sent.invoice.payment_url, "https://rzp.io/i/example");
+  assert.ok(row.reminder_sent_at);
+});
+
 test("unconfirmed and anonymous users cannot access a client portal", async () => {
   const billing = service();
   await assert.rejects(billing.getClientPortal({ id: "user", email: "billing@example.com" }), /confirmed/);
