@@ -1,5 +1,6 @@
 const supabase = require("../config/supabase");
 const razorpay = require("./razorpayService");
+const { randomBytes } = require("node:crypto");
 const {
   sendConsultingInvoiceReminder,
   sendConsultingPaymentReceipt,
@@ -109,6 +110,15 @@ function buildInvoiceRows(agreement) {
 }
 
 async function createAgreement(input, adminUserId) {
+  if (input.billingMode) {
+    const payload = { ...validateEngagement(input), created_by: adminUserId };
+    const { data, error } = await supabase.from("consulting_agreements").insert(payload).select().single();
+    if (error) {
+      if (error.code === "23505") throw Object.assign(new Error("An active agreement already exists for this client and start month."), { status: 409 });
+      throw error;
+    }
+    return { ...data, invoices: [] };
+  }
   const payload = { ...validateAgreement(input), created_by: adminUserId };
   const { data: agreement, error } = await supabase.from("consulting_agreements").insert(payload).select().single();
   if (error) {
@@ -121,6 +131,96 @@ async function createAgreement(input, adminUserId) {
     throw invoiceError;
   }
   return { ...agreement, invoices: invoices || [] };
+}
+
+function badRequest(message, status = 400) {
+  return Object.assign(new Error(message), { status });
+}
+
+function toPaise(value, label) {
+  const number = Number(value);
+  const paise = Math.round(number * 100);
+  if (!Number.isFinite(number) || paise < 100 || paise > 1000000000 || Math.abs(number * 100 - paise) > 0.00001) {
+    throw badRequest(`Enter a valid ${label} (₹1 to ₹1 crore, up to two decimal places).`);
+  }
+  return paise;
+}
+
+function validateEngagement(input) {
+  const { billingMode } = input;
+  if (!["fixed", "hourly", "manual"].includes(billingMode)) throw badRequest("Choose a billing method.");
+  const clientName = String(input.clientName || "").trim();
+  const clientEmail = String(input.clientEmail || "").trim().toLowerCase();
+  const clientPhone = String(input.clientPhone || "").trim();
+  const description = String(input.serviceDescription || "").trim();
+  const start = String(input.startMonth || "") + "-01";
+  const duration = input.durationMonths === "" || input.durationMonths == null ? null : Number(input.durationMonths);
+  if (!clientName || clientName.length > 150 || !emailPattern.test(clientEmail) || !phonePattern.test(clientPhone)) throw badRequest("Enter a valid client name, email and phone.");
+  if (!description || description.length > 500) throw badRequest("Enter a service description of up to 500 characters.");
+  if (!dateParts(start)) throw badRequest("Choose a valid start month.");
+  if (duration !== null && (!Number.isInteger(duration) || duration < 1 || duration > 120)) throw badRequest("Enter a duration between 1 and 120 months, or leave it ongoing.");
+  return {
+    client_name: clientName, client_email: clientEmail, client_phone: clientPhone,
+    service_description: description, billing_mode: billingMode, currency: "INR",
+    monthly_fee_paise: billingMode === "fixed" ? toPaise(input.monthlyFee, "monthly fee") : null,
+    hourly_rate_paise: billingMode === "hourly" ? toPaise(input.hourlyRate, "hourly rate") : null,
+    duration_months: duration, first_due_date: start, reminder_days_before: 0,
+  };
+}
+
+function buildReleasedInvoice(agreement, input) {
+  if (agreement.status !== "active" || !["fixed", "hourly", "manual"].includes(agreement.billing_mode)) throw badRequest("This agreement does not accept new monthly invoices.", 409);
+  const period = String(input.billingMonth || "") + "-01";
+  const dueDate = String(input.dueDate || "");
+  const start = dateParts(agreement.first_due_date), month = dateParts(period);
+  if (!start || !month || !dateParts(dueDate)) throw badRequest("Choose a valid billing month and payment due date.");
+  const cycle = (month.year - start.year) * 12 + month.month - start.month + 1;
+  if (cycle < 1 || (agreement.duration_months != null && cycle > agreement.duration_months)) throw badRequest("The month is outside the agreement term.");
+  const hours = agreement.billing_mode === "hourly" ? Number(input.hours) : null;
+  if (hours !== null && (!Number.isFinite(hours) || hours <= 0 || hours > 744 || Math.abs(hours * 100 - Math.round(hours * 100)) > 0.00001)) throw badRequest("Enter billable hours between 0.01 and 744, up to two decimal places.");
+  const amount = agreement.billing_mode === "hourly"
+    ? Math.round(Number(agreement.hourly_rate_paise) * hours)
+    : agreement.billing_mode === "fixed" ? Number(agreement.monthly_fee_paise) : toPaise(input.amount, "invoice amount");
+  if (!Number.isSafeInteger(amount) || amount < 100 || amount > 1000000000) throw badRequest("Invoice amount must be between ₹1 and ₹1 crore.");
+  return {
+    agreement_id: agreement.id, cycle_number: cycle, billing_month: period,
+    service_period_start: period, service_period_end: addDays(addMonths(period, 1), -1),
+    due_date: dueDate, reminder_date: todayInIndia(), status: "scheduled",
+    amount_paise: amount, currency: agreement.currency, billable_hours: hours,
+    hourly_rate_paise: hours !== null ? agreement.hourly_rate_paise : null,
+  };
+}
+
+async function releaseInvoice(agreementId, input) {
+  if (!uuidPattern.test(String(agreementId || ""))) throw badRequest("Invalid agreement.");
+  const { data: agreement, error } = await supabase.from("consulting_agreements").select("*").eq("id", agreementId).maybeSingle();
+  if (error) throw error;
+  if (!agreement) throw badRequest("Agreement not found.", 404);
+  const row = buildReleasedInvoice(agreement, input);
+  const { data: invoice, error: insertError } = await supabase.from("consulting_invoices").insert(row).select().single();
+  if (insertError) {
+    if (insertError.code === "23505") throw badRequest("An invoice already exists for this agreement and month. Use its existing reminder action.", 409);
+    throw insertError;
+  }
+  try {
+    const issued = await sendReminder(invoice.id);
+    return { invoice: issued, emailSent: true };
+  } catch {
+    return { invoice: await loadInvoice(invoice.id), emailSent: false };
+  }
+}
+
+async function provisionClient(input) {
+  const email = String(input.email || "").trim().toLowerCase();
+  const fullName = String(input.name || "").trim();
+  if (!emailPattern.test(email) || !fullName || fullName.length > 150) throw badRequest("Enter the client's name and email.");
+  const password = randomBytes(24).toString("base64url") + "aA1!";
+  const { error, data } = await supabase.auth.admin.createUser({
+    email, password, email_confirm: true, user_metadata: { full_name: fullName },
+  });
+  if (error) throw badRequest("Could not create account. If this email already has an account, use that existing login.", 409);
+  if (!data?.user?.id) throw new Error("Account was not created.");
+  return { email, password };
 }
 
 async function listAgreements() {
@@ -138,10 +238,10 @@ function normalizeAgreement(agreement) {
 }
 
 async function linkClientAgreements(user) {
-  if (!user?.id || !emailPattern.test(String(user.email || ""))) return;
+  if (!user?.id || user.is_anonymous || !user.email_confirmed_at || !emailPattern.test(String(user.email || ""))) return;
   const email = user.email.trim().toLowerCase();
   const { data: unlinked, error } = await supabase.from("consulting_agreements")
-    .select("id").is("client_user_id", null).ilike("client_email", email);
+    .select("id").is("client_user_id", null).eq("client_email", email);
   if (error) throw error;
   if (!unlinked?.length) return;
   const ids = unlinked.map((item) => item.id);
@@ -151,13 +251,17 @@ async function linkClientAgreements(user) {
 }
 
 async function getClientPortal(user) {
+  if (!user?.email_confirmed_at || user.is_anonymous) throw badRequest("A confirmed client email is required.", 403);
   await linkClientAgreements(user);
   const { data, error } = await supabase.from("consulting_agreements")
     .select("*,consulting_invoices(*)")
     .eq("client_user_id", user.id)
     .order("created_at", { ascending: false });
   if (error) throw error;
-  return (data || []).map(normalizeAgreement);
+  return (data || []).map(normalizeAgreement).map(({ created_by, ...agreement }) => ({
+    ...agreement,
+    invoices: agreement.invoices.map(({ last_email_error, last_processing_error, ...invoice }) => invoice),
+  }));
 }
 
 async function loadInvoice(id) {
@@ -172,7 +276,9 @@ async function createRazorpayInvoice(invoice) {
   const agreement = invoice.consulting_agreements;
   const receipt = `consult_${invoice.id.replace(/-/g, "").slice(0, 24)}`;
   const existing = await razorpay.invoices.all({ receipt });
-  const provider = existing?.items?.[0] || await razorpay.invoices.create({
+  const matches = (existing?.items || []).filter(item => item.receipt === receipt);
+  if (matches.length > 1) throw new Error("Multiple Razorpay invoices match this receipt. Review in Razorpay before retrying.");
+  const provider = matches[0] || await razorpay.invoices.create({
     type: "invoice",
     receipt,
     description: `${agreement.service_description} (${invoice.service_period_start} to ${invoice.service_period_end})`,
@@ -183,8 +289,10 @@ async function createRazorpayInvoice(invoice) {
       email: agreement.client_email,
     },
     line_items: [{
-      name: "Monthly Microsoft Dynamics 365 CRM consulting",
-      description: agreement.service_description,
+      name: "Consultancy Services",
+      description: invoice.billable_hours != null
+        ? `${agreement.service_description} · ${invoice.billable_hours} hours at INR ${(Number(invoice.hourly_rate_paise) / 100).toFixed(2)}/hour`
+        : agreement.service_description,
       amount: Number(invoice.amount_paise),
       currency: invoice.currency,
       quantity: 1,
@@ -195,7 +303,11 @@ async function createRazorpayInvoice(invoice) {
     expire_by: endOfDueDateSeconds(invoice.due_date),
     notes: { agreement_id: agreement.id, consulting_invoice_id: invoice.id, cycle: String(invoice.cycle_number), gst: "not_applicable" },
   });
-  if (!provider?.id || provider.status !== "issued" || !provider.short_url) throw new Error("Razorpay did not issue the consulting invoice.");
+  if (!provider?.id || provider.status !== "issued" || !provider.short_url ||
+      Number(provider.amount) !== Number(invoice.amount_paise) || provider.currency !== invoice.currency ||
+      provider.receipt !== receipt || !/^https:\/\//.test(provider.short_url)) {
+    throw new Error("Razorpay did not return a matching issued invoice.");
+  }
   const { data, error } = await supabase.from("consulting_invoices").update({
     status: "issued",
     razorpay_invoice_id: provider.id,
@@ -322,4 +434,8 @@ module.exports = {
   sendReminder,
   todayInIndia,
   validateAgreement,
+  validateEngagement,
+  buildReleasedInvoice,
+  releaseInvoice,
+  provisionClient,
 };

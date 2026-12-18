@@ -13,13 +13,69 @@ function load(file, dependencies, globals = {}) {
   return context.module.exports;
 }
 
-function service() {
+function service(overrides = {}) {
   return load("../services/consultingBillingService.js", {
+    "node:crypto": require("node:crypto"),
     "../config/supabase": {},
     "./razorpayService": {},
     "./emailService": {},
+    ...overrides,
   });
 }
+
+const client = {
+  clientName: "Example Company", clientEmail: "billing@example.com", clientPhone: "+91 98765 43210",
+  serviceDescription: "Project support", startMonth: "2026-12", durationMonths: "",
+};
+
+test("fixed, hourly and manual invoices use the correct amount and calendar month", () => {
+  const billing = service();
+  const input = { billingMonth: "2027-01", dueDate: "2027-02-10" };
+  const engagement = (options) => ({ ...billing.validateEngagement({ ...client, ...options }), id: "example", status: "active" });
+  const hourly = billing.buildReleasedInvoice(engagement({ billingMode: "hourly", hourlyRate: 1250 }), { ...input, hours: 28.5 });
+  assert.equal(hourly.amount_paise, 3562500);
+  assert.equal(hourly.billable_hours, 28.5);
+  assert.equal(hourly.service_period_start, "2027-01-01");
+  assert.equal(hourly.service_period_end, "2027-01-31");
+  assert.equal(hourly.cycle_number, 2);
+  assert.equal(billing.buildReleasedInvoice(engagement({ billingMode: "fixed", monthlyFee: 35000 }), input).amount_paise, 3500000);
+  assert.equal(billing.buildReleasedInvoice(engagement({ billingMode: "manual" }), { ...input, amount: 50000 }).amount_paise, 5000000);
+  assert.throws(() => billing.buildReleasedInvoice(engagement({ billingMode: "hourly", hourlyRate: 1250 }), { ...input, hours: -1 }), /hours/);
+  assert.throws(() => billing.buildReleasedInvoice(engagement({ billingMode: "fixed", monthlyFee: 1000, durationMonths: 1 }), input), /outside/);
+  assert.throws(() => billing.validateEngagement({ ...client, billingMode: "hourly", hourlyRate: 1.001 }), /valid hourly/);
+});
+
+test("client provisioning generates a strong password and uses the server admin SDK", async () => {
+  let attributes;
+  const billing = service({ "../config/supabase": { auth: { admin: { async createUser(value) { attributes = value; return { data: { user: { id: "new-id" } } }; } } } } });
+  const account = await billing.provisionClient({ name: "Example client", email: "CLIENT@example.com" });
+  assert.equal(account.email, "client@example.com");
+  assert.equal(attributes.email_confirm, true);
+  assert.equal(attributes.password, account.password);
+  assert.ok(account.password.length >= 32);
+  assert.equal(attributes.user_metadata.full_name, "Example client");
+  assert.equal(attributes.user_metadata.role, undefined);
+});
+
+test("duplicate release cannot generate a second payable invoice", async () => {
+  let providerCalls = 0;
+  const agreement = { ...service().validateEngagement({ ...client, billingMode: "fixed", monthlyFee: 35000 }), id: "12345678-1234-1234-1234-123456789012", status: "active" };
+  const billing = service({
+    "../config/supabase": { from(table) {
+      if (table === "consulting_agreements") return { select() { return this; }, eq() { return this; }, async maybeSingle() { return { data: agreement }; } };
+      return { insert() { return this; }, select() { return this; }, async single() { return { error: { code: "23505" } }; } };
+    } },
+    "./razorpayService": { invoices: { async create() { providerCalls++; } } },
+  });
+  await assert.rejects(billing.releaseInvoice(agreement.id, { billingMonth: "2026-12", dueDate: "2026-12-31" }), /already exists/);
+  assert.equal(providerCalls, 0);
+});
+
+test("unconfirmed and anonymous users cannot access a client portal", async () => {
+  const billing = service();
+  await assert.rejects(billing.getClientPortal({ id: "user", email: "billing@example.com" }), /confirmed/);
+  await assert.rejects(billing.getClientPortal({ id: "user", email_confirmed_at: "2026-12-18", is_anonymous: true }), /confirmed/);
+});
 
 test("consulting agreements accept a custom fee, one-to-four months and an exact first reminder date", () => {
   const billing = service();

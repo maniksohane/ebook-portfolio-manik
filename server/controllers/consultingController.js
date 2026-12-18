@@ -4,7 +4,23 @@ const {
   listAgreements,
   processDueReminders,
   sendReminder,
+  releaseInvoice,
+  provisionClient,
 } = require("../services/consultingBillingService");
+
+async function createConsultingClient(req, res, next) {
+  try {
+    res.set("Cache-Control", "no-store");
+    res.status(201).json({ success: true, credentials: await provisionClient(req.body) });
+  } catch (error) { next(error); }
+}
+
+async function releaseConsultingInvoice(req, res, next) {
+  try {
+    const result = await releaseInvoice(req.params.agreementId, req.body);
+    res.status(201).json({ success: true, ...result });
+  } catch (error) { next(error); }
+}
 
 async function createConsultingAgreement(req, res, next) {
   try {
@@ -49,4 +65,6 @@ module.exports = {
   getConsultingPortal,
   resendConsultingReminder,
   runConsultingReminders,
+  createConsultingClient,
+  releaseConsultingInvoice,
 };

@@ -124,7 +124,7 @@ async function sendConsultingEmail({ to, subject, text, html }) {
   const transport = createTransport(config);
   try {
     const info = await transport.sendMail({
-      from: config.from,
+      from: `Consultancy Services <${config.user}>`,
       replyTo: config.user,
       to: recipient,
       ...(config.bcc ? { bcc: config.bcc } : {}),
@@ -151,9 +151,17 @@ async function sendConsultingInvoiceReminder({ agreement, invoice }) {
   const servicePeriod = `${invoice.service_period_start} to ${invoice.service_period_end}`;
   const name = escapeHtml(agreement.client_name);
   const description = escapeHtml(agreement.service_description);
+  const hourlyDetails = invoice.billable_hours != null
+    ? `${invoice.billable_hours} hours × INR ${(Number(invoice.hourly_rate_paise) / 100).toFixed(2)}/hour`
+    : "";
   const html = `<div style="font-family:Arial,sans-serif;max-width:620px;margin:auto;color:#172033"><h1 style="color:#2563eb">Monthly consulting payment</h1><p>Hello ${name},</p><p>Your invoice for <strong>${description}</strong> is ready.</p><p><strong>Amount:</strong> ${escapeHtml(amount)}<br><strong>Service period:</strong> ${escapeHtml(servicePeriod)}<br><strong>Due date:</strong> ${escapeHtml(dueDate)}<br><strong>GST:</strong> Not applicable</p><p><a href="${escapeHtml(paymentUrl.href)}" style="display:inline-block;background:#2563eb;color:#fff;padding:14px 22px;border-radius:8px;text-decoration:none;font-weight:700">Pay securely with Razorpay</a></p><p style="color:#667085">You can also view this invoice in your consulting client portal.</p></div>`;
   const text = `Hello ${agreement.client_name},\n\nYour monthly consulting invoice is ready.\nAmount: ${amount}\nService period: ${servicePeriod}\nDue date: ${dueDate}\nGST: Not applicable\n\nPay securely with Razorpay: ${paymentUrl.href}\n\nYou can also view this invoice in your consulting client portal.`;
-  return sendConsultingEmail({ to: agreement.client_email, subject: `Consulting invoice due ${dueDate}`, text, html });
+  return sendConsultingEmail({
+    to: agreement.client_email,
+    subject: `Consultancy Services invoice due ${dueDate}`,
+    text: hourlyDetails ? text + "\nBilling details: " + hourlyDetails : text,
+    html: hourlyDetails ? html.replace("</div>", `<p>Billing details: ${escapeHtml(hourlyDetails)}</p></div>`) : html,
+  });
 }
 
 async function sendConsultingPaymentReceipt({ agreement, invoice }) {

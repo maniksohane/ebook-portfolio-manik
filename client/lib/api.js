@@ -113,6 +113,22 @@ export async function createConsultingAgreement(data) {
   });
 }
 
+export async function createConsultingClient(data) {
+  return request("/api/admin/consulting/clients", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+}
+
+export async function releaseConsultingInvoice(agreementId, data) {
+  return request(`/api/admin/consulting/agreements/${encodeURIComponent(agreementId)}/invoices`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+}
+
 export async function resendConsultingReminder(invoiceId) {
   return request(`/api/admin/consulting/invoices/${encodeURIComponent(invoiceId)}/remind`, {
     method: "POST",

@@ -20,8 +20,9 @@ export default function ConsultingAccountPage() {
   const [password, setPassword] = useState("");
   const [portal, setPortal] = useState(null);
   const [notice, setNotice] = useState("");
-  const [authMode, setAuthMode] = useState("signIn");
   const [authenticating, setAuthenticating] = useState(false);
+  const [monthFilter, setMonthFilter] = useState("");
+  const [refresh, setRefresh] = useState(0);
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -47,24 +48,25 @@ export default function ConsultingAccountPage() {
       },
     );
     return () => controller.abort();
-  }, [accessToken]);
+  }, [accessToken, refresh]);
 
   const currentPortal = accessToken && portal?.accessToken === accessToken ? portal : null;
   const agreements = currentPortal?.agreements ?? [];
+  const allInvoices = agreements.flatMap(agreement => agreement.invoices);
+  const outstanding = allInvoices.filter(invoice => invoice.status === "issued").reduce((sum, invoice) => sum + Number(invoice.amount_paise), 0);
+  const paidTotal = allInvoices.filter(invoice => invoice.status === "paid").reduce((sum, invoice) => sum + Number(invoice.amount_paise), 0);
+  const selectedMonth = invoice => invoice.billing_month?.slice(0, 7) || invoice.service_period_start.slice(0, 7);
+  const months = [...new Set(allInvoices.map(selectedMonth))].sort().reverse();
 
   async function authenticate(event) {
     event.preventDefault();
     setNotice("");
     setAuthenticating(true);
     const credentials = { email: email.trim().toLowerCase(), password };
-    const { data, error } = authMode === "signUp"
-      ? await supabase.auth.signUp(credentials)
-      : await supabase.auth.signInWithPassword(credentials);
+    const { error } = await supabase.auth.signInWithPassword(credentials);
     setAuthenticating(false);
     if (error) {
       setNotice(error.message);
-    } else if (authMode === "signUp" && !data.session) {
-      setNotice("Check your email to confirm the account, then sign in with the same address used for your consulting agreement.");
     }
   }
 
@@ -77,18 +79,17 @@ export default function ConsultingAccountPage() {
       <div className="mx-auto max-w-5xl">
         <Link href="/consulting" className="text-sm text-blue-400">← Consulting overview</Link>
         <div className="mt-7 flex flex-wrap items-end justify-between gap-4">
-          <div><p className="text-sm uppercase tracking-[.2em] text-white/40">Private client portal</p><h1 className="mt-2 text-4xl font-black">Consulting invoices</h1></div>
+          <div><p className="text-sm uppercase tracking-[.2em] text-white/40">Consultancy Services</p><h1 className="mt-2 text-4xl font-black">Client invoices</h1></div>
           {accessToken && <button onClick={signOut} className="flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-sm text-white/70"><LogOut size={15} /> Sign out</button>}
         </div>
 
         {accessToken === null && (
           <form onSubmit={authenticate} className="mt-10 max-w-md rounded-3xl border border-white/10 bg-white/[.03] p-6">
-            <h2 className="text-xl font-bold">{authMode === "signUp" ? "Create client account" : "Sign in"}</h2>
-            <p className="mt-2 text-sm leading-6 text-white/50">{authMode === "signUp" ? "Create an account using the email address on your consulting agreement." : "Use the email address on your consulting agreement."}</p>
+            <h2 className="text-xl font-bold">Client sign in</h2>
+            <p className="mt-2 text-sm leading-6 text-white/50">Use the credentials provided for your client account.</p>
             <input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="Email address" className="mt-5 w-full rounded-xl border border-white/10 bg-white/5 p-3 outline-none focus:border-blue-400" />
             <input required minLength="6" type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Password" className="mt-3 w-full rounded-xl border border-white/10 bg-white/5 p-3 outline-none focus:border-blue-400" />
-            <button disabled={authenticating} className="mt-5 w-full rounded-xl bg-blue-500 p-3 font-semibold disabled:cursor-wait disabled:opacity-60">{authenticating ? "Please wait…" : authMode === "signUp" ? "Create account" : "Sign in"}</button>
-            <button type="button" onClick={() => { setAuthMode(authMode === "signUp" ? "signIn" : "signUp"); setNotice(""); }} className="mt-3 w-full text-sm text-blue-400">{authMode === "signUp" ? "Already have an account? Sign in" : "Create client account"}</button>
+            <button disabled={authenticating} className="mt-5 w-full rounded-xl bg-blue-500 p-3 font-semibold disabled:cursor-wait disabled:opacity-60">{authenticating ? "Please wait…" : "Sign in"}</button>
           </form>
         )}
 
@@ -97,18 +98,31 @@ export default function ConsultingAccountPage() {
         {currentPortal?.error && <p role="alert" className="mt-10 rounded-xl border border-amber-400/20 p-4 text-sm text-amber-200">Could not load consulting invoices. {currentPortal.error}</p>}
         {currentPortal?.agreements?.length === 0 && <div className="mt-10 rounded-3xl border border-dashed border-white/15 p-8 text-white/55"><p className="font-semibold text-white">No consulting agreement is linked yet.</p><p className="mt-2 text-sm leading-6">Your account email must match the address used by the consultant. Contact support if your agreement was created with another address.</p></div>}
 
+        {accessToken && currentPortal?.agreements && <>
+          <div className="mt-8 grid gap-4 sm:grid-cols-3">
+            <section className="rounded-2xl border border-white/10 p-5"><p className="text-sm text-white/50">Outstanding</p><p className="mt-2 text-3xl font-bold">{money(outstanding)}</p></section>
+            <section className="rounded-2xl border border-white/10 p-5"><p className="text-sm text-white/50">Total paid</p><p className="mt-2 text-3xl font-bold text-emerald-300">{money(paidTotal)}</p></section>
+            <section className="rounded-2xl border border-white/10 p-5"><p className="text-sm text-white/50">Invoices</p><p className="mt-2 text-3xl font-bold">{allInvoices.length}</p></section>
+          </div>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+            <label className="text-sm text-white/60">Billing month <select className="ml-2 rounded-lg border border-white/15 bg-[#111214] p-2 text-white" value={monthFilter} onChange={e => setMonthFilter(e.target.value)}><option value="">All months</option>{months.map(month => <option key={month} value={month}>{new Date(month + "-01T12:00:00").toLocaleDateString("en-IN", { month: "long", year: "numeric" })}</option>)}</select></label>
+            <button className="rounded-lg border border-white/15 px-4 py-2 text-sm" onClick={() => setRefresh(value => value + 1)}>Refresh invoices</button>
+          </div>
+        </>}
+
         <div className="mt-10 space-y-8">
           {agreements.map((agreement) => (
             <section key={agreement.id} className="overflow-hidden rounded-3xl border border-white/10 bg-white/[.025]">
               <div className="border-b border-white/10 p-6 sm:p-8">
-                <div className="flex flex-wrap justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-blue-400">{agreement.status} agreement</p><h2 className="mt-2 text-2xl font-bold">{agreement.service_description}</h2></div><div className="text-right"><p className="text-2xl font-black">{money(agreement.monthly_fee_paise, agreement.currency)}</p><p className="text-sm text-white/45">per month · {agreement.duration_months} month{agreement.duration_months > 1 ? "s" : ""}</p></div></div>
+                <div className="flex flex-wrap justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-blue-400">{agreement.status} agreement</p><h2 className="mt-2 text-2xl font-bold">{agreement.service_description}</h2></div><div className="text-right"><p className="text-xl font-bold">{agreement.billing_mode === "manual" ? "Custom billing" : agreement.billing_mode === "hourly" ? money(agreement.hourly_rate_paise, agreement.currency) + "/hour" : money(agreement.monthly_fee_paise, agreement.currency) + "/month"}</p><p className="text-sm text-white/45">{agreement.duration_months ? agreement.duration_months + " month term" : "Ongoing"}</p></div></div>
               </div>
               <div className="divide-y divide-white/10">
-                {agreement.invoices.map((invoice) => {
+                {agreement.invoices.length === 0 && <p className="p-6 text-white/55">No invoices have been released yet.</p>}
+                {agreement.invoices.slice().reverse().filter(invoice => !monthFilter || selectedMonth(invoice) === monthFilter).map((invoice) => {
                   const paid = invoice.status === "paid";
                   return <article key={invoice.id} className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-                    <div className="flex gap-3"><div className={`mt-0.5 ${paid ? "text-emerald-400" : "text-amber-300"}`}>{paid ? <CheckCircle2 /> : <Clock3 />}</div><div><h3 className="font-semibold">Month {invoice.cycle_number} invoice</h3><p className="mt-1 text-sm text-white/45">Service {date(invoice.service_period_start)} – {date(invoice.service_period_end)} · Due {date(invoice.due_date)}</p><p className="mt-1 text-sm font-medium">{money(invoice.amount_paise, invoice.currency)} · GST not applicable · <span className="capitalize">{invoice.status}</span></p></div></div>
-                    {invoice.payment_url ? <a href={invoice.payment_url} target="_blank" rel="noopener noreferrer" className={`flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold ${paid ? "border border-emerald-400/25 text-emerald-300" : "bg-blue-500"}`}>{paid ? "View paid invoice" : "Pay with Razorpay"} <ExternalLink size={15} /></a> : <span className="flex items-center gap-2 rounded-xl border border-white/10 px-4 py-2 text-sm text-white/55"><FileText size={15} /> {`Reminder ${date(invoice.reminder_date)}`}</span>}
+                    <div className="flex gap-3"><div className={`mt-0.5 ${paid ? "text-emerald-400" : "text-amber-300"}`}>{paid ? <CheckCircle2 /> : <Clock3 />}</div><div><h3 className="font-semibold">{new Date(invoice.service_period_start + "T12:00:00").toLocaleDateString("en-IN", { month: "long", year: "numeric" })} invoice {invoice.razorpay_invoice_number && <span className="text-xs text-white/50">#{invoice.razorpay_invoice_number}</span>}</h3><p className="mt-1 text-sm text-white/45">Service {date(invoice.service_period_start)} – {date(invoice.service_period_end)} · Due {date(invoice.due_date)}</p>{invoice.billable_hours != null && <p className="mt-1 text-sm text-white/60">{invoice.billable_hours} hours × {money(invoice.hourly_rate_paise)}/hour</p>}<p className="mt-1 text-sm font-medium">{money(invoice.amount_paise, invoice.currency)} · GST not applicable · <span className="capitalize">{invoice.status}</span></p></div></div>
+                    {invoice.payment_url ? <a href={invoice.payment_url} target="_blank" rel="noopener noreferrer" className={`flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold ${invoice.status === "issued" ? "bg-blue-500" : "border border-white/20 text-white/70"}`}>{invoice.status === "issued" ? "View invoice & pay" : paid ? "View paid invoice" : "View invoice"} <ExternalLink size={15} /></a> : <span className="flex items-center gap-2 rounded-xl border border-white/10 px-4 py-2 text-sm text-white/55"><FileText size={15} /> {agreement.billing_mode === "legacy" ? `Reminder ${date(invoice.reminder_date)}` : "Invoice being prepared"}</span>}
                   </article>;
                 })}
               </div>

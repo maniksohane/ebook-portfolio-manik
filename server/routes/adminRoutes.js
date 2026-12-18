@@ -7,6 +7,8 @@ const {
   createConsultingAgreement,
   getAdminConsultingAgreements,
   resendConsultingReminder,
+  createConsultingClient,
+  releaseConsultingInvoice,
 } = require("../controllers/consultingController");
 
 const router = express.Router();
@@ -20,6 +22,8 @@ router.delete("/ebooks/:id", deleteEbook);
 router.post("/uploads/signed-url", createUploadUrl);
 router.get("/consulting/agreements", getAdminConsultingAgreements);
 router.post("/consulting/agreements", createConsultingAgreement);
+router.post("/consulting/clients", createConsultingClient);
+router.post("/consulting/agreements/:agreementId/invoices", releaseConsultingInvoice);
 router.post("/consulting/invoices/:invoiceId/remind", resendConsultingReminder);
 
 module.exports = router;
