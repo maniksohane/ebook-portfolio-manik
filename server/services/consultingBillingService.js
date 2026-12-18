@@ -9,6 +9,7 @@ const {
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const phonePattern = /^\+?[0-9()\-\s]{7,20}$/;
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const billingCurrencies = new Set(["INR", "CAD", "USD", "GBP", "EUR", "AUD", "SGD"]);
 
 function dateParts(value) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ""));
@@ -137,17 +138,24 @@ function badRequest(message, status = 400) {
   return Object.assign(new Error(message), { status });
 }
 
-function toPaise(value, label) {
+function validateCurrency(value = "INR") {
+  const currency = String(value).toUpperCase();
+  if (!billingCurrencies.has(currency)) throw badRequest("Choose a supported billing currency.");
+  return currency;
+}
+
+function toPaise(value, label, currency = "INR") {
   const number = Number(value);
   const paise = Math.round(number * 100);
   if (!Number.isFinite(number) || paise < 100 || paise > 1000000000 || Math.abs(number * 100 - paise) > 0.00001) {
-    throw badRequest(`Enter a valid ${label} (₹1 to ₹1 crore, up to two decimal places).`);
+    throw badRequest(`Enter a valid ${label} (1 to 10,000,000 ${currency}, up to two decimal places).`);
   }
   return paise;
 }
 
 function validateEngagement(input) {
   const { billingMode } = input;
+  const currency = validateCurrency(input.currency);
   if (!["fixed", "hourly", "manual"].includes(billingMode)) throw badRequest("Choose a billing method.");
   const clientName = String(input.clientName || "").trim();
   const clientEmail = String(input.clientEmail || "").trim().toLowerCase();
@@ -161,9 +169,9 @@ function validateEngagement(input) {
   if (duration !== null && (!Number.isInteger(duration) || duration < 1 || duration > 120)) throw badRequest("Enter a duration between 1 and 120 months, or leave it ongoing.");
   return {
     client_name: clientName, client_email: clientEmail, client_phone: clientPhone,
-    service_description: description, billing_mode: billingMode, currency: "INR",
-    monthly_fee_paise: billingMode === "fixed" ? toPaise(input.monthlyFee, "monthly fee") : null,
-    hourly_rate_paise: billingMode === "hourly" ? toPaise(input.hourlyRate, "hourly rate") : null,
+    service_description: description, billing_mode: billingMode, currency,
+    monthly_fee_paise: billingMode === "fixed" ? toPaise(input.monthlyFee, "monthly fee", currency) : null,
+    hourly_rate_paise: billingMode === "hourly" ? toPaise(input.hourlyRate, "hourly rate", currency) : null,
     duration_months: duration, first_due_date: start, reminder_days_before: 0,
   };
 }
@@ -180,8 +188,8 @@ function buildReleasedInvoice(agreement, input) {
   if (hours !== null && (!Number.isFinite(hours) || hours <= 0 || hours > 744 || Math.abs(hours * 100 - Math.round(hours * 100)) > 0.00001)) throw badRequest("Enter billable hours between 0.01 and 744, up to two decimal places.");
   const amount = agreement.billing_mode === "hourly"
     ? Math.round(Number(agreement.hourly_rate_paise) * hours)
-    : agreement.billing_mode === "fixed" ? Number(agreement.monthly_fee_paise) : toPaise(input.amount, "invoice amount");
-  if (!Number.isSafeInteger(amount) || amount < 100 || amount > 1000000000) throw badRequest("Invoice amount must be between ₹1 and ₹1 crore.");
+    : agreement.billing_mode === "fixed" ? Number(agreement.monthly_fee_paise) : toPaise(input.amount, "invoice amount", agreement.currency);
+  if (!Number.isSafeInteger(amount) || amount < 100 || amount > 1000000000) throw badRequest(`Invoice amount must be between 1 and 10,000,000 ${agreement.currency}.`);
   return {
     agreement_id: agreement.id, cycle_number: cycle, billing_month: period,
     service_period_start: period, service_period_end: addDays(addMonths(period, 1), -1),
@@ -191,12 +199,41 @@ function buildReleasedInvoice(agreement, input) {
   };
 }
 
+async function getInrExchangeRate(value, { manualRate, now = new Date() } = {}) {
+  const currency = validateCurrency(value);
+  if (currency === "INR") return { currency, rate: 1, date: todayInIndia(now), source: "native" };
+  if (manualRate !== undefined && manualRate !== null && manualRate !== "") {
+    const rate = Number(manualRate);
+    if (!Number.isFinite(rate) || rate <= 0 || rate > 10000 || Math.abs(rate * 1e8 - Math.round(rate * 1e8)) > 0.0001) {
+      throw badRequest("Enter a valid positive INR exchange rate (up to eight decimal places).");
+    }
+    return { currency, rate, date: todayInIndia(now), source: "manual" };
+  }
+  try {
+    const response = await fetch(`https://api.frankfurter.dev/v1/latest?base=${currency}&symbols=INR`, { signal: AbortSignal.timeout(8000) });
+    if (!response.ok) throw new Error("Exchange rate request failed.");
+    const data = await response.json();
+    const rate = Number(data.rates?.INR);
+    const age = daysBetween(data.date, todayInIndia(now));
+    if (data.base !== currency || Number(data.amount) !== 1 || !Number.isFinite(rate) || rate <= 0 || rate > 10000 || !Number.isInteger(age) || age < 0 || age > 7) throw new Error("Invalid or stale reference rate.");
+    return { currency, rate: Math.round(rate * 1e8) / 1e8, date: data.date, source: "reference" };
+  } catch {
+    throw badRequest("Reference exchange rate unavailable. Enter the INR rate manually to release this invoice.", 503);
+  }
+}
+
 async function releaseInvoice(agreementId, input) {
   if (!uuidPattern.test(String(agreementId || ""))) throw badRequest("Invalid agreement.");
   const { data: agreement, error } = await supabase.from("consulting_agreements").select("*").eq("id", agreementId).maybeSingle();
   if (error) throw error;
   if (!agreement) throw badRequest("Agreement not found.", 404);
   const row = buildReleasedInvoice(agreement, input);
+  if (row.currency !== "INR") {
+    const quote = await getInrExchangeRate(row.currency, { manualRate: input.manualInrRate });
+    row.inr_exchange_rate = quote.rate;
+    row.inr_exchange_rate_date = quote.date;
+    row.inr_exchange_rate_source = quote.source;
+  }
   const { data: invoice, error: insertError } = await supabase.from("consulting_invoices").insert(row).select().single();
   if (insertError) {
     if (insertError.code === "23505") throw badRequest("An invoice already exists for this agreement and month. Use its existing reminder action.", 409);
@@ -260,7 +297,7 @@ async function getClientPortal(user) {
   if (error) throw error;
   return (data || []).map(normalizeAgreement).map(({ created_by, ...agreement }) => ({
     ...agreement,
-    invoices: agreement.invoices.map(({ last_email_error, last_processing_error, ...invoice }) => invoice),
+    invoices: agreement.invoices.map(({ last_email_error, last_processing_error, inr_exchange_rate, inr_exchange_rate_date, inr_exchange_rate_source, ...invoice }) => invoice),
   }));
 }
 
@@ -291,7 +328,7 @@ async function createRazorpayInvoice(invoice) {
     line_items: [{
       name: "Consultancy Services",
       description: invoice.billable_hours != null
-        ? `${agreement.service_description} · ${invoice.billable_hours} hours at INR ${(Number(invoice.hourly_rate_paise) / 100).toFixed(2)}/hour`
+        ? `${agreement.service_description} · ${invoice.billable_hours} hours at ${invoice.currency} ${(Number(invoice.hourly_rate_paise) / 100).toFixed(2)}/hour`
         : agreement.service_description,
       amount: Number(invoice.amount_paise),
       currency: invoice.currency,
@@ -438,4 +475,5 @@ module.exports = {
   buildReleasedInvoice,
   releaseInvoice,
   provisionClient,
+  getInrExchangeRate,
 };

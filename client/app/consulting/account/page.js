@@ -7,7 +7,15 @@ import { supabase } from "../../../lib/supabase";
 import { getConsultingPortal } from "../../../lib/api";
 
 function money(paise, currency = "INR") {
-  return new Intl.NumberFormat("en-IN", { style: "currency", currency }).format(Number(paise) / 100);
+  return new Intl.NumberFormat("en-IN", { style: "currency", currency, currencyDisplay: currency === "INR" ? "symbol" : "code" }).format(Number(paise) / 100);
+}
+
+function currencyTotals(invoices, status, currencies) {
+  return currencies.map(currency => ({
+    currency,
+    amount: invoices.filter(invoice => invoice.status === status && invoice.currency === currency)
+      .reduce((sum, invoice) => sum + Number(invoice.amount_paise), 0),
+  }));
 }
 
 function date(value) {
@@ -53,8 +61,9 @@ export default function ConsultingAccountPage() {
   const currentPortal = accessToken && portal?.accessToken === accessToken ? portal : null;
   const agreements = currentPortal?.agreements ?? [];
   const allInvoices = agreements.flatMap(agreement => agreement.invoices);
-  const outstanding = allInvoices.filter(invoice => invoice.status === "issued").reduce((sum, invoice) => sum + Number(invoice.amount_paise), 0);
-  const paidTotal = allInvoices.filter(invoice => invoice.status === "paid").reduce((sum, invoice) => sum + Number(invoice.amount_paise), 0);
+  const currencies = [...new Set(agreements.map(agreement => agreement.currency))];
+  const outstanding = currencyTotals(allInvoices, "issued", currencies);
+  const paidTotal = currencyTotals(allInvoices, "paid", currencies);
   const selectedMonth = invoice => invoice.billing_month?.slice(0, 7) || invoice.service_period_start.slice(0, 7);
   const months = [...new Set(allInvoices.map(selectedMonth))].sort().reverse();
 
@@ -100,8 +109,8 @@ export default function ConsultingAccountPage() {
 
         {accessToken && currentPortal?.agreements && <>
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
-            <section className="rounded-2xl border border-white/10 p-5"><p className="text-sm text-white/50">Outstanding</p><p className="mt-2 text-3xl font-bold">{money(outstanding)}</p></section>
-            <section className="rounded-2xl border border-white/10 p-5"><p className="text-sm text-white/50">Total paid</p><p className="mt-2 text-3xl font-bold text-emerald-300">{money(paidTotal)}</p></section>
+            <section className="rounded-2xl border border-white/10 p-5"><p className="text-sm text-white/50">Outstanding</p>{outstanding.length ? outstanding.map(({ currency, amount }) => <p key={currency} className="mt-2 text-2xl font-bold">{money(amount, currency)}</p>) : <p className="mt-2 text-white/50">No invoices</p>}</section>
+            <section className="rounded-2xl border border-white/10 p-5"><p className="text-sm text-white/50">Total paid</p>{paidTotal.length ? paidTotal.map(({ currency, amount }) => <p key={currency} className="mt-2 text-2xl font-bold text-emerald-300">{money(amount, currency)}</p>) : <p className="mt-2 text-white/50">No invoices</p>}</section>
             <section className="rounded-2xl border border-white/10 p-5"><p className="text-sm text-white/50">Invoices</p><p className="mt-2 text-3xl font-bold">{allInvoices.length}</p></section>
           </div>
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
@@ -121,7 +130,7 @@ export default function ConsultingAccountPage() {
                 {agreement.invoices.slice().reverse().filter(invoice => !monthFilter || selectedMonth(invoice) === monthFilter).map((invoice) => {
                   const paid = invoice.status === "paid";
                   return <article key={invoice.id} className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-                    <div className="flex gap-3"><div className={`mt-0.5 ${paid ? "text-emerald-400" : "text-amber-300"}`}>{paid ? <CheckCircle2 /> : <Clock3 />}</div><div><h3 className="font-semibold">{new Date(invoice.service_period_start + "T12:00:00").toLocaleDateString("en-IN", { month: "long", year: "numeric" })} invoice {invoice.razorpay_invoice_number && <span className="text-xs text-white/50">#{invoice.razorpay_invoice_number}</span>}</h3><p className="mt-1 text-sm text-white/45">Service {date(invoice.service_period_start)} – {date(invoice.service_period_end)} · Due {date(invoice.due_date)}</p>{invoice.billable_hours != null && <p className="mt-1 text-sm text-white/60">{invoice.billable_hours} hours × {money(invoice.hourly_rate_paise)}/hour</p>}<p className="mt-1 text-sm font-medium">{money(invoice.amount_paise, invoice.currency)} · GST not applicable · <span className="capitalize">{invoice.status}</span></p></div></div>
+                    <div className="flex gap-3"><div className={`mt-0.5 ${paid ? "text-emerald-400" : "text-amber-300"}`}>{paid ? <CheckCircle2 /> : <Clock3 />}</div><div><h3 className="font-semibold">{new Date(invoice.service_period_start + "T12:00:00").toLocaleDateString("en-IN", { month: "long", year: "numeric" })} invoice {invoice.razorpay_invoice_number && <span className="text-xs text-white/50">#{invoice.razorpay_invoice_number}</span>}</h3><p className="mt-1 text-sm text-white/45">Service {date(invoice.service_period_start)} – {date(invoice.service_period_end)} · Due {date(invoice.due_date)}</p>{invoice.billable_hours != null && <p className="mt-1 text-sm text-white/60">{invoice.billable_hours} hours × {money(invoice.hourly_rate_paise, invoice.currency)}/hour</p>}<p className="mt-1 text-sm font-medium">{money(invoice.amount_paise, invoice.currency)} · GST not applicable · <span className="capitalize">{invoice.status}</span></p></div></div>
                     {invoice.payment_url ? <a href={invoice.payment_url} target="_blank" rel="noopener noreferrer" className={`flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold ${invoice.status === "issued" ? "bg-blue-500" : "border border-white/20 text-white/70"}`}>{invoice.status === "issued" ? "View invoice & pay" : paid ? "View paid invoice" : "View invoice"} <ExternalLink size={15} /></a> : <span className="flex items-center gap-2 rounded-xl border border-white/10 px-4 py-2 text-sm text-white/55"><FileText size={15} /> {agreement.billing_mode === "legacy" ? `Reminder ${date(invoice.reminder_date)}` : "Invoice being prepared"}</span>}
                   </article>;
                 })}

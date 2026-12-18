@@ -2,30 +2,56 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { createConsultingAgreement, createConsultingClient, getConsultingAgreements, releaseConsultingInvoice, resendConsultingReminder } from "../../../lib/api";
+import { createConsultingAgreement, createConsultingClient, getConsultingAgreements, getConsultingExchangeRate, releaseConsultingInvoice, resendConsultingReminder } from "../../../lib/api";
 
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const field = "mt-2 w-full rounded-xl border border-white/15 bg-[#111214] p-3 text-white";
 const modes = { fixed: "Fixed monthly", hourly: "Hourly", manual: "Manual amount", legacy: "Scheduled monthly" };
+const currencies = { INR: "Indian Rupee", CAD: "Canadian Dollar", USD: "US Dollar", GBP: "British Pound", EUR: "Euro", AUD: "Australian Dollar", SGD: "Singapore Dollar" };
 
 const initial = {
-  clientName: "", clientEmail: "", clientPhone: "", billingMode: "fixed", monthlyFee: "", hourlyRate: "", durationMonths: "",
+  clientName: "", clientEmail: "", clientPhone: "", billingMode: "fixed", currency: "INR", monthlyFee: "", hourlyRate: "", durationMonths: "",
   startMonth: today().slice(0, 7), serviceDescription: "Project support and technical discussions",
 };
 
-function money(paise) { return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(Number(paise) / 100); }
+function money(paise, currency = "INR") {
+  return new Intl.NumberFormat("en-IN", { style: "currency", currency, currencyDisplay: currency === "INR" ? "symbol" : "code" }).format(Number(paise) / 100);
+}
 function date(value) { return new Date(`${value}T12:00:00+05:30`).toLocaleDateString("en-IN", { dateStyle: "medium" }); }
 
+function useInrQuote(currency) {
+  const [result, setResult] = useState(null);
+  useEffect(() => {
+    if (currency === "INR") return;
+    let active = true;
+    getConsultingExchangeRate(currency).then(
+      ({ quote }) => { if (active) setResult({ currency, quote }); },
+      () => { if (active) setResult({ currency, unavailable: true }); },
+    );
+    return () => { active = false; };
+  }, [currency]);
+  return result?.currency === currency ? result : null;
+}
+
+function InrEstimate({ amount, currency, result, manualRate = "" }) {
+  if (currency === "INR" || !Number.isFinite(amount) || amount <= 0) return null;
+  const rate = manualRate !== "" ? Number(manualRate) : result?.quote?.rate;
+  if (!Number.isFinite(rate) || rate <= 0) return <p className="mt-2 text-xs text-white/60">{result?.unavailable ? "Reference rate unavailable. Enter a manual INR rate when releasing the invoice." : "Loading INR estimate…"}</p>;
+  return <p className="mt-2 text-sm text-emerald-300">≈ {money(Math.round(amount * rate))} <span className="text-xs text-white/50">({manualRate ? "manual rate" : `reference rate, ${date(result.quote.date)}`})</span></p>;
+}
+
 function ReleaseForm({ agreement, onComplete }) {
-  const [form, setForm] = useState({ billingMonth: today().slice(0, 7), dueDate: today(), hours: "", amount: "" });
+  const [form, setForm] = useState({ billingMonth: today().slice(0, 7), dueDate: today(), hours: "", amount: "", manualInrRate: "" });
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const change = (key, value) => setForm(current => ({ ...current, [key]: value }));
+  const currency = agreement.currency;
+  const rate = useInrQuote(currency);
   const total = agreement.billing_mode === "fixed" ? Number(agreement.monthly_fee_paise)
     : agreement.billing_mode === "hourly" ? Math.round(Number(form.hours) * agreement.hourly_rate_paise) : Math.round(Number(form.amount) * 100);
   async function release(event) {
     event.preventDefault();
-    if (!window.confirm(`Release ${money(total)} for ${form.billingMonth} to ${agreement.client_email}? The client will receive a payable invoice email.`)) return;
+    if (!window.confirm(`Release ${money(total, currency)} for ${form.billingMonth} to ${agreement.client_email}? The client will receive a payable invoice email.`)) return;
     setBusy(true);
     setMessage("");
     try {
@@ -41,9 +67,10 @@ function ReleaseForm({ agreement, onComplete }) {
       <label className="text-sm">Billing month<input required className={field} type="month" min={agreement.first_due_date.slice(0, 7)} value={form.billingMonth} onChange={e => change("billingMonth", e.target.value)} /></label>
       <label className="text-sm">Payment due date<input required className={field} type="date" value={form.dueDate} onChange={e => change("dueDate", e.target.value)} /></label>
       {agreement.billing_mode === "hourly" && <label className="text-sm">Billable hours<input required className={field} type="number" min="0.01" max="744" step=".01" value={form.hours} onChange={e => change("hours", e.target.value)} /></label>}
-      {agreement.billing_mode === "manual" && <label className="text-sm">Invoice amount (₹)<input required className={field} type="number" min="1" step=".01" value={form.amount} onChange={e => change("amount", e.target.value)} /></label>}
-      <div className="self-end"><p className="text-xs text-white/50">Invoice total</p><p className="mt-2 text-xl font-bold">{money(total || 0)}</p></div>
+      {agreement.billing_mode === "manual" && <label className="text-sm">Invoice amount ({currency})<input required className={field} type="number" min="1" step=".01" value={form.amount} onChange={e => change("amount", e.target.value)} /></label>}
+      <div className="self-end"><p className="text-xs text-white/50">Invoice total</p><p className="mt-2 text-xl font-bold">{money(total || 0, currency)}</p><InrEstimate amount={total} currency={currency} result={rate} manualRate={form.manualInrRate} /></div>
     </div>
+    {currency !== "INR" && <label className="mt-3 block max-w-sm text-sm">INR per 1 {currency} (optional override)<input className={field} type="number" min="0.00000001" max="10000" step="0.00000001" value={form.manualInrRate} onChange={e => change("manualInrRate", e.target.value)} placeholder={rate?.quote?.rate?.toString() || "Enter rate if lookup fails"} /><span className="mt-1 block text-xs text-white/50">Reference conversion is recorded when released. Actual Razorpay settlement can differ.</span></label>}
     <button disabled={busy || total < 100} className="mt-4 rounded-xl bg-blue-500 px-5 py-3 font-semibold disabled:opacity-50">{busy ? "Releasing…" : "Release & email invoice"}</button>
     {message && <p role="status" className="mt-3 text-sm text-blue-200">{message}</p>}
   </form>;
@@ -59,6 +86,7 @@ export default function ConsultingAdminPage() {
   const [account, setAccount] = useState({ name: "", email: "" });
   const [credentials, setCredentials] = useState(null);
   const [accountBusy, setAccountBusy] = useState(false);
+  const agreementQuote = useInrQuote(form.currency);
 
   async function load() {
     try { setAgreements((await getConsultingAgreements()).agreements || []); setAccess("authorized"); }
@@ -121,8 +149,9 @@ export default function ConsultingAdminPage() {
             <label className="text-sm text-white/65">Client email<input required type="email" value={form.clientEmail} onChange={(e) => change("clientEmail", e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 p-3 text-white" /></label>
             <label className="text-sm text-white/65">Client phone<input required type="tel" value={form.clientPhone} onChange={(e) => change("clientPhone", e.target.value)} placeholder="+91 98765 43210" className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 p-3 text-white" /></label>
             <label className="text-sm text-white/65">Billing method<select className={field} value={form.billingMode} onChange={e => change("billingMode", e.target.value)}>{Object.entries(modes).filter(([key]) => key !== "legacy").map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
-            {form.billingMode === "fixed" && <label className="text-sm text-white/65">Monthly fee (₹)<input required type="number" min="1" step="0.01" value={form.monthlyFee} onChange={e => change("monthlyFee", e.target.value)} className={field} /></label>}
-            {form.billingMode === "hourly" && <label className="text-sm text-white/65">Rate per hour (₹)<input required type="number" min="1" step="0.01" value={form.hourlyRate} onChange={e => change("hourlyRate", e.target.value)} className={field} /></label>}
+            <label className="text-sm text-white/65">Invoice currency<select className={field} value={form.currency} onChange={e => change("currency", e.target.value)}>{Object.entries(currencies).map(([code, label]) => <option key={code} value={code}>{code} – {label}</option>)}</select></label>
+            {form.billingMode === "fixed" && <label className="text-sm text-white/65">Monthly fee ({form.currency})<input required type="number" min="1" step="0.01" value={form.monthlyFee} onChange={e => change("monthlyFee", e.target.value)} className={field} /><InrEstimate amount={Number(form.monthlyFee) * 100} currency={form.currency} result={agreementQuote} /></label>}
+            {form.billingMode === "hourly" && <label className="text-sm text-white/65">Rate per hour ({form.currency})<input required type="number" min="1" step="0.01" value={form.hourlyRate} onChange={e => change("hourlyRate", e.target.value)} className={field} /><InrEstimate amount={Number(form.hourlyRate) * 100} currency={form.currency} result={agreementQuote} /></label>}
             {form.billingMode === "manual" && <p className="self-end text-sm text-white/60">Enter a custom amount when releasing each invoice.</p>}
             <label className="text-sm text-white/65">Start month<input required type="month" value={form.startMonth} onChange={e => change("startMonth", e.target.value)} className={field} /></label>
             <label className="text-sm text-white/65">Term in months (optional)<input type="number" min="1" max="120" placeholder="Ongoing" value={form.durationMonths} onChange={e => change("durationMonths", e.target.value)} className={field} /></label>
@@ -137,10 +166,10 @@ export default function ConsultingAdminPage() {
         {!agreements.length && <p className="mt-4 text-white/50">No agreements yet.</p>}
         <div className="mt-6 space-y-6">
           {agreements.map((agreement) => <section key={agreement.id} className="rounded-3xl border border-white/10 bg-white/[.025] p-6 sm:p-8">
-            <div className="flex flex-wrap justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-blue-400">{modes[agreement.billing_mode || "legacy"]} · {agreement.status}</p><h2 className="mt-2 text-xl font-bold">{agreement.client_name}</h2><p className="mt-1 text-sm text-white/45">{agreement.client_email} · {agreement.client_phone}</p></div><div className="text-right"><p className="text-xl font-black">{agreement.billing_mode === "manual" ? "Custom per invoice" : agreement.billing_mode === "hourly" ? money(agreement.hourly_rate_paise) + "/hour" : money(agreement.monthly_fee_paise) + "/month"}</p><p className="text-sm text-white/45">{agreement.duration_months ? agreement.duration_months + " month term" : "Ongoing"}</p></div></div>
+            <div className="flex flex-wrap justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-blue-400">{modes[agreement.billing_mode || "legacy"]} · {agreement.currency} · {agreement.status}</p><h2 className="mt-2 text-xl font-bold">{agreement.client_name}</h2><p className="mt-1 text-sm text-white/45">{agreement.client_email} · {agreement.client_phone}</p></div><div className="text-right"><p className="text-xl font-black">{agreement.billing_mode === "manual" ? "Custom per invoice" : agreement.billing_mode === "hourly" ? money(agreement.hourly_rate_paise, agreement.currency) + "/hour" : money(agreement.monthly_fee_paise, agreement.currency) + "/month"}</p><p className="text-sm text-white/45">{agreement.duration_months ? agreement.duration_months + " month term" : "Ongoing"}</p></div></div>
             {agreement.billing_mode && agreement.billing_mode !== "legacy" && agreement.status === "active" && <ReleaseForm agreement={agreement} onComplete={load} />}
             <div className="mt-6 divide-y divide-white/10 rounded-2xl border border-white/10">
-              {agreement.invoices.map((invoice) => <div key={invoice.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-semibold">{invoice.billing_month?.slice(0, 7) || "Month " + invoice.cycle_number}: {money(invoice.amount_paise)} · <span className="capitalize">{invoice.status}</span></p><p className="mt-1 text-xs text-white/40">{invoice.billable_hours != null ? invoice.billable_hours + " hours · " : ""}Due {date(invoice.due_date)}{invoice.reminder_sent_at ? " · Email sent" : ""}</p></div>{invoice.status !== "paid" && !["expired","cancelled"].includes(invoice.status) && <button type="button" disabled={sending === invoice.id} onClick={() => remind(invoice)} className="rounded-lg border border-blue-400/30 px-4 py-2 text-sm text-blue-300 disabled:opacity-50">{sending === invoice.id ? "Sending…" : invoice.reminder_sent_at ? "Resend reminder" : "Send / retry invoice"}</button>}</div>)}
+              {agreement.invoices.map((invoice) => <div key={invoice.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-semibold">{invoice.billing_month?.slice(0, 7) || "Month " + invoice.cycle_number}: {money(invoice.amount_paise, invoice.currency)} · <span className="capitalize">{invoice.status}</span></p>{invoice.inr_exchange_rate && <p className="mt-1 text-sm text-emerald-300">≈ {money(Math.round(invoice.amount_paise * invoice.inr_exchange_rate))} · {invoice.inr_exchange_rate_source === "manual" ? "Manual" : "Reference"} rate {invoice.inr_exchange_rate} on {date(invoice.inr_exchange_rate_date)}</p>}<p className="mt-1 text-xs text-white/40">{invoice.billable_hours != null ? invoice.billable_hours + " hours · " : ""}Due {date(invoice.due_date)}{invoice.reminder_sent_at ? " · Email sent" : ""}</p></div>{invoice.status !== "paid" && !["expired","cancelled"].includes(invoice.status) && <button type="button" disabled={sending === invoice.id} onClick={() => remind(invoice)} className="rounded-lg border border-blue-400/30 px-4 py-2 text-sm text-blue-300 disabled:opacity-50">{sending === invoice.id ? "Sending…" : invoice.reminder_sent_at ? "Resend reminder" : "Send / retry invoice"}</button>}</div>)}
             </div>
           </section>)}
         </div></>}

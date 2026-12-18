@@ -13,14 +13,14 @@ function load(file, dependencies, globals = {}) {
   return context.module.exports;
 }
 
-function service(overrides = {}) {
+function service(overrides = {}, globals = {}) {
   return load("../services/consultingBillingService.js", {
     "node:crypto": require("node:crypto"),
     "../config/supabase": {},
     "./razorpayService": {},
     "./emailService": {},
     ...overrides,
-  });
+  }, globals);
 }
 
 const client = {
@@ -43,6 +43,52 @@ test("fixed, hourly and manual invoices use the correct amount and calendar mont
   assert.throws(() => billing.buildReleasedInvoice(engagement({ billingMode: "hourly", hourlyRate: 1250 }), { ...input, hours: -1 }), /hours/);
   assert.throws(() => billing.buildReleasedInvoice(engagement({ billingMode: "fixed", monthlyFee: 1000, durationMonths: 1 }), input), /outside/);
   assert.throws(() => billing.validateEngagement({ ...client, billingMode: "hourly", hourlyRate: 1.001 }), /valid hourly/);
+});
+
+test("CAD and USD amounts use their own minor units and unsupported currencies are rejected", () => {
+  const billing = service();
+  const agreement = (options) => ({ ...billing.validateEngagement({ ...client, ...options }), id: "example", status: "active" });
+  const payload = { billingMonth: "2026-12", dueDate: "2027-01-10" };
+  const hourly = billing.buildReleasedInvoice(agreement({ billingMode: "hourly", currency: "CAD", hourlyRate: 80.5 }), { ...payload, hours: 35.5 });
+  assert.equal(hourly.currency, "CAD");
+  assert.equal(hourly.amount_paise, 285775);
+  assert.equal(billing.buildReleasedInvoice(agreement({ billingMode: "fixed", currency: "USD", monthlyFee: 5000 }), payload).amount_paise, 500000);
+  assert.equal(billing.buildReleasedInvoice(agreement({ billingMode: "manual", currency: "CAD" }), { ...payload, amount: 1200.25 }).amount_paise, 120025);
+  assert.throws(() => agreement({ billingMode: "manual", currency: "JPY" }), /currency/);
+});
+
+test("INR estimates use a dated valid reference rate and allow manual fallback", async () => {
+  let called = 0;
+  const billing = service({}, { AbortSignal, fetch: async (url) => {
+    called++;
+    assert.match(url, /base=CAD&symbols=INR$/);
+    return { ok: true, async json() { return { amount: 1, base: "CAD", date: "2026-12-17", rates: { INR: 63.925 } }; } };
+  } });
+  const now = new Date("2026-12-18T10:00:00Z");
+  const quote = await billing.getInrExchangeRate("CAD", { now });
+  assert.equal(quote.rate, 63.925);
+  assert.equal(quote.date, "2026-12-17");
+  assert.equal(quote.source, "reference");
+  assert.equal((await billing.getInrExchangeRate("CAD", { now, manualRate: "64.25" })).source, "manual");
+  assert.equal((await billing.getInrExchangeRate("INR", { now })).rate, 1);
+  assert.equal(called, 1);
+  await assert.rejects(billing.getInrExchangeRate("CAD", { now, manualRate: "-1" }), /positive/);
+  await assert.rejects(billing.getInrExchangeRate("CAD", { now: new Date("2027-01-10T10:00:00Z") }), /unavailable/);
+});
+
+test("client invoice response excludes internal INR reference data", async () => {
+  const invoice = { id: "invoice", cycle_number: 1, currency: "CAD", amount_paise: 10000, inr_exchange_rate: 63.925, inr_exchange_rate_date: "2026-12-17", inr_exchange_rate_source: "reference" };
+  const billing = service({ "../config/supabase": { from() {
+    return {
+      select() { return this; }, is() { return this; }, eq(key) { return key === "client_email" ? Promise.resolve({ data: [] }) : this; },
+      async order() { return { data: [{ id: "agreement", consulting_invoices: [invoice] }] }; }
+    };
+  } } });
+  const result = await billing.getClientPortal({ id: "user", email: "billing@example.com", email_confirmed_at: "2026-12-18" });
+  assert.equal(result[0].invoices[0].currency, "CAD");
+  assert.equal(result[0].invoices[0].inr_exchange_rate, undefined);
+  assert.equal(result[0].invoices[0].inr_exchange_rate_date, undefined);
+  assert.equal(result[0].invoices[0].inr_exchange_rate_source, undefined);
 });
 
 test("client provisioning generates a strong password and uses the server admin SDK", async () => {
@@ -71,10 +117,10 @@ test("duplicate release cannot generate a second payable invoice", async () => {
   assert.equal(providerCalls, 0);
 });
 
-test("successful hourly release issues one matching provider invoice and emails the client", async () => {
+test("successful CAD hourly release preserves payable currency, stores INR reference, and emails client", async () => {
   const id = "12345678-1234-1234-1234-123456789012";
   const invoiceId = "fedcba98-7654-3210-9876-123456789012";
-  const agreement = { ...service().validateEngagement({ ...client, billingMode: "hourly", hourlyRate: 1000 }), id, status: "active" };
+  const agreement = { ...service().validateEngagement({ ...client, billingMode: "hourly", currency: "CAD", hourlyRate: 100 }), id, status: "active" };
   let row;
   let payload;
   let sent;
@@ -106,11 +152,16 @@ test("successful hourly release issues one matching provider invoice and emails 
     } },
     "./emailService": { async sendConsultingInvoiceReminder(data) { sent = data; } },
   });
-  const result = await billing.releaseInvoice(id, { billingMonth: "2026-12", dueDate: "2027-01-10", hours: 35.5 });
+  const result = await billing.releaseInvoice(id, { billingMonth: "2026-12", dueDate: "2027-01-10", hours: 35.5, manualInrRate: 63.925 });
   assert.equal(result.emailSent, true);
   assert.equal(result.invoice.status, "issued");
-  assert.equal(payload.line_items[0].amount, 3550000);
-  assert.match(payload.line_items[0].description, /35.5 hours/);
+  assert.equal(payload.line_items[0].amount, 355000);
+  assert.equal(payload.currency, "CAD");
+  assert.equal(payload.line_items[0].currency, "CAD");
+  assert.match(payload.line_items[0].description, /35.5 hours at CAD 100.00/);
+  assert.equal(row.inr_exchange_rate, 63.925);
+  assert.equal(row.inr_exchange_rate_source, "manual");
+  assert.equal(sent.invoice.currency, "CAD");
   assert.equal(payload.partial_payment, false);
   assert.equal(sent.agreement.client_email, client.clientEmail);
   assert.equal(sent.invoice.payment_url, "https://rzp.io/i/example");

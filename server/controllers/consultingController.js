@@ -6,6 +6,7 @@ const {
   sendReminder,
   releaseInvoice,
   provisionClient,
+  getInrExchangeRate,
 } = require("../services/consultingBillingService");
 
 async function createConsultingClient(req, res, next) {
@@ -19,6 +20,12 @@ async function releaseConsultingInvoice(req, res, next) {
   try {
     const result = await releaseInvoice(req.params.agreementId, req.body);
     res.status(201).json({ success: true, ...result });
+  } catch (error) { next(error); }
+}
+
+async function getConsultingExchangeRate(req, res, next) {
+  try {
+    res.json({ success: true, quote: await getInrExchangeRate(req.params.currency) });
   } catch (error) { next(error); }
 }
 
@@ -67,4 +74,5 @@ module.exports = {
   runConsultingReminders,
   createConsultingClient,
   releaseConsultingInvoice,
+  getConsultingExchangeRate,
 };

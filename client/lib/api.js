@@ -129,6 +129,10 @@ export async function releaseConsultingInvoice(agreementId, data) {
   });
 }
 
+export async function getConsultingExchangeRate(currency) {
+  return request(`/api/admin/consulting/exchange-rate/${encodeURIComponent(currency)}`);
+}
+
 export async function resendConsultingReminder(invoiceId) {
   return request(`/api/admin/consulting/invoices/${encodeURIComponent(invoiceId)}/remind`, {
     method: "POST",
