@@ -1,14 +1,13 @@
 import Link from "next/link";
-import { Code2, MessageCircle, Users, ClipboardList } from "lucide-react";
+import { MessageCircle, Users, ClipboardList } from "lucide-react";
 import Navbar from "../../components/Navbar";
 
 export const metadata = {
   title: "Consultancy Services | Ebooks by Manik",
-  description: "Project support, technical discussion and guidance for Dynamics 365 and Power Platform.",
+  description: "Project discussions, one-to-one conversations and knowledge exchange around Dynamics 365 and Power Platform.",
 };
 
 const features = [
-  { icon: Code2, title: "Technical support", text: "Explore and troubleshoot Dynamics 365 and Power Platform challenges." },
   { icon: ClipboardList, title: "Project discussions", text: "Talk through requirements, design choices and implementation approaches." },
   { icon: MessageCircle, title: "One-to-one discussions", text: "Focused conversations on development, architecture and practical solutions." },
   { icon: Users, title: "Knowledge exchange", text: "Share perspectives on CRM, Dataverse and business applications." },
@@ -22,12 +21,12 @@ export default function ConsultingPage() {
         <div className="max-w-3xl">
           <p className="text-sm font-bold uppercase tracking-[0.22em] text-blue-400">Microsoft business applications</p>
           <h1 className="mt-5 text-4xl font-black leading-tight sm:text-6xl">Consultancy Services</h1>
-          <p className="mt-6 max-w-2xl text-lg leading-8 text-white/60">Technical guidance, project support and one-to-one discussions around Dynamics 365 CRM, Dataverse and Power Platform.</p>
+          <p className="mt-6 max-w-2xl text-lg leading-8 text-white/60">Project discussions, knowledge exchange and one-to-one conversations around Dynamics 365 CRM, Dataverse and Power Platform.</p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Link href="/consulting/account" className="rounded-full border border-white/15 px-6 py-3 font-semibold text-white/80 transition hover:border-white/35">Client login</Link>
           </div>
         </div>
-        <div className="mt-16 grid gap-4 sm:grid-cols-2">
+        <div className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {features.map(({ icon: Icon, title, text }) => (
             <article key={title} className="rounded-3xl border border-white/10 bg-white/[.03] p-6">
               <Icon className="text-blue-400" aria-hidden="true" />
