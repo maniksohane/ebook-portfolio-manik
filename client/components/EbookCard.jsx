@@ -27,7 +27,7 @@ export default function EbookCard({ ebook }) {
   const descriptionId = `ebook-description-${ebook.id}`;
 
   return (
-    <article id={ebookAnchor(ebook)} className="group flex h-full min-w-0 scroll-mt-24 flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-[0_14px_35px_rgba(23,23,23,0.09)] target:ring-2 target:ring-brand-500">
+    <article id={ebookAnchor(ebook)} className="group flex h-full min-w-0 scroll-mt-24 flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-sm transition-shadow duration-300 hover:shadow-[0_14px_35px_rgba(23,23,23,0.09)] target:ring-2 target:ring-brand-500">
       <div className="relative flex aspect-[4/3] w-full shrink-0 items-center justify-center overflow-hidden border-b border-line bg-[#ede9e7] p-6 sm:p-8">
         <div aria-hidden="true" className="absolute -right-12 -top-12 h-36 w-36 rounded-full border-[26px] border-white/50" />
         {showCover ? (

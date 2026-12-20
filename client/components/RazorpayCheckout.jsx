@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { createRazorpayOrder } from "../lib/api";
 import { checkStoreService } from "../lib/apiTransport.mjs";
 import { checkoutAction, verifyPaymentDetails } from "../lib/paymentVerification.mjs";
@@ -265,7 +266,7 @@ export default function RazorpayCheckout({ ebook }) {
         {paymentDetails || download ? "View Purchase" : "Buy Now"}
       </button>
 
-      {showBuyerForm && (
+      {showBuyerForm && createPortal(
         <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/80 p-4 backdrop-blur-sm">
           <div role="dialog" aria-modal="true" aria-labelledby={`checkout-title-${ebook.id}`} className="relative max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-3xl border border-line bg-white shadow-2xl">
             <button
@@ -493,7 +494,8 @@ export default function RazorpayCheckout({ ebook }) {
               </form>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );

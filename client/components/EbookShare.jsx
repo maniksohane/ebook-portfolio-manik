@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Check, Copy, ExternalLink, Share2, X } from "lucide-react";
 import { buildEbookShare } from "../lib/ebookShare.mjs";
 
@@ -101,7 +102,7 @@ export default function EbookShare({ ebook }) {
         Share
       </button>
 
-      {open && share && (
+      {open && share && createPortal(
         <div
           className="fixed inset-0 z-[100] flex items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-6"
           onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}
@@ -188,7 +189,8 @@ export default function EbookShare({ ebook }) {
               Instagram uses your device share sheet, or copies the link for pasting.
             </p>
           </section>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );
