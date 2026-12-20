@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Clock3 } from "lucide-react";
 import Navbar from "../../components/Navbar";
-import { blogBaseUrl, blogDate, blogPosts, blogReadingTime } from "../../lib/blogPosts";
+import { blogBaseUrl, blogDate, blogPosts, blogReadingTime, blogSocialImage } from "../../lib/blogPosts";
 
 const title = "Dynamics 365 & Power Platform Blogs | Ebooks by Manik!";
 const description = "Microsoft Dynamics 365 CRM, Dataverse and Power Platform release updates, practical guides and technology insights.";
@@ -16,9 +16,9 @@ export const metadata = {
     url: blogBaseUrl,
     siteName: "Ebooks by Manik!",
     type: "website",
-    images: [{ url: blogBaseUrl + "/" + blogPosts[0].slug + "/social-image", width: 1200, height: 630 }],
+    images: [{ url: blogSocialImage(blogPosts[0].slug), width: 1200, height: 630 }],
   },
-  twitter: { card: "summary_large_image", title, description, images: [blogBaseUrl + "/" + blogPosts[0].slug + "/social-image"] },
+  twitter: { card: "summary_large_image", title, description, images: [blogSocialImage(blogPosts[0].slug)] },
 };
 
 function BlogCard({ post, featured = false }) {

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, CalendarDays, Clock3, ExternalLink } from "lucide-react";
 import Navbar from "../../../components/Navbar";
 import BlogShare from "../../../components/BlogShare";
-import { blogBaseUrl, blogDate, blogPosts, blogReadingTime, getBlogPost } from "../../../lib/blogPosts";
+import { blogBaseUrl, blogDate, blogPosts, blogReadingTime, blogSocialImage, getBlogPost } from "../../../lib/blogPosts";
 
 export const dynamicParams = false;
 
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }) {
   const post = getBlogPost(slug);
   if (!post) notFound();
   const url = `${blogBaseUrl}/${post.slug}`;
-  const image = `${url}/social-image`;
+  const image = blogSocialImage(post.slug);
   return {
     title: `${post.title} | Ebooks by Manik!`,
     description: post.summary,

@@ -1,5 +1,9 @@
 export const blogBaseUrl = "https://www.ebooksbymanik.com/blog";
 
+export function blogSocialImage(slug) {
+  return `https://www.ebooksbymanik.com/blog-previews/${slug}.png`;
+}
+
 export const blogPosts = [
   {
     slug: "power-platform-developer-environments-december-2026",
