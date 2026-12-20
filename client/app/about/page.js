@@ -32,12 +32,12 @@ const authorFocus = [
 
 export default function AboutPage() {
   return (
-    <main className="min-h-screen bg-[#020304] text-white">
+    <main className="min-h-screen bg-[#101010] text-white">
       <Navbar />
 
       <section className="px-5 pb-20 pt-32 sm:px-6 sm:pt-40">
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:gap-20">
-          <div className="relative mx-auto aspect-[3/4] w-full max-w-md overflow-hidden rounded-[2.25rem] border border-white/10 bg-[#0a0d10] shadow-[0_30px_90px_rgba(0,0,0,0.35)]">
+          <div className="relative mx-auto aspect-[3/4] w-full max-w-md overflow-hidden rounded-[2.25rem] border border-white/10 bg-[#171717] shadow-[0_30px_90px_rgba(0,0,0,0.35)]">
             <Image
               src="/manikya-sohane-author.png"
               alt="Portrait of Manikya Sohane, author and Microsoft Dynamics 365 consultant"
@@ -53,7 +53,7 @@ export default function AboutPage() {
           </div>
 
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.24em] text-blue-500">
+            <p className="text-xs font-bold uppercase tracking-[0.24em] text-brand-400">
               About the Author
             </p>
             <h1 className="mt-6 text-5xl font-black leading-[0.98] tracking-[-0.05em] sm:text-6xl lg:text-7xl">
@@ -73,7 +73,7 @@ export default function AboutPage() {
 
             <Link
               href="/ebooks"
-              className="mt-9 inline-flex items-center gap-3 rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-blue-500"
+              className="mt-9 inline-flex items-center gap-3 rounded-xl bg-brand-600 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-brand-500"
             >
               Explore the e-books
               <ArrowRight size={17} aria-hidden="true" />
@@ -86,7 +86,7 @@ export default function AboutPage() {
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-start lg:gap-20">
             <div className="max-w-2xl">
-              <p className="text-xs font-bold uppercase tracking-[0.24em] text-blue-500">
+              <p className="text-xs font-bold uppercase tracking-[0.24em] text-brand-400">
                 Why I write
               </p>
               <h2 className="mt-5 text-3xl font-black tracking-[-0.035em] sm:text-5xl">
@@ -107,7 +107,7 @@ export default function AboutPage() {
           <div className="mt-12 grid gap-5 md:grid-cols-3">
             {authorFocus.map(({ icon: Icon, title, description }) => (
               <article key={title} className="rounded-3xl border border-white/10 bg-white/[0.025] p-7">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-500/10 text-blue-400">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-500/10 text-brand-400">
                   <Icon size={21} aria-hidden="true" />
                 </div>
                 <h3 className="mt-6 text-xl font-bold">{title}</h3>
@@ -116,7 +116,7 @@ export default function AboutPage() {
             ))}
           </div>
 
-          <div className="mt-8 rounded-3xl border border-blue-500/20 bg-blue-500/[0.07] px-7 py-7 sm:px-9">
+          <div className="mt-8 rounded-3xl border border-brand-500/20 bg-brand-500/[0.07] px-7 py-7 sm:px-9">
             <p className="max-w-5xl text-base leading-7 text-white/70 sm:text-lg sm:leading-8">
               As a consultant, I see myself first as a problem solver. If these books make one difficult idea clearer, save you some time, or help you take your next step with confidence, they have done their job. I am still learning too, so your feedback, suggestions and appreciation are always welcome.
             </p>

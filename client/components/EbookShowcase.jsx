@@ -38,13 +38,13 @@ export default function EbookShowcase({ showAll = false }) {
         {/* Personal introduction */}
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.24em] text-blue-500">
+            <p className="text-xs font-bold uppercase tracking-[0.24em] text-brand-400">
               FROM ONE LEARNER TO ANOTHER
             </p>
 
             <h2 className="mt-7 max-w-4xl text-4xl font-black leading-[1.02] tracking-[-0.045em] md:text-6xl">
               I wrote the guides I{" "}
-              <span className="bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-500 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-brand-300 via-brand-400 to-brand-500 bg-clip-text text-transparent">
                 wish I had
               </span>
               {" "}when I started.
@@ -75,7 +75,7 @@ export default function EbookShowcase({ showAll = false }) {
               text-white/70
               transition-all
               duration-300
-              hover:border-blue-500/40
+              hover:border-brand-500/40
               hover:bg-white/[0.04]
               hover:text-white
             "
@@ -90,20 +90,20 @@ export default function EbookShowcase({ showAll = false }) {
         </div>
 
         {/* A note from the author */}
-        <div className="relative mt-12 overflow-hidden rounded-[28px] border border-blue-500/15 bg-[#080c12] p-7 md:p-9">
-          <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-blue-500/10 blur-3xl" />
+        <div className="relative mt-12 overflow-hidden rounded-[28px] border border-brand-500/15 bg-[#1a1718] p-7 md:p-9">
+          <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-brand-500/10 blur-3xl" />
           <span aria-hidden="true" className="pointer-events-none absolute right-7 top-1 text-8xl font-black leading-none text-white/[0.035] md:right-10 md:text-9xl">
             “
           </span>
 
           <div className="relative grid gap-8 lg:grid-cols-[1.35fr_0.65fr] lg:items-center lg:gap-12">
             <div className="flex items-start gap-5">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-500/10 text-blue-400">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-500/10 text-brand-400">
                 <BookOpen size={21} aria-hidden="true" />
               </div>
 
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-400">
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand-400">
                   A note from Manik
                 </p>
                 <p className="mt-3 max-w-3xl text-base leading-7 text-white/70 md:text-lg md:leading-8">
@@ -121,12 +121,12 @@ export default function EbookShowcase({ showAll = false }) {
               </p>
               <div className="mt-4 flex flex-wrap items-center gap-2 text-xs font-bold text-white/65">
                 <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-2">Start with why</span>
-                <span aria-hidden="true" className="text-blue-400/60">→</span>
+                <span aria-hidden="true" className="text-brand-400/60">→</span>
                 <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-2">Connect the dots</span>
-                <span aria-hidden="true" className="text-blue-400/60">→</span>
+                <span aria-hidden="true" className="text-brand-400/60">→</span>
                 <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-2">Build</span>
-                <span aria-hidden="true" className="text-blue-400/60">→</span>
-                <span className="rounded-full border border-blue-500/25 bg-blue-500/10 px-3 py-2 text-blue-300">Solve</span>
+                <span aria-hidden="true" className="text-brand-400/60">→</span>
+                <span className="rounded-full border border-brand-500/25 bg-brand-500/10 px-3 py-2 text-brand-300">Solve</span>
               </div>
               <p className="mt-5 text-xs leading-5 text-white/30">
                 Written from experience. Shared in the hope that it helps.
@@ -143,7 +143,7 @@ export default function EbookShowcase({ showAll = false }) {
             </p>
             <a
               href="mailto:maniksohane@gmail.com?subject=Let%27s%20talk%20about%20a%20Dynamics%20365%20challenge"
-              className="group inline-flex w-fit shrink-0 items-center gap-2 rounded-xl border border-blue-500/25 bg-blue-500/10 px-5 py-3 text-sm font-bold text-blue-300 transition hover:border-blue-400/50 hover:bg-blue-500/15 hover:text-white"
+              className="group inline-flex w-fit shrink-0 items-center gap-2 rounded-xl border border-brand-500/25 bg-brand-500/10 px-5 py-3 text-sm font-bold text-brand-300 transition hover:border-brand-400/50 hover:bg-brand-500/15 hover:text-white"
             >
               Start a conversation
               <ArrowUpRight

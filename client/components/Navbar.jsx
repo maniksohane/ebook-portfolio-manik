@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { useEffect, useState } from "react";
 import { BookOpen, Menu, X } from "lucide-react";
 import { usePathname } from "next/navigation";
@@ -27,21 +26,16 @@ export default function Navbar() {
   }, []);
 
   return (
-    <nav className="fixed top-0 z-50 w-full border-b border-white/10 bg-black/85 backdrop-blur-xl">
+    <nav className="fixed top-0 z-50 w-full border-t-2 border-t-brand-500 border-b border-b-white/10 bg-black/90 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-4 sm:px-6 md:py-5">
         <Link
           href="/"
           onClick={() => setMenuOpen(false)}
           className="flex min-w-0 items-center gap-2.5 whitespace-nowrap text-[10px] font-black tracking-[0.08em] sm:gap-3 sm:text-sm sm:tracking-[0.16em]"
         >
-          <Image
-            src="/ebooks-by-manik-logo.png"
-            alt=""
-            width={40}
-            height={40}
-            priority
+          <span
             aria-hidden="true"
-            className="h-8 w-8 shrink-0 object-contain sm:h-10 sm:w-10"
+            className="brand-logo h-8 w-8 shrink-0 sm:h-10 sm:w-10"
           />
 
           <span>EBOOKS BY MANIK!</span>
@@ -64,9 +58,9 @@ export default function Navbar() {
           <Link
             href="/ebooks"
             aria-current={pathname === "/ebooks" ? "page" : undefined}
-            className={`flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-semibold transition hover:border-blue-500 hover:bg-blue-500 hover:text-white ${
+            className={`flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-semibold transition hover:border-brand-500 hover:bg-brand-500 hover:text-white ${
               pathname === "/ebooks"
-                ? "border-blue-500 bg-blue-500 text-white"
+                ? "border-brand-500 bg-brand-500 text-white"
                 : "border-white/15"
             }`}
           >
@@ -82,8 +76,8 @@ export default function Navbar() {
             aria-current={pathname === "/ebooks" ? "page" : undefined}
             className={`flex h-10 items-center gap-2 rounded-full border px-3 text-xs font-bold transition active:scale-[0.98] min-[400px]:px-4 ${
               pathname === "/ebooks"
-                ? "border-blue-500 bg-blue-500 text-white"
-                : "border-blue-500/45 bg-blue-500/10 text-blue-300"
+                ? "border-brand-500 bg-brand-500 text-white"
+                : "border-brand-500/45 bg-brand-500/10 text-brand-300"
             }`}
             aria-label="Browse E-Books"
           >
@@ -106,7 +100,7 @@ export default function Navbar() {
 
       <div
         id="mobile-navigation"
-        className={`overflow-hidden border-t bg-[#050607]/95 transition-[max-height,opacity] duration-300 md:hidden ${
+        className={`overflow-hidden border-t bg-[#141414]/95 transition-[max-height,opacity] duration-300 md:hidden ${
           menuOpen
             ? "max-h-[420px] border-white/10 opacity-100"
             : "max-h-0 border-transparent opacity-0"
@@ -122,7 +116,7 @@ export default function Navbar() {
               className="group flex min-h-12 items-center justify-between border-b border-white/[0.07] py-3 text-sm font-semibold text-white/75 transition last:border-b-0 hover:text-white"
             >
               <span>{item.label}</span>
-              <span className="text-[10px] font-bold tracking-[0.18em] text-blue-500/65 transition group-hover:text-blue-400">
+              <span className="text-[10px] font-bold tracking-[0.18em] text-brand-300/80 transition group-hover:text-brand-400">
                 {String(index + 1).padStart(2, "0")}
               </span>
             </Link>

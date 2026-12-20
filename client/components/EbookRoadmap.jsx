@@ -108,7 +108,7 @@ export default function EbookRoadmap() {
       aria-labelledby="roadmap-heading"
       className="relative overflow-hidden border-b border-white/[0.07] px-5 pb-12 pt-28 sm:px-6 sm:pb-14 sm:pt-32"
     >
-      <div className="pointer-events-none absolute inset-x-0 top-0 mx-auto h-80 max-w-5xl bg-[radial-gradient(circle_at_50%_10%,rgba(59,130,246,0.14),transparent_68%)]" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 mx-auto h-80 max-w-5xl bg-[radial-gradient(circle_at_50%_10%,rgba(230,25,55,0.14),transparent_68%)]" />
 
       <div className="relative mx-auto max-w-7xl">
         <motion.div
@@ -118,8 +118,8 @@ export default function EbookRoadmap() {
           className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end"
         >
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-blue-400/20 bg-blue-500/10 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-blue-300">
-              <span className="h-1.5 w-1.5 rounded-full bg-blue-400 shadow-[0_0_12px_rgba(96,165,250,0.9)]" />
+            <div className="inline-flex items-center gap-2 rounded-full border border-brand-400/20 bg-brand-500/10 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-brand-300">
+              <span className="h-1.5 w-1.5 rounded-full bg-brand-400 shadow-[0_0_12px_rgba(255,97,120,0.9)]" />
               Dynamics 365 learning roadmap
             </div>
 
@@ -128,7 +128,7 @@ export default function EbookRoadmap() {
               className="mt-5 text-4xl font-black leading-[1.02] tracking-[-0.05em] sm:text-5xl lg:text-6xl"
             >
               Beginner to{" "}
-              <span className="bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-500 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-brand-300 via-brand-400 to-brand-500 bg-clip-text text-transparent">
                 solution architect.
               </span>
             </h1>
@@ -140,11 +140,11 @@ export default function EbookRoadmap() {
           </p>
         </motion.div>
 
-        <div className="relative mt-8 overflow-hidden rounded-[28px] border border-white/[0.09] bg-[#070a0e]/90 shadow-[0_24px_80px_rgba(0,0,0,0.28)]">
-          <div className="pointer-events-none absolute -left-20 -top-20 h-56 w-56 rounded-full bg-blue-500/[0.09] blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 right-0 h-64 w-64 rounded-full bg-purple-500/[0.09] blur-3xl" />
+        <div className="relative mt-8 overflow-hidden rounded-[28px] border border-white/[0.09] bg-[#171717]/90 shadow-[0_24px_80px_rgba(0,0,0,0.28)]">
+          <div className="pointer-events-none absolute -left-20 -top-20 h-56 w-56 rounded-full bg-brand-500/[0.09] blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 right-0 h-64 w-64 rounded-full bg-brand-600/[0.09] blur-3xl" />
 
-          <div className="relative overflow-x-auto overscroll-x-contain [scrollbar-width:thin] [scrollbar-color:rgba(99,102,241,0.45)_transparent]">
+          <div className="relative overflow-x-auto overscroll-x-contain [scrollbar-width:thin] [scrollbar-color:rgba(230,25,55,0.45)_transparent]">
             <div className="relative h-[310px] min-w-[1180px] px-5 sm:h-[330px]">
               <svg
                 aria-hidden="true"
@@ -154,9 +154,9 @@ export default function EbookRoadmap() {
               >
                 <defs>
                   <linearGradient id="banner-roadmap-gradient" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="#3b82f6" />
-                    <stop offset="50%" stopColor="#6366f1" />
-                    <stop offset="100%" stopColor="#a855f7" />
+                    <stop offset="0%" stopColor="#ff7188" />
+                    <stop offset="50%" stopColor="#e61937" />
+                    <stop offset="100%" stopColor="#b8102d" />
                   </linearGradient>
                   <filter id="roadmap-glow" x="-30%" y="-30%" width="160%" height="160%">
                     <feGaussianBlur stdDeviation="5" result="blur" />
@@ -241,8 +241,8 @@ export default function EbookRoadmap() {
                           ? undefined
                           : {
                               boxShadow: [
-                                "0 0 0 0 rgba(96,165,250,0.28)",
-                                "0 0 0 12px rgba(96,165,250,0)",
+                                "0 0 0 0 rgba(255,97,120,0.28)",
+                                "0 0 0 12px rgba(255,97,120,0)",
                               ],
                             }
                       }
@@ -252,10 +252,10 @@ export default function EbookRoadmap() {
                         repeat: Infinity,
                         ease: "easeOut",
                       }}
-                      className="relative flex h-11 w-11 items-center justify-center rounded-2xl border border-blue-300/55 bg-[#07111f] text-blue-300 shadow-[0_0_20px_rgba(59,130,246,0.24)]"
+                      className="relative flex h-11 w-11 items-center justify-center rounded-2xl border border-brand-300/55 bg-[#281216] text-brand-300 shadow-[0_0_20px_rgba(230,25,55,0.24)]"
                     >
                       <Icon size={19} aria-hidden="true" />
-                      <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full border border-white/15 bg-[#111827] px-1 text-[8px] font-black text-white/75">
+                      <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full border border-white/15 bg-[#242424] px-1 text-[8px] font-black text-white/75">
                         {stage.number}
                       </span>
                     </motion.div>
@@ -280,8 +280,8 @@ export default function EbookRoadmap() {
 
           <div className="flex items-center justify-between border-t border-white/[0.07] px-5 py-3 text-[10px] font-bold uppercase tracking-[0.16em] text-white/30">
             <span>Start your journey</span>
-            <span className="text-indigo-300/60 sm:hidden">Swipe to explore →</span>
-            <span className="hidden text-purple-300/60 sm:inline">One connected learning path</span>
+            <span className="text-brand-300/60 sm:hidden">Swipe to explore →</span>
+            <span className="hidden text-brand-300/60 sm:inline">One connected learning path</span>
             <span>Become an architect</span>
           </div>
         </div>

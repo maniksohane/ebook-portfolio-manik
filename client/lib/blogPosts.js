@@ -12,7 +12,6 @@ export const blogPosts = [
     summary: "Unmanaged developer environments have entered a new retirement phase. Here is what makers and administrators should review before the January deadline.",
     publishedAt: "2026-12-20",
     status: "Action required",
-    accent: "#f59e0b",
     intro: "If you use a personal Power Apps developer environment to build customizations, December 2026 is an important moment to check its status. Microsoft has begun the next phase of retiring unmanaged developer environments.",
     sections: [
       {
@@ -43,7 +42,6 @@ export const blogPosts = [
     summary: "Microsoft is bringing more sales and service work into Copilot. Explore the new capabilities, preview agents and what CRM teams should prepare for.",
     publishedAt: "2026-12-20",
     status: "Release update",
-    accent: "#60a5fa",
     intro: "The December 9 Dynamics 365 announcements build on Microsoft Ignite's introduction of Dynamics 365 in Copilot. For CRM professionals, the interesting question is how users will interact with business records as more everyday tasks become conversational.",
     sections: [
       {
@@ -74,7 +72,6 @@ export const blogPosts = [
     summary: "Learn how to interpret the updated Dataverse service release cadence and prepare a focused regression plan for CRM customizations.",
     publishedAt: "2026-12-20",
     status: "Developer guide",
-    accent: "#34d399",
     intro: "Microsoft Dataverse receives service updates throughout the year. For teams supporting Dynamics 365 CE customizations, the release schedule is a useful input to planning tests around the next platform update.",
     sections: [
       {
@@ -104,7 +101,6 @@ export const blogPosts = [
     summary: "The October and November 2026 Power Platform update introduces richer canvas experiences and preview features worth evaluating in your next app.",
     publishedAt: "2026-12-20",
     status: "Feature update",
-    accent: "#c084fc",
     intro: "Power Apps is gaining more built-in interface components and AI-assisted ways to understand records. Microsoft's November 10 update illustrates how makers can simplify common app patterns while keeping control of the data and experience.",
     sections: [
       {
@@ -134,7 +130,6 @@ export const blogPosts = [
     summary: "Dynamics 365, Power Platform and Dataverse roadmap announcements now follow a continuous publishing model. Here is how to adapt your release planning.",
     publishedAt: "2026-12-20",
     status: "Roadmap",
-    accent: "#38bdf8",
     intro: "For years, Dynamics 365 professionals planned around two annual release waves. Microsoft announced a change in August 2026 that brings public roadmap information for its business applications into the AI at Work roadmap.",
     sections: [
       {

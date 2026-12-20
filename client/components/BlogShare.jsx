@@ -17,7 +17,7 @@ export default function BlogShare({ url, title }) {
     }
   }
 
-  const buttonStyle = "inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2.5 text-sm font-semibold text-white/85 transition hover:border-blue-400 hover:text-blue-300";
+  const buttonStyle = "inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2.5 text-sm font-semibold text-white/85 transition hover:border-brand-400 hover:text-brand-300";
 
   return (
     <div>

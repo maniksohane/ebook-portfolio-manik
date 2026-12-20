@@ -84,9 +84,9 @@ export default function ConsultingAccountPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#020304] px-5 py-28 text-white sm:px-6">
+    <main className="min-h-screen bg-[#101010] px-5 py-28 text-white sm:px-6">
       <div className="mx-auto max-w-5xl">
-        <Link href="/consulting" className="text-sm text-blue-400">← Consulting overview</Link>
+        <Link href="/consulting" className="text-sm text-brand-400">← Consulting overview</Link>
         <div className="mt-7 flex flex-wrap items-end justify-between gap-4">
           <div><p className="text-sm uppercase tracking-[.2em] text-white/40">Consultancy Services</p><h1 className="mt-2 text-4xl font-black">Client invoices</h1></div>
           {accessToken && <button onClick={signOut} className="flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-sm text-white/70"><LogOut size={15} /> Sign out</button>}
@@ -96,9 +96,9 @@ export default function ConsultingAccountPage() {
           <form onSubmit={authenticate} className="mt-10 max-w-md rounded-3xl border border-white/10 bg-white/[.03] p-6">
             <h2 className="text-xl font-bold">Client sign in</h2>
             <p className="mt-2 text-sm leading-6 text-white/50">Use the credentials provided for your client account.</p>
-            <input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="Email address" className="mt-5 w-full rounded-xl border border-white/10 bg-white/5 p-3 outline-none focus:border-blue-400" />
-            <input required minLength="6" type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Password" className="mt-3 w-full rounded-xl border border-white/10 bg-white/5 p-3 outline-none focus:border-blue-400" />
-            <button disabled={authenticating} className="mt-5 w-full rounded-xl bg-blue-500 p-3 font-semibold disabled:cursor-wait disabled:opacity-60">{authenticating ? "Please wait…" : "Sign in"}</button>
+            <input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="Email address" className="mt-5 w-full rounded-xl border border-white/10 bg-white/5 p-3 outline-none focus:border-brand-400" />
+            <input required minLength="6" type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Password" className="mt-3 w-full rounded-xl border border-white/10 bg-white/5 p-3 outline-none focus:border-brand-400" />
+            <button disabled={authenticating} className="mt-5 w-full rounded-xl bg-brand-500 p-3 font-semibold disabled:cursor-wait disabled:opacity-60">{authenticating ? "Please wait…" : "Sign in"}</button>
           </form>
         )}
 
@@ -123,7 +123,7 @@ export default function ConsultingAccountPage() {
           {agreements.map((agreement) => (
             <section key={agreement.id} className="overflow-hidden rounded-3xl border border-white/10 bg-white/[.025]">
               <div className="border-b border-white/10 p-6 sm:p-8">
-                <div className="flex flex-wrap justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-blue-400">{agreement.status} agreement</p><h2 className="mt-2 text-2xl font-bold">{agreement.service_description}</h2></div><div className="text-right"><p className="text-xl font-bold">{agreement.billing_mode === "manual" ? "Custom billing" : agreement.billing_mode === "hourly" ? money(agreement.hourly_rate_paise, agreement.currency) + "/hour" : money(agreement.monthly_fee_paise, agreement.currency) + "/month"}</p><p className="text-sm text-white/45">{agreement.duration_months ? agreement.duration_months + " month term" : "Ongoing"}</p></div></div>
+                <div className="flex flex-wrap justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-brand-400">{agreement.status} agreement</p><h2 className="mt-2 text-2xl font-bold">{agreement.service_description}</h2></div><div className="text-right"><p className="text-xl font-bold">{agreement.billing_mode === "manual" ? "Custom billing" : agreement.billing_mode === "hourly" ? money(agreement.hourly_rate_paise, agreement.currency) + "/hour" : money(agreement.monthly_fee_paise, agreement.currency) + "/month"}</p><p className="text-sm text-white/45">{agreement.duration_months ? agreement.duration_months + " month term" : "Ongoing"}</p></div></div>
               </div>
               <div className="divide-y divide-white/10">
                 {agreement.invoices.length === 0 && <p className="p-6 text-white/55">No invoices have been released yet.</p>}
@@ -131,7 +131,7 @@ export default function ConsultingAccountPage() {
                   const paid = invoice.status === "paid";
                   return <article key={invoice.id} className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:px-8">
                     <div className="flex gap-3"><div className={`mt-0.5 ${paid ? "text-emerald-400" : "text-amber-300"}`}>{paid ? <CheckCircle2 /> : <Clock3 />}</div><div><h3 className="font-semibold">{new Date(invoice.service_period_start + "T12:00:00").toLocaleDateString("en-IN", { month: "long", year: "numeric" })} invoice {invoice.razorpay_invoice_number && <span className="text-xs text-white/50">#{invoice.razorpay_invoice_number}</span>}</h3><p className="mt-1 text-sm text-white/45">Service {date(invoice.service_period_start)} – {date(invoice.service_period_end)} · Due {date(invoice.due_date)}</p>{invoice.billable_hours != null && <p className="mt-1 text-sm text-white/60">{invoice.billable_hours} hours × {money(invoice.hourly_rate_paise, invoice.currency)}/hour</p>}<p className="mt-1 text-sm font-medium">{money(invoice.amount_paise, invoice.currency)} · GST not applicable · <span className="capitalize">{invoice.status}</span></p></div></div>
-                    {invoice.payment_url ? <a href={invoice.payment_url} target="_blank" rel="noopener noreferrer" className={`flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold ${invoice.status === "issued" ? "bg-blue-500" : "border border-white/20 text-white/70"}`}>{invoice.status === "issued" ? "View invoice & pay" : paid ? "View paid invoice" : "View invoice"} <ExternalLink size={15} /></a> : <span className="flex items-center gap-2 rounded-xl border border-white/10 px-4 py-2 text-sm text-white/55"><FileText size={15} /> {agreement.billing_mode === "legacy" ? `Reminder ${date(invoice.reminder_date)}` : "Invoice being prepared"}</span>}
+                    {invoice.payment_url ? <a href={invoice.payment_url} target="_blank" rel="noopener noreferrer" className={`flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold ${invoice.status === "issued" ? "bg-brand-500" : "border border-white/20 text-white/70"}`}>{invoice.status === "issued" ? "View invoice & pay" : paid ? "View paid invoice" : "View invoice"} <ExternalLink size={15} /></a> : <span className="flex items-center gap-2 rounded-xl border border-white/10 px-4 py-2 text-sm text-white/55"><FileText size={15} /> {agreement.billing_mode === "legacy" ? `Reminder ${date(invoice.reminder_date)}` : "Invoice being prepared"}</span>}
                   </article>;
                 })}
               </div>

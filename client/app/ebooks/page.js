@@ -10,7 +10,7 @@ export const metadata = {
 
 export default function Page() {
   return (
-    <main className="min-h-screen bg-black text-white">
+    <main className="min-h-screen bg-[#101010] text-white">
       <Navbar />
       <EbookRoadmap />
       <div className="mx-auto max-w-7xl px-5 py-20 sm:px-6 sm:py-24">

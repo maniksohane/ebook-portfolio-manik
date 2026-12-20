@@ -10,7 +10,7 @@ const SERVICES = [
   { key: "telegram", label: "Telegram", mark: "TG", color: "bg-cyan-500/15 text-cyan-300" },
   { key: "twitter", label: "X / Twitter", mark: "X", color: "bg-white/10 text-white" },
   { key: "email", label: "Email", mark: "@", color: "bg-amber-500/15 text-amber-300" },
-  { key: "outlook", label: "Outlook", mark: "O", color: "bg-blue-500/15 text-blue-300" },
+  { key: "outlook", label: "Outlook", mark: "O", color: "bg-sky-500/15 text-sky-300" },
   { key: "facebook", label: "Facebook", mark: "f", color: "bg-indigo-500/15 text-indigo-300" },
 ];
 
@@ -94,7 +94,7 @@ export default function EbookShare({ ebook }) {
       <button
         type="button"
         onClick={() => { setNotice(""); setOpen(true); }}
-        className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-3 text-sm font-semibold text-white/75 transition hover:border-blue-400/50 hover:bg-blue-500/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+        className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-3 text-sm font-semibold text-white/75 transition hover:border-brand-400/50 hover:bg-brand-500/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
         aria-label={`Share ${ebook.title}`}
       >
         <Share2 size={16} aria-hidden="true" />
@@ -110,11 +110,11 @@ export default function EbookShare({ ebook }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby={`share-title-${ebook.id}`}
-            className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-white/10 bg-[#0b0e13] p-5 shadow-2xl sm:rounded-3xl sm:p-7"
+            className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-white/10 bg-[#181818] p-5 shadow-2xl sm:rounded-3xl sm:p-7"
           >
             <div className="flex items-start justify-between gap-5">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-400">Share this ebook</p>
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand-400">Share this ebook</p>
                 <h2 id={`share-title-${ebook.id}`} className="mt-2 text-xl font-bold leading-snug text-white">
                   {ebook.title}
                 </h2>
@@ -123,7 +123,7 @@ export default function EbookShare({ ebook }) {
                 ref={closeButton}
                 type="button"
                 onClick={() => setOpen(false)}
-                className="rounded-xl border border-white/10 p-2 text-white/60 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                className="rounded-xl border border-white/10 p-2 text-white/60 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
                 aria-label="Close sharing options"
               >
                 <X size={20} aria-hidden="true" />
@@ -133,7 +133,7 @@ export default function EbookShare({ ebook }) {
             <button
               type="button"
               onClick={nativeShare}
-              className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-500 px-4 py-3 font-semibold text-white transition hover:bg-blue-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
+              className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-500 px-4 py-3 font-semibold text-white transition hover:bg-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
             >
               <Share2 size={18} aria-hidden="true" />
               Share with an app
@@ -146,7 +146,7 @@ export default function EbookShare({ ebook }) {
                   href={share.services[service.key]}
                   target={service.key === "email" ? undefined : "_blank"}
                   rel={service.key === "email" ? undefined : "noopener noreferrer"}
-                  className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/[0.03] p-3 text-center text-xs font-semibold text-white/70 transition hover:border-blue-400/35 hover:bg-white/[0.07] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                  className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/[0.03] p-3 text-center text-xs font-semibold text-white/70 transition hover:border-brand-400/35 hover:bg-white/[0.07] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
                 >
                   <span className={`flex h-9 w-9 items-center justify-center rounded-xl text-sm font-black ${service.color}`} aria-hidden="true">
                     {service.mark}
@@ -175,14 +175,14 @@ export default function EbookShare({ ebook }) {
               <button
                 type="button"
                 onClick={() => copyLink()}
-                className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm font-semibold text-black transition hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm font-semibold text-black transition hover:bg-brand-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
               >
                 {notice.startsWith("Link copied") ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
                 Copy
               </button>
             </div>
 
-            {notice && <p role="status" className="mt-3 text-center text-sm text-blue-300">{notice}</p>}
+            {notice && <p role="status" className="mt-3 text-center text-sm text-brand-300">{notice}</p>}
             <p className="mt-4 flex items-center justify-center gap-1.5 text-center text-xs leading-5 text-white/35">
               <ExternalLink size={13} aria-hidden="true" />
               Instagram uses your device share sheet, or copies the link for pasting.

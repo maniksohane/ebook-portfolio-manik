@@ -54,9 +54,9 @@ export default function AccountPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#020304] px-6 py-28 text-white">
+    <main className="min-h-screen bg-[#101010] px-6 py-28 text-white">
       <div className="mx-auto max-w-3xl">
-        <Link href="/ebooks" className="text-sm text-blue-400">
+        <Link href="/ebooks" className="text-sm text-brand-400">
           ← Back to e-books
         </Link>
         <h1 className="mt-8 text-4xl font-black">Your library</h1>
@@ -93,7 +93,7 @@ export default function AccountPage() {
             <button
               type="button"
               onClick={() => { setAuthMode(authMode === "signUp" ? "signIn" : "signUp"); setNotice(""); }}
-              className="mt-3 w-full text-sm text-blue-400"
+              className="mt-3 w-full text-sm text-brand-400"
             >
               {authMode === "signUp" ? "Already have an account? Sign in" : "Create an account"}
             </button>
@@ -103,7 +103,7 @@ export default function AccountPage() {
           <>
             <div className="mt-5 flex items-center justify-between rounded-2xl border border-white/10 p-5">
               <p>{user.email}</p>
-              <button onClick={submit} className="text-sm text-blue-400">
+              <button onClick={submit} className="text-sm text-brand-400">
                 Sign out
               </button>
             </div>

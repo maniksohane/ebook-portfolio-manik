@@ -26,7 +26,7 @@ export function buildRazorpayCheckoutOptions({ order, title, buyer, preference =
       contact: buyer.phone,
       ...(preferUpi ? { method: "upi" } : {}),
     },
-    theme: { color: "#2563eb" },
+    theme: { color: "#df1534" },
   };
 
   if (supportsUpi) {

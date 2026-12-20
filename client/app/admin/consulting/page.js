@@ -61,7 +61,7 @@ function ReleaseForm({ agreement, onComplete }) {
     } catch (error) { setMessage(error.message); }
     finally { setBusy(false); }
   }
-  return <form onSubmit={release} className="mt-5 rounded-xl border border-blue-400/20 bg-blue-500/5 p-4">
+  return <form onSubmit={release} className="mt-5 rounded-xl border border-brand-400/20 bg-brand-500/5 p-4">
     <h3 className="font-semibold">Release monthly invoice</h3>
     <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <label className="text-sm">Billing month<input required className={field} type="month" min={agreement.first_due_date.slice(0, 7)} value={form.billingMonth} onChange={e => change("billingMonth", e.target.value)} /></label>
@@ -71,8 +71,8 @@ function ReleaseForm({ agreement, onComplete }) {
       <div className="self-end"><p className="text-xs text-white/50">Invoice total</p><p className="mt-2 text-xl font-bold">{money(total || 0, currency)}</p><InrEstimate amount={total} currency={currency} result={rate} manualRate={form.manualInrRate} /></div>
     </div>
     {currency !== "INR" && <label className="mt-3 block max-w-sm text-sm">INR per 1 {currency} (optional override)<input className={field} type="number" min="0.00000001" max="10000" step="0.00000001" value={form.manualInrRate} onChange={e => change("manualInrRate", e.target.value)} placeholder={rate?.quote?.rate?.toString() || "Enter rate if lookup fails"} /><span className="mt-1 block text-xs text-white/50">Reference conversion is recorded when released. Actual Razorpay settlement can differ.</span></label>}
-    <button disabled={busy || total < 100} className="mt-4 rounded-xl bg-blue-500 px-5 py-3 font-semibold disabled:opacity-50">{busy ? "Releasing…" : "Release & email invoice"}</button>
-    {message && <p role="status" className="mt-3 text-sm text-blue-200">{message}</p>}
+    <button disabled={busy || total < 100} className="mt-4 rounded-xl bg-brand-500 px-5 py-3 font-semibold disabled:opacity-50">{busy ? "Releasing…" : "Release & email invoice"}</button>
+    {message && <p role="status" className="mt-3 text-sm text-brand-200">{message}</p>}
   </form>;
 }
 
@@ -124,12 +124,12 @@ export default function ConsultingAdminPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#020304] px-5 py-24 text-white sm:px-6">
+    <main className="min-h-screen bg-[#101010] px-5 py-24 text-white sm:px-6">
       <div className="mx-auto max-w-6xl">
-        <div className="flex flex-wrap items-end justify-between gap-4"><div><Link href="/admin" className="text-sm text-blue-400">← E-book administration</Link><h1 className="mt-5 text-4xl font-black">Consultancy Services · Billing</h1><p className="mt-2 text-white/50">Manage client access, rates and monthly invoices.</p></div><Link href="/consulting/account" className="rounded-full border border-white/15 px-5 py-2.5 text-sm">View client portal</Link></div>
+        <div className="flex flex-wrap items-end justify-between gap-4"><div><Link href="/admin" className="text-sm text-brand-400">← E-book administration</Link><h1 className="mt-5 text-4xl font-black">Consultancy Services · Billing</h1><p className="mt-2 text-white/50">Manage client access, rates and monthly invoices.</p></div><Link href="/consulting/account" className="rounded-full border border-white/15 px-5 py-2.5 text-sm">View client portal</Link></div>
 
         {access === "loading" && <p className="mt-8 text-white/60">Checking administrator access…</p>}
-        {access === "denied" && <div className="mt-8 rounded-xl border border-white/15 p-6"><h2 className="font-bold">Administrator access required</h2><p className="mt-2 text-white/60">{notice}</p><Link href="/account" className="mt-4 inline-block rounded-lg bg-blue-500 px-4 py-2">Sign in to admin account</Link></div>}
+        {access === "denied" && <div className="mt-8 rounded-xl border border-white/15 p-6"><h2 className="font-bold">Administrator access required</h2><p className="mt-2 text-white/60">{notice}</p><Link href="/account" className="mt-4 inline-block rounded-lg bg-brand-500 px-4 py-2">Sign in to admin account</Link></div>}
         {access === "authorized" && <>
         <form onSubmit={createClient} className="mt-10 rounded-3xl border border-white/10 bg-white/[.03] p-6 sm:p-8">
           <h2 className="text-xl font-bold">1. Create client login</h2>
@@ -138,8 +138,8 @@ export default function ConsultingAdminPage() {
             <label className="text-sm">Client name<input required className={field} value={account.name} onChange={e => setAccount(a => ({ ...a, name: e.target.value }))} /></label>
             <label className="text-sm">Email<input required type="email" className={field} value={account.email} onChange={e => setAccount(a => ({ ...a, email: e.target.value }))} /></label>
           </div>
-          <button disabled={accountBusy} className="mt-4 rounded-xl bg-blue-500 px-5 py-3 font-semibold disabled:opacity-50">{accountBusy ? "Creating…" : "Generate client credentials"}</button>
-          {credentials && <div className="mt-4 rounded-xl border border-emerald-400/30 p-4"><strong className="text-emerald-300">Client login created</strong><p className="mt-2 break-all text-sm">{credentials.email}</p><p className="mt-2 break-all font-mono text-sm">{credentials.password}</p><p className="mt-2 text-xs text-white/50">Copy and share securely. The password is shown once.</p><button type="button" onClick={() => setCredentials(null)} className="mt-2 text-blue-400">Hide credentials</button></div>}
+          <button disabled={accountBusy} className="mt-4 rounded-xl bg-brand-500 px-5 py-3 font-semibold disabled:opacity-50">{accountBusy ? "Creating…" : "Generate client credentials"}</button>
+          {credentials && <div className="mt-4 rounded-xl border border-emerald-400/30 p-4"><strong className="text-emerald-300">Client login created</strong><p className="mt-2 break-all text-sm">{credentials.email}</p><p className="mt-2 break-all font-mono text-sm">{credentials.password}</p><p className="mt-2 text-xs text-white/50">Copy and share securely. The password is shown once.</p><button type="button" onClick={() => setCredentials(null)} className="mt-2 text-brand-400">Hide credentials</button></div>}
         </form>
 
         <form onSubmit={submit} className="mt-10 rounded-3xl border border-white/10 bg-white/[.03] p-6 sm:p-8">
@@ -157,19 +157,19 @@ export default function ConsultingAdminPage() {
             <label className="text-sm text-white/65">Term in months (optional)<input type="number" min="1" max="120" placeholder="Ongoing" value={form.durationMonths} onChange={e => change("durationMonths", e.target.value)} className={field} /></label>
             <label className="text-sm text-white/65 md:col-span-2">Service description<textarea required rows="3" value={form.serviceDescription} onChange={(e) => change("serviceDescription", e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 p-3 text-white" /></label>
           </div>
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-white/40">GST will be recorded as not applicable.</p><button disabled={busy} className="rounded-xl bg-blue-500 px-6 py-3 font-semibold disabled:opacity-50">{busy ? "Creating…" : "Create agreement"}</button></div>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-white/40">GST will be recorded as not applicable.</p><button disabled={busy} className="rounded-xl bg-brand-500 px-6 py-3 font-semibold disabled:opacity-50">{busy ? "Creating…" : "Create agreement"}</button></div>
         </form>
 
-        {notice && <p role="status" className="mt-6 rounded-xl border border-blue-400/20 bg-blue-400/5 p-4 text-sm text-blue-200">{notice}</p>}
+        {notice && <p role="status" className="mt-6 rounded-xl border border-brand-400/20 bg-brand-400/5 p-4 text-sm text-brand-200">{notice}</p>}
 
         <h2 className="mt-10 text-2xl font-bold">3. Manage invoices</h2>
         {!agreements.length && <p className="mt-4 text-white/50">No agreements yet.</p>}
         <div className="mt-6 space-y-6">
           {agreements.map((agreement) => <section key={agreement.id} className="rounded-3xl border border-white/10 bg-white/[.025] p-6 sm:p-8">
-            <div className="flex flex-wrap justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-blue-400">{modes[agreement.billing_mode || "legacy"]} · {agreement.currency} · {agreement.status}</p><h2 className="mt-2 text-xl font-bold">{agreement.client_name}</h2><p className="mt-1 text-sm text-white/45">{agreement.client_email} · {agreement.client_phone}</p></div><div className="text-right"><p className="text-xl font-black">{agreement.billing_mode === "manual" ? "Custom per invoice" : agreement.billing_mode === "hourly" ? money(agreement.hourly_rate_paise, agreement.currency) + "/hour" : money(agreement.monthly_fee_paise, agreement.currency) + "/month"}</p><p className="text-sm text-white/45">{agreement.duration_months ? agreement.duration_months + " month term" : "Ongoing"}</p></div></div>
+            <div className="flex flex-wrap justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-brand-400">{modes[agreement.billing_mode || "legacy"]} · {agreement.currency} · {agreement.status}</p><h2 className="mt-2 text-xl font-bold">{agreement.client_name}</h2><p className="mt-1 text-sm text-white/45">{agreement.client_email} · {agreement.client_phone}</p></div><div className="text-right"><p className="text-xl font-black">{agreement.billing_mode === "manual" ? "Custom per invoice" : agreement.billing_mode === "hourly" ? money(agreement.hourly_rate_paise, agreement.currency) + "/hour" : money(agreement.monthly_fee_paise, agreement.currency) + "/month"}</p><p className="text-sm text-white/45">{agreement.duration_months ? agreement.duration_months + " month term" : "Ongoing"}</p></div></div>
             {agreement.billing_mode && agreement.billing_mode !== "legacy" && agreement.status === "active" && <ReleaseForm agreement={agreement} onComplete={load} />}
             <div className="mt-6 divide-y divide-white/10 rounded-2xl border border-white/10">
-              {agreement.invoices.map((invoice) => <div key={invoice.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-semibold">{invoice.billing_month?.slice(0, 7) || "Month " + invoice.cycle_number}: {money(invoice.amount_paise, invoice.currency)} · <span className="capitalize">{invoice.status}</span></p>{invoice.inr_exchange_rate && <p className="mt-1 text-sm text-emerald-300">≈ {money(Math.round(invoice.amount_paise * invoice.inr_exchange_rate))} · {invoice.inr_exchange_rate_source === "manual" ? "Manual" : "Reference"} rate {invoice.inr_exchange_rate} on {date(invoice.inr_exchange_rate_date)}</p>}<p className="mt-1 text-xs text-white/40">{invoice.billable_hours != null ? invoice.billable_hours + " hours · " : ""}Due {date(invoice.due_date)}{invoice.reminder_sent_at ? " · Email sent" : ""}</p></div>{invoice.status !== "paid" && !["expired","cancelled"].includes(invoice.status) && <button type="button" disabled={sending === invoice.id} onClick={() => remind(invoice)} className="rounded-lg border border-blue-400/30 px-4 py-2 text-sm text-blue-300 disabled:opacity-50">{sending === invoice.id ? "Sending…" : invoice.reminder_sent_at ? "Resend reminder" : "Send / retry invoice"}</button>}</div>)}
+              {agreement.invoices.map((invoice) => <div key={invoice.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-semibold">{invoice.billing_month?.slice(0, 7) || "Month " + invoice.cycle_number}: {money(invoice.amount_paise, invoice.currency)} · <span className="capitalize">{invoice.status}</span></p>{invoice.inr_exchange_rate && <p className="mt-1 text-sm text-emerald-300">≈ {money(Math.round(invoice.amount_paise * invoice.inr_exchange_rate))} · {invoice.inr_exchange_rate_source === "manual" ? "Manual" : "Reference"} rate {invoice.inr_exchange_rate} on {date(invoice.inr_exchange_rate_date)}</p>}<p className="mt-1 text-xs text-white/40">{invoice.billable_hours != null ? invoice.billable_hours + " hours · " : ""}Due {date(invoice.due_date)}{invoice.reminder_sent_at ? " · Email sent" : ""}</p></div>{invoice.status !== "paid" && !["expired","cancelled"].includes(invoice.status) && <button type="button" disabled={sending === invoice.id} onClick={() => remind(invoice)} className="rounded-lg border border-brand-400/30 px-4 py-2 text-sm text-brand-300 disabled:opacity-50">{sending === invoice.id ? "Sending…" : invoice.reminder_sent_at ? "Resend reminder" : "Send / retry invoice"}</button>}</div>)}
             </div>
           </section>)}
         </div></>}

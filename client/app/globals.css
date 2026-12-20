@@ -1,8 +1,17 @@
 @import "tailwindcss";
 
+@theme {
+  --color-brand-100: #ffe6eb;
+  --color-brand-200: #ffc1cd;
+  --color-brand-300: #ff9bab;
+  --color-brand-400: #ff6178;
+  --color-brand-500: #df1534;
+  --color-brand-600: #bb102b;
+}
+
 :root {
-  --background: #020304;
-  --foreground: #f5f7fa;
+  --background: #101010;
+  --foreground: #fbfbfb;
 }
 
 html {
@@ -15,10 +24,10 @@ body {
   background:
     radial-gradient(
       circle at 85% 18%,
-      rgba(0, 115, 255, 0.045),
+      rgba(223, 21, 52, 0.08),
       transparent 28%
     ),
-    #020304;
+    var(--background);
   color: var(--foreground);
   font-family: var(--font-inter), Inter, Arial, Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -30,7 +39,7 @@ body {
 }
 
 ::selection {
-  background: rgba(59, 130, 246, 0.8);
+  background: rgba(223, 21, 52, 0.8);
   color: white;
 }
 
@@ -46,4 +55,9 @@ a {
 
 section {
   scroll-margin-top: 90px;
+}
+
+.brand-logo {
+  background: linear-gradient(135deg, #ff9bab, #df1534 58%, #ad1028);
+  mask: url("/ebooks-by-manik-logo.png") center / contain no-repeat;
 }

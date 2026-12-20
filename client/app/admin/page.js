@@ -394,16 +394,16 @@ export default function AdminPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#020304] px-6 py-20 text-white">
+    <main className="min-h-screen bg-[#101010] px-6 py-20 text-white">
       <div className="mx-auto max-w-5xl">
         <div className="mb-8 flex justify-end">
-          <Link href="/admin/consulting" className="rounded-full border border-blue-400/30 bg-blue-400/10 px-5 py-2.5 text-sm font-semibold text-blue-300 transition hover:bg-blue-400/20">
+          <Link href="/admin/consulting" className="rounded-full border border-brand-400/30 bg-brand-400/10 px-5 py-2.5 text-sm font-semibold text-brand-300 transition hover:bg-brand-600/20">
             Consulting billing →
           </Link>
         </div>
         <Link
           href="/ebooks"
-          className="text-sm text-blue-400 transition hover:text-blue-300"
+          className="text-sm text-brand-400 transition hover:text-brand-300"
         >
           ← Back to e-books
         </Link>
@@ -441,7 +441,7 @@ export default function AdminPage() {
                     : undefined
               }
               step={key === "price" ? "0.01" : undefined}
-              className="rounded-xl border border-white/10 bg-white/5 p-3 text-white outline-none transition placeholder:text-white/30 focus:border-blue-500/50"
+              className="rounded-xl border border-white/10 bg-white/5 p-3 text-white outline-none transition placeholder:text-white/30 focus:border-brand-500/50"
               placeholder={label}
               value={book[key]}
               onChange={(event) =>
@@ -455,7 +455,7 @@ export default function AdminPage() {
 
           <textarea
             required
-            className="min-h-28 rounded-xl border border-white/10 bg-white/5 p-3 text-white outline-none transition placeholder:text-white/30 focus:border-blue-500/50 md:col-span-2"
+            className="min-h-28 rounded-xl border border-white/10 bg-white/5 p-3 text-white outline-none transition placeholder:text-white/30 focus:border-brand-500/50 md:col-span-2"
             placeholder="Description"
             value={book.description}
             onChange={(event) =>
@@ -601,7 +601,7 @@ export default function AdminPage() {
                         onChange={(event) =>
                           changeEdit("title", event.target.value)
                         }
-                        className="rounded-xl border border-white/10 bg-white/5 p-3 text-white outline-none transition placeholder:text-white/30 focus:border-blue-500/50"
+                        className="rounded-xl border border-white/10 bg-white/5 p-3 text-white outline-none transition placeholder:text-white/30 focus:border-brand-500/50"
                       />
 
                       <input
@@ -612,7 +612,7 @@ export default function AdminPage() {
                         onChange={(event) =>
                           changeEdit("slug", slugify(event.target.value))
                         }
-                        className="rounded-xl border border-white/10 bg-white/5 p-3 text-white outline-none transition placeholder:text-white/30 focus:border-blue-500/50"
+                        className="rounded-xl border border-white/10 bg-white/5 p-3 text-white outline-none transition placeholder:text-white/30 focus:border-brand-500/50"
                       />
 
                       <input
@@ -622,7 +622,7 @@ export default function AdminPage() {
                         onChange={(event) =>
                           changeEdit("author", event.target.value)
                         }
-                        className="rounded-xl border border-white/10 bg-white/5 p-3 text-white outline-none transition placeholder:text-white/30 focus:border-blue-500/50"
+                        className="rounded-xl border border-white/10 bg-white/5 p-3 text-white outline-none transition placeholder:text-white/30 focus:border-brand-500/50"
                       />
 
                       <input
@@ -635,7 +635,7 @@ export default function AdminPage() {
                         onChange={(event) =>
                           changeEdit("price", event.target.value)
                         }
-                        className="rounded-xl border border-white/10 bg-white/5 p-3 text-white outline-none transition placeholder:text-white/30 focus:border-blue-500/50"
+                        className="rounded-xl border border-white/10 bg-white/5 p-3 text-white outline-none transition placeholder:text-white/30 focus:border-brand-500/50"
                       />
 
                       <input
@@ -645,7 +645,7 @@ export default function AdminPage() {
                         onChange={(event) =>
                           changeEdit("category", event.target.value)
                         }
-                        className="rounded-xl border border-white/10 bg-white/5 p-3 text-white outline-none transition placeholder:text-white/30 focus:border-blue-500/50"
+                        className="rounded-xl border border-white/10 bg-white/5 p-3 text-white outline-none transition placeholder:text-white/30 focus:border-brand-500/50"
                       />
 
                       <input
@@ -656,7 +656,7 @@ export default function AdminPage() {
                         onChange={(event) =>
                           changeEdit("pages", event.target.value)
                         }
-                        className="rounded-xl border border-white/10 bg-white/5 p-3 text-white outline-none transition placeholder:text-white/30 focus:border-blue-500/50"
+                        className="rounded-xl border border-white/10 bg-white/5 p-3 text-white outline-none transition placeholder:text-white/30 focus:border-brand-500/50"
                       />
 
                       <textarea
@@ -669,7 +669,7 @@ export default function AdminPage() {
                             event.target.value
                           )
                         }
-                        className="min-h-32 rounded-xl border border-white/10 bg-white/5 p-3 text-white outline-none transition placeholder:text-white/30 focus:border-blue-500/50 md:col-span-2"
+                        className="min-h-32 rounded-xl border border-white/10 bg-white/5 p-3 text-white outline-none transition placeholder:text-white/30 focus:border-brand-500/50 md:col-span-2"
                       />
 
                       <label className="text-sm text-white/60 md:col-span-2">
@@ -759,7 +759,7 @@ export default function AdminPage() {
                         type="button"
                         onClick={() => startEdit(item)}
                         disabled={actionsDisabled}
-                        className="rounded-lg border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-sm text-blue-300 transition hover:border-blue-400/50 hover:bg-blue-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="rounded-lg border border-brand-500/30 bg-brand-500/10 px-3 py-2 text-sm text-brand-300 transition hover:border-brand-400/50 hover:bg-brand-500/20 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         Edit
                       </button>

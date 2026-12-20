@@ -303,7 +303,7 @@ export default function RazorpayCheckout({ ebook }) {
                   </div>
                 )}
                 {!paymentDetails && !download && serviceStatus === "ready" && paymentMode === "test" && (
-                  <p role="status" className="mb-5 rounded-xl border border-blue-400/20 bg-blue-400/5 p-4 text-sm text-blue-200">Test checkout: no real money is charged. This store is not yet accepting live payments.</p>
+                  <p role="status" className="mb-5 rounded-xl border border-brand-400/20 bg-brand-400/5 p-4 text-sm text-brand-200">Test checkout: no real money is charged. This store is not yet accepting live payments.</p>
                 )}
                 <fieldset disabled={busy || Boolean(paymentDetails || download)} className={confirmation ? "hidden" : "min-w-0"}>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -394,15 +394,15 @@ export default function RazorpayCheckout({ ebook }) {
                   <fieldset disabled={busy} aria-describedby={`payment-help-${ebook.id}`} className="mt-5 min-w-0">
                     <legend className="mb-2 text-sm font-medium text-white/80">Payment method</legend>
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                      <label className={`flex items-start gap-3 rounded-xl border p-3 ${upiAvailable ? "cursor-pointer" : "cursor-not-allowed opacity-50"} ${paymentPreference === "upi" ? "border-blue-400/60 bg-blue-400/10" : "border-white/10 bg-white/[0.03]"}`}>
-                        <input type="radio" name={`payment-method-${ebook.id}`} value="upi" disabled={!upiAvailable} checked={upiAvailable && paymentPreference === "upi"} onChange={() => setPaymentPreference("upi")} className="mt-1 accent-blue-500" />
+                      <label className={`flex items-start gap-3 rounded-xl border p-3 ${upiAvailable ? "cursor-pointer" : "cursor-not-allowed opacity-50"} ${paymentPreference === "upi" ? "border-brand-400/60 bg-brand-400/10" : "border-white/10 bg-white/[0.03]"}`}>
+                        <input type="radio" name={`payment-method-${ebook.id}`} value="upi" disabled={!upiAvailable} checked={upiAvailable && paymentPreference === "upi"} onChange={() => setPaymentPreference("upi")} className="mt-1 accent-brand-500" />
                         <span>
                           <span className="block text-sm font-medium text-white">{paymentMode === "test" ? "UPI (test)" : "UPI / QR code"}</span>
                           <span className="mt-1 block text-xs leading-5 text-white/50">{methodsStatus === "loading" ? "Checking availability..." : !upiAvailable ? "Currently unavailable" : paymentMode === "test" ? "Simulated UPI payment" : "UPI apps or scan in Razorpay"}</span>
                         </span>
                       </label>
-                      <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 ${paymentPreference === "other" ? "border-blue-400/60 bg-blue-400/10" : "border-white/10 bg-white/[0.03]"}`}>
-                        <input type="radio" name={`payment-method-${ebook.id}`} value="other" checked={paymentPreference === "other"} onChange={() => setPaymentPreference("other")} className="mt-1 accent-blue-500" />
+                      <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 ${paymentPreference === "other" ? "border-brand-400/60 bg-brand-400/10" : "border-white/10 bg-white/[0.03]"}`}>
+                        <input type="radio" name={`payment-method-${ebook.id}`} value="other" checked={paymentPreference === "other"} onChange={() => setPaymentPreference("other")} className="mt-1 accent-brand-500" />
                         <span>
                           <span className="block text-sm font-medium text-white">Available methods</span>
                           <span className="mt-1 block text-xs leading-5 text-white/50">Choose inside Razorpay</span>
@@ -444,7 +444,7 @@ export default function RazorpayCheckout({ ebook }) {
                 </div>
 
                 {message && (
-                  <p role="status" aria-live="polite" className={`mt-4 rounded-xl border px-4 py-3 text-sm leading-5 ${messageType === "success" ? "border-emerald-400/20 bg-emerald-400/5 text-emerald-300" : messageType === "info" ? "border-blue-400/20 bg-blue-400/5 text-blue-300" : messageType === "warning" ? "border-amber-400/20 bg-amber-400/5 text-amber-300" : "border-red-400/20 bg-red-400/5 text-red-300"}`}>
+                  <p role="status" aria-live="polite" className={`mt-4 rounded-xl border px-4 py-3 text-sm leading-5 ${messageType === "success" ? "border-emerald-400/20 bg-emerald-400/5 text-emerald-300" : messageType === "info" ? "border-brand-400/20 bg-brand-400/5 text-brand-300" : messageType === "warning" ? "border-amber-400/20 bg-amber-400/5 text-amber-300" : "border-red-400/20 bg-red-400/5 text-red-300"}`}>
                     {message}
                   </p>
                 )}
@@ -458,10 +458,10 @@ export default function RazorpayCheckout({ ebook }) {
                         <p className="mt-1 text-sm leading-6 text-white/70">{confirmation.description}</p>
                       </div>
                     </div>
-                    <div className={`flex gap-3 rounded-xl border p-4 ${confirmation.emailSent ? "border-blue-400/20 bg-blue-400/5" : "border-amber-400/25 bg-amber-400/5"}`}>
-                      {confirmation.emailSent ? <MailCheck className="mt-0.5 shrink-0 text-blue-400" size={22} aria-hidden="true" /> : <MailWarning className="mt-0.5 shrink-0 text-amber-400" size={22} aria-hidden="true" />}
+                    <div className={`flex gap-3 rounded-xl border p-4 ${confirmation.emailSent ? "border-brand-400/20 bg-brand-400/5" : "border-amber-400/25 bg-amber-400/5"}`}>
+                      {confirmation.emailSent ? <MailCheck className="mt-0.5 shrink-0 text-brand-400" size={22} aria-hidden="true" /> : <MailWarning className="mt-0.5 shrink-0 text-amber-400" size={22} aria-hidden="true" />}
                       <div className="min-w-0">
-                        <h3 className={`font-semibold ${confirmation.emailSent ? "text-blue-300" : "text-amber-300"}`}>{confirmation.emailTitle}</h3>
+                        <h3 className={`font-semibold ${confirmation.emailSent ? "text-brand-300" : "text-amber-300"}`}>{confirmation.emailTitle}</h3>
                         <p className="mt-1 break-words text-sm leading-6 text-white/70">{confirmation.emailDescription}</p>
                       </div>
                     </div>
@@ -469,7 +469,7 @@ export default function RazorpayCheckout({ ebook }) {
                 )}
 
                 {download?.url && (
-                  <a href={download.url} target="_blank" rel="noopener noreferrer" className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-blue-500 px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-blue-400">
+                  <a href={download.url} target="_blank" rel="noopener noreferrer" className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-brand-500 px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-brand-600">
                     <Download size={18} aria-hidden="true" /> Download Your Ebook
                   </a>
                 )}

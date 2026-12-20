@@ -27,8 +27,8 @@ export default function EbookCard({ ebook }) {
   const descriptionId = `ebook-description-${ebook.id}`;
 
   return (
-    <article id={ebookAnchor(ebook)} className="flex h-full min-w-0 scroll-mt-24 flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] transition-shadow duration-500 target:ring-2 target:ring-blue-400 target:shadow-[0_0_45px_rgba(59,130,246,0.28)]">
-      <div className="aspect-[3/4] w-full shrink-0 overflow-hidden border-b border-white/10 bg-[#101418]">
+    <article id={ebookAnchor(ebook)} className="flex h-full min-w-0 scroll-mt-24 flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] transition-shadow duration-500 target:ring-2 target:ring-brand-400 target:shadow-[0_0_45px_rgba(230,25,55,0.28)]">
+      <div className="aspect-[3/4] w-full shrink-0 overflow-hidden border-b border-white/10 bg-[#1e1e1e]">
         {showCover ? (
           <img
             src={ebook.coverImage}
@@ -66,7 +66,7 @@ export default function EbookCard({ ebook }) {
                 aria-expanded={descriptionExpanded}
                 aria-controls={descriptionId}
                 onClick={() => setDescriptionExpanded((current) => !current)}
-                className="mt-2 rounded-md text-sm font-semibold text-blue-400 transition hover:text-blue-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                className="mt-2 rounded-md text-sm font-semibold text-brand-400 transition hover:text-brand-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
               >
                 {descriptionExpanded ? "Show less" : "... Read more"}
               </button>
