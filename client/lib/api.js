@@ -105,6 +105,26 @@ export async function getConsultingAgreements() {
   return request("/api/admin/consulting/agreements");
 }
 
+export async function getConsultingGatewaySettings() {
+  return request("/api/admin/consulting/gateway");
+}
+
+export async function createConsultingPaymentOrder(accessToken, invoiceId) {
+  return requestJson("/api/consulting/create-order", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ invoiceId }),
+  });
+}
+
+export async function verifyConsultingPayment(accessToken, payload) {
+  return requestJson("/api/consulting/verify-payment", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
 export async function createConsultingAgreement(data) {
   return request("/api/admin/consulting/agreements", {
     method: "POST",

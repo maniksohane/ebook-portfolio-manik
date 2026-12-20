@@ -9,6 +9,7 @@ const {
   resendConsultingReminder,
   createConsultingClient,
   releaseConsultingInvoice,
+  getConsultingGatewaySettings,
   getConsultingExchangeRate,
 } = require("../controllers/consultingController");
 
@@ -22,6 +23,7 @@ router.patch("/ebooks/:id", updateEbook);
 router.delete("/ebooks/:id", deleteEbook);
 router.post("/uploads/signed-url", createUploadUrl);
 router.get("/consulting/agreements", getAdminConsultingAgreements);
+router.get("/consulting/gateway", getConsultingGatewaySettings);
 router.post("/consulting/agreements", createConsultingAgreement);
 router.post("/consulting/clients", createConsultingClient);
 router.get("/consulting/exchange-rate/:currency", getConsultingExchangeRate);

@@ -41,6 +41,13 @@ app.post(
   razorpayWebhook
 );
 
+app.post("/api/consulting/webhook", express.raw({ type: "application/json" }), async (req, res, next) => {
+  try {
+    const { processConsultingCheckoutWebhook } = require("./services/consultingCheckoutService");
+    await processConsultingCheckoutWebhook(req.body, req.headers["x-razorpay-signature"]);
+    res.json({ success: true });
+  } catch (error) { next(error); }
+});
 
 app.use(express.json({ limit: "2mb" }));
 

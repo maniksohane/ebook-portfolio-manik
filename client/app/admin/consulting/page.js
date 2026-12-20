@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { createConsultingAgreement, createConsultingClient, getConsultingAgreements, getConsultingExchangeRate, releaseConsultingInvoice, resendConsultingReminder } from "../../../lib/api";
+import { createConsultingAgreement, createConsultingClient, getConsultingAgreements, getConsultingExchangeRate, getConsultingGatewaySettings, releaseConsultingInvoice, resendConsultingReminder } from "../../../lib/api";
 
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const field = "mt-2 w-full rounded-xl border border-line bg-white p-3 text-ink";
@@ -40,8 +40,8 @@ function InrEstimate({ amount, currency, result, manualRate = "" }) {
   return <p className="mt-2 text-sm text-emerald-700">≈ {money(Math.round(amount * rate))} <span className="text-xs text-muted">({manualRate ? "manual rate" : `reference rate, ${date(result.quote.date)}`})</span></p>;
 }
 
-function ReleaseForm({ agreement, onComplete }) {
-  const [form, setForm] = useState({ billingMonth: today().slice(0, 7), dueDate: today(), hours: "", amount: "", manualInrRate: "" });
+function ReleaseForm({ agreement, gateway, onComplete }) {
+  const [form, setForm] = useState({ billingMonth: today().slice(0, 7), dueDate: today(), hours: "", amount: "", manualInrRate: "", testPayment: false });
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const change = (key, value) => setForm(current => ({ ...current, [key]: value }));
@@ -51,7 +51,7 @@ function ReleaseForm({ agreement, onComplete }) {
     : agreement.billing_mode === "hourly" ? Math.round(Number(form.hours) * agreement.hourly_rate_paise) : Math.round(Number(form.amount) * 100);
   async function release(event) {
     event.preventDefault();
-    if (!window.confirm(`Release ${money(total, currency)} for ${form.billingMonth} to ${agreement.client_email}? The client will receive a payable invoice email.`)) return;
+    if (!window.confirm(`Release ${money(total, currency)} for ${form.billingMonth} to ${agreement.client_email}? ${form.testPayment ? "This is a TEST invoice and no real funds will be collected." : "The client will receive a payable invoice email."}`)) return;
     setBusy(true);
     setMessage("");
     try {
@@ -63,6 +63,8 @@ function ReleaseForm({ agreement, onComplete }) {
   }
   return <form onSubmit={release} className="mt-5 rounded-xl border border-brand-400/20 bg-brand-500/5 p-4">
     <h3 className="font-semibold">Release monthly invoice</h3>
+    <p className="mt-1 text-sm text-muted">{gateway?.live ? "New invoices use Consultancy Services’ Razorpay Standard Checkout." : "New invoices use the existing hosted payment link until consulting live checkout is configured."}</p>
+    {gateway?.test && <label className="mt-3 flex items-center gap-2 text-sm font-semibold text-amber-700"><input type="checkbox" checked={form.testPayment} onChange={e => change("testPayment", e.target.checked)} /> Release a test invoice (no real funds)</label>}
     <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <label className="text-sm">Billing month<input required className={field} type="month" min={agreement.first_due_date.slice(0, 7)} value={form.billingMonth} onChange={e => change("billingMonth", e.target.value)} /></label>
       <label className="text-sm">Payment due date<input required className={field} type="date" value={form.dueDate} onChange={e => change("dueDate", e.target.value)} /></label>
@@ -83,6 +85,7 @@ export default function ConsultingAdminPage() {
   const [busy, setBusy] = useState(false);
   const [sending, setSending] = useState(null);
   const [access, setAccess] = useState("loading");
+  const [gateway, setGateway] = useState(null);
   const [account, setAccount] = useState({ name: "", email: "" });
   const [credentials, setCredentials] = useState(null);
   const [accountBusy, setAccountBusy] = useState(false);
@@ -92,7 +95,10 @@ export default function ConsultingAdminPage() {
     try { setAgreements((await getConsultingAgreements()).agreements || []); setAccess("authorized"); }
     catch (error) { setNotice(error.message); setAccess("denied"); }
   }
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+    getConsultingGatewaySettings().then(setGateway, () => setGateway(null));
+  }, []);
   function change(key, value) { setForm((current) => ({ ...current, [key]: value })); }
 
   async function createClient(event) {
@@ -167,9 +173,9 @@ export default function ConsultingAdminPage() {
         <div className="mt-6 space-y-6">
           {agreements.map((agreement) => <section key={agreement.id} className="rounded-3xl border border-line bg-white p-6 sm:p-8">
             <div className="flex flex-wrap justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-brand-500">{modes[agreement.billing_mode || "legacy"]} · {agreement.currency} · {agreement.status}</p><h2 className="mt-2 text-xl font-bold">{agreement.client_name}</h2><p className="mt-1 text-sm text-muted">{agreement.client_email} · {agreement.client_phone}</p></div><div className="text-right"><p className="text-xl font-black">{agreement.billing_mode === "manual" ? "Custom per invoice" : agreement.billing_mode === "hourly" ? money(agreement.hourly_rate_paise, agreement.currency) + "/hour" : money(agreement.monthly_fee_paise, agreement.currency) + "/month"}</p><p className="text-sm text-muted">{agreement.duration_months ? agreement.duration_months + " month term" : "Ongoing"}</p></div></div>
-            {agreement.billing_mode && agreement.billing_mode !== "legacy" && agreement.status === "active" && <ReleaseForm agreement={agreement} onComplete={load} />}
+            {agreement.billing_mode && agreement.billing_mode !== "legacy" && agreement.status === "active" && <ReleaseForm agreement={agreement} gateway={gateway} onComplete={load} />}
             <div className="mt-6 divide-y divide-white/10 rounded-2xl border border-line">
-              {agreement.invoices.map((invoice) => <div key={invoice.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-semibold">{invoice.billing_month?.slice(0, 7) || "Month " + invoice.cycle_number}: {money(invoice.amount_paise, invoice.currency)} · <span className="capitalize">{invoice.status}</span></p>{invoice.inr_exchange_rate && <p className="mt-1 text-sm text-emerald-700">≈ {money(Math.round(invoice.amount_paise * invoice.inr_exchange_rate))} · {invoice.inr_exchange_rate_source === "manual" ? "Manual" : "Reference"} rate {invoice.inr_exchange_rate} on {date(invoice.inr_exchange_rate_date)}</p>}<p className="mt-1 text-xs text-muted">{invoice.billable_hours != null ? invoice.billable_hours + " hours · " : ""}Due {date(invoice.due_date)}{invoice.reminder_sent_at ? " · Email sent" : ""}</p></div>{invoice.status !== "paid" && !["expired","cancelled"].includes(invoice.status) && <button type="button" disabled={sending === invoice.id} onClick={() => remind(invoice)} className="rounded-lg border border-brand-400/30 px-4 py-2 text-sm text-brand-500 disabled:opacity-50">{sending === invoice.id ? "Sending…" : invoice.reminder_sent_at ? "Resend reminder" : "Send / retry invoice"}</button>}</div>)}
+              {agreement.invoices.map((invoice) => <div key={invoice.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-semibold">{invoice.billing_month?.slice(0, 7) || "Month " + invoice.cycle_number}: {money(invoice.amount_paise, invoice.currency)} · <span className="capitalize">{invoice.status}</span>{invoice.payment_gateway === "checkout_test" && <span className="ml-2 rounded-md bg-amber-100 px-2 py-1 text-xs font-semibold text-amber-800">TEST ONLY</span>}</p>{invoice.inr_exchange_rate && <p className="mt-1 text-sm text-emerald-700">≈ {money(Math.round(invoice.amount_paise * invoice.inr_exchange_rate))} · {invoice.inr_exchange_rate_source === "manual" ? "Manual" : "Reference"} rate {invoice.inr_exchange_rate} on {date(invoice.inr_exchange_rate_date)}</p>}<p className="mt-1 text-xs text-muted">{invoice.billable_hours != null ? invoice.billable_hours + " hours · " : ""}Due {date(invoice.due_date)}{invoice.reminder_sent_at ? " · Email sent" : ""}</p></div>{invoice.status !== "paid" && !["expired","cancelled"].includes(invoice.status) && <button type="button" disabled={sending === invoice.id} onClick={() => remind(invoice)} className="rounded-lg border border-brand-400/30 px-4 py-2 text-sm text-brand-500 disabled:opacity-50">{sending === invoice.id ? "Sending…" : invoice.reminder_sent_at ? "Resend reminder" : "Send / retry invoice"}</button>}</div>)}
             </div>
           </section>)}
         </div></>}

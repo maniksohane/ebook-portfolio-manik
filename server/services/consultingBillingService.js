@@ -1,5 +1,6 @@
 const supabase = require("../config/supabase");
 const razorpay = require("./razorpayService");
+const { chooseConsultingGateway } = require("./consultingGateway");
 const { randomBytes } = require("node:crypto");
 const {
   sendConsultingInvoiceReminder,
@@ -228,6 +229,7 @@ async function releaseInvoice(agreementId, input) {
   if (error) throw error;
   if (!agreement) throw badRequest("Agreement not found.", 404);
   const row = buildReleasedInvoice(agreement, input);
+  row.payment_gateway = chooseConsultingGateway(input.testPayment);
   if (row.currency !== "INR") {
     const quote = await getInrExchangeRate(row.currency, { manualRate: input.manualInrRate });
     row.inr_exchange_rate = quote.rate;
@@ -367,6 +369,21 @@ async function claimAndIssueInvoice(invoice) {
   if (error) throw error;
   if (!claimed) return loadInvoice(invoice.id);
   try {
+    if (["checkout_live", "checkout_test"].includes(claimed.payment_gateway)) {
+      const url = new URL(process.env.CONSULTING_PORTAL_URL || "https://www.ebooksbymanik.com/consulting/account");
+      if (url.protocol !== "https:") throw new Error("Consulting portal URL must use HTTPS.");
+      url.hash = `invoice-${claimed.id}`;
+      const { data, error: issueError } = await supabase.from("consulting_invoices").update({
+        status: "issued",
+        razorpay_invoice_number: "CS-" + claimed.id.replace(/-/g, "").toUpperCase(),
+        payment_url: url.href,
+        provider_status: "awaiting_checkout",
+        issued_at: new Date().toISOString(),
+        last_processing_error: null,
+      }).eq("id", claimed.id).eq("status", "processing").select("*,consulting_agreements(*)").single();
+      if (issueError) throw issueError;
+      return data;
+    }
     return await createRazorpayInvoice(claimed);
   } catch (error) {
     await supabase.from("consulting_invoices").update({ status: "scheduled", last_processing_error: error.message }).eq("id", invoice.id).eq("status", "processing");

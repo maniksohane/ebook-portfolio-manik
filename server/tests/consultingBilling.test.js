@@ -18,6 +18,7 @@ function service(overrides = {}, globals = {}) {
     "node:crypto": require("node:crypto"),
     "../config/supabase": {},
     "./razorpayService": {},
+    "./consultingGateway": { chooseConsultingGateway: () => "hosted_invoice" },
     "./emailService": {},
     ...overrides,
   }, globals);

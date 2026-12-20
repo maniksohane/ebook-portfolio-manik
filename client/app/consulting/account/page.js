@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CheckCircle2, Clock3, ExternalLink, FileText, LogOut } from "lucide-react";
 import { supabase } from "../../../lib/supabase";
 import { getConsultingPortal } from "../../../lib/api";
+import ConsultingCheckout from "../../../components/ConsultingCheckout";
 
 function money(paise, currency = "INR") {
   return new Intl.NumberFormat("en-IN", { style: "currency", currency, currencyDisplay: currency === "INR" ? "symbol" : "code" }).format(Number(paise) / 100);
@@ -13,7 +14,7 @@ function money(paise, currency = "INR") {
 function currencyTotals(invoices, status, currencies) {
   return currencies.map(currency => ({
     currency,
-    amount: invoices.filter(invoice => invoice.status === status && invoice.currency === currency)
+    amount: invoices.filter(invoice => invoice.payment_gateway !== "checkout_test" && invoice.status === status && invoice.currency === currency)
       .reduce((sum, invoice) => sum + Number(invoice.amount_paise), 0),
   }));
 }
@@ -61,6 +62,7 @@ export default function ConsultingAccountPage() {
   const currentPortal = accessToken && portal?.accessToken === accessToken ? portal : null;
   const agreements = currentPortal?.agreements ?? [];
   const allInvoices = agreements.flatMap(agreement => agreement.invoices);
+  const realInvoices = allInvoices.filter(invoice => invoice.payment_gateway !== "checkout_test");
   const currencies = [...new Set(agreements.map(agreement => agreement.currency))];
   const outstanding = currencyTotals(allInvoices, "issued", currencies);
   const paidTotal = currencyTotals(allInvoices, "paid", currencies);
@@ -111,7 +113,7 @@ export default function ConsultingAccountPage() {
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
             <section className="rounded-2xl border border-line p-5"><p className="text-sm text-muted">Outstanding</p>{outstanding.length ? outstanding.map(({ currency, amount }) => <p key={currency} className="mt-2 text-2xl font-bold">{money(amount, currency)}</p>) : <p className="mt-2 text-muted">No invoices</p>}</section>
             <section className="rounded-2xl border border-line p-5"><p className="text-sm text-muted">Total paid</p>{paidTotal.length ? paidTotal.map(({ currency, amount }) => <p key={currency} className="mt-2 text-2xl font-bold text-emerald-700">{money(amount, currency)}</p>) : <p className="mt-2 text-muted">No invoices</p>}</section>
-            <section className="rounded-2xl border border-line p-5"><p className="text-sm text-muted">Invoices</p><p className="mt-2 text-3xl font-bold">{allInvoices.length}</p></section>
+            <section className="rounded-2xl border border-line p-5"><p className="text-sm text-muted">Invoices</p><p className="mt-2 text-3xl font-bold">{realInvoices.length}</p></section>
           </div>
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
             <label className="text-sm text-muted">Billing month <select className="ml-2 rounded-lg border border-line bg-white p-2 text-ink" value={monthFilter} onChange={e => setMonthFilter(e.target.value)}><option value="">All months</option>{months.map(month => <option key={month} value={month}>{new Date(month + "-01T12:00:00").toLocaleDateString("en-IN", { month: "long", year: "numeric" })}</option>)}</select></label>
@@ -129,9 +131,17 @@ export default function ConsultingAccountPage() {
                 {agreement.invoices.length === 0 && <p className="p-6 text-muted">No invoices have been released yet.</p>}
                 {agreement.invoices.slice().reverse().filter(invoice => !monthFilter || selectedMonth(invoice) === monthFilter).map((invoice) => {
                   const paid = invoice.status === "paid";
-                  return <article key={invoice.id} className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+                  const checkout = ["checkout_live", "checkout_test"].includes(invoice.payment_gateway);
+                  const test = invoice.payment_gateway === "checkout_test";
+                  return <article key={invoice.id} id={`invoice-${invoice.id}`} className="flex scroll-mt-8 flex-col gap-4 p-6 target:bg-brand-100/40 sm:flex-row sm:items-center sm:justify-between sm:px-8">
                     <div className="flex gap-3"><div className={`mt-0.5 ${paid ? "text-emerald-700" : "text-amber-700"}`}>{paid ? <CheckCircle2 /> : <Clock3 />}</div><div><h3 className="font-semibold">{new Date(invoice.service_period_start + "T12:00:00").toLocaleDateString("en-IN", { month: "long", year: "numeric" })} invoice {invoice.razorpay_invoice_number && <span className="text-xs text-muted">#{invoice.razorpay_invoice_number}</span>}</h3><p className="mt-1 text-sm text-muted">Service {date(invoice.service_period_start)} – {date(invoice.service_period_end)} · Due {date(invoice.due_date)}</p>{invoice.billable_hours != null && <p className="mt-1 text-sm text-muted">{invoice.billable_hours} hours × {money(invoice.hourly_rate_paise, invoice.currency)}/hour</p>}<p className="mt-1 text-sm font-medium">{money(invoice.amount_paise, invoice.currency)} · GST not applicable · <span className="capitalize">{invoice.status}</span></p></div></div>
-                    {invoice.payment_url ? <a href={invoice.payment_url} target="_blank" rel="noopener noreferrer" className={`flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold ${invoice.status === "issued" ? "bg-brand-500 text-white" : "border border-line text-muted"}`}>{invoice.status === "issued" ? "View invoice & pay" : paid ? "View paid invoice" : "View invoice"} <ExternalLink size={15} /></a> : <span className="flex items-center gap-2 rounded-xl border border-line px-4 py-2 text-sm text-muted"><FileText size={15} /> {agreement.billing_mode === "legacy" ? `Reminder ${date(invoice.reminder_date)}` : "Invoice being prepared"}</span>}
+                    <div className="flex flex-col gap-2 sm:items-end">
+                      {test && <span className="rounded-lg bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">TEST ONLY · no real funds</span>}
+                      {checkout && invoice.status === "issued" ? <ConsultingCheckout invoice={invoice} agreement={agreement} accessToken={accessToken} onPaid={() => { setNotice(test ? "Test payment verified." : "Payment verified successfully."); setRefresh(value => value + 1); }} /> :
+                      checkout && paid ? <span className="text-sm font-semibold text-emerald-700">{test ? "Test payment verified" : "Payment verified"}</span> :
+                      !checkout && invoice.payment_url ? <a href={invoice.payment_url} target="_blank" rel="noopener noreferrer" className={`flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold ${invoice.status === "issued" ? "bg-brand-500 text-white" : "border border-line text-muted"}`}>{invoice.status === "issued" ? "View invoice & pay" : paid ? "View paid invoice" : "View invoice"} <ExternalLink size={15} /></a> :
+                      <span className="flex items-center gap-2 rounded-xl border border-line px-4 py-2 text-sm text-muted"><FileText size={15} /> {checkout ? invoice.status : agreement.billing_mode === "legacy" ? `Reminder ${date(invoice.reminder_date)}` : "Invoice being prepared"}</span>}
+                    </div>
                   </article>;
                 })}
               </div>

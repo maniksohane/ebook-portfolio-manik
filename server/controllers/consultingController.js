@@ -48,6 +48,29 @@ async function getConsultingPortal(req, res, next) {
   } catch (error) { next(error); }
 }
 
+async function createConsultingPaymentOrder(req, res, next) {
+  try {
+    const { createConsultingOrder } = require("../services/consultingCheckoutService");
+    res.set("Cache-Control", "no-store");
+    res.json({ success: true, ...await createConsultingOrder(req.body?.invoiceId, req.user) });
+  } catch (error) { next(error); }
+}
+
+async function verifyConsultingPaymentSignature(req, res, next) {
+  try {
+    const { verifyConsultingPayment } = require("../services/consultingCheckoutService");
+    res.set("Cache-Control", "no-store");
+    res.json({ success: true, ...await verifyConsultingPayment(req.body, req.user) });
+  } catch (error) { next(error); }
+}
+
+async function getConsultingGatewaySettings(req, res, next) {
+  try {
+    const { consultingCheckoutAvailability } = require("../services/consultingGateway");
+    res.json({ success: true, ...consultingCheckoutAvailability() });
+  } catch (error) { next(error); }
+}
+
 async function resendConsultingReminder(req, res, next) {
   try {
     const invoice = await sendReminder(req.params.invoiceId, { force: true });
@@ -75,4 +98,7 @@ module.exports = {
   createConsultingClient,
   releaseConsultingInvoice,
   getConsultingExchangeRate,
+  createConsultingPaymentOrder,
+  verifyConsultingPaymentSignature,
+  getConsultingGatewaySettings,
 };
