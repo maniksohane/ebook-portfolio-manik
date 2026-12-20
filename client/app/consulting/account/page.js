@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Clock3, ExternalLink, FileText, LogOut } from "lucide-react";
+import { CheckCircle2, Clock3, Download, ExternalLink, FileText, LogOut } from "lucide-react";
 import { supabase } from "../../../lib/supabase";
 import { getConsultingPortal } from "../../../lib/api";
 import ConsultingCheckout from "../../../components/ConsultingCheckout";
@@ -32,6 +32,7 @@ export default function ConsultingAccountPage() {
   const [authenticating, setAuthenticating] = useState(false);
   const [monthFilter, setMonthFilter] = useState("");
   const [refresh, setRefresh] = useState(0);
+  const [downloadingInvoice, setDownloadingInvoice] = useState(null);
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -83,6 +84,19 @@ export default function ConsultingAccountPage() {
 
   async function signOut() {
     await supabase.auth.signOut();
+  }
+
+  async function downloadInvoice(agreement, invoice) {
+    setDownloadingInvoice(invoice.id);
+    setNotice("");
+    try {
+      const { downloadConsultingInvoice } = await import("../../../lib/consultingInvoice.mjs");
+      downloadConsultingInvoice(agreement, invoice);
+    } catch {
+      setNotice("Could not download the invoice. Please try again.");
+    } finally {
+      setDownloadingInvoice(null);
+    }
   }
 
   return (
@@ -141,6 +155,7 @@ export default function ConsultingAccountPage() {
                       checkout && paid ? <span className="text-sm font-semibold text-emerald-700">{test ? "Test payment verified" : "Payment verified"}</span> :
                       !checkout && invoice.payment_url ? <a href={invoice.payment_url} target="_blank" rel="noopener noreferrer" className={`flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold ${invoice.status === "issued" ? "bg-brand-500 text-white" : "border border-line text-muted"}`}>{invoice.status === "issued" ? "View invoice & pay" : paid ? "View paid invoice" : "View invoice"} <ExternalLink size={15} /></a> :
                       <span className="flex items-center gap-2 rounded-xl border border-line px-4 py-2 text-sm text-muted"><FileText size={15} /> {checkout ? invoice.status : agreement.billing_mode === "legacy" ? `Reminder ${date(invoice.reminder_date)}` : "Invoice being prepared"}</span>}
+                      {checkout && (paid || invoice.status === "issued") && <button type="button" disabled={downloadingInvoice !== null} onClick={() => downloadInvoice(agreement, invoice)} className="flex items-center justify-center gap-2 rounded-xl border border-line px-4 py-2 text-sm font-semibold text-ink hover:border-brand-500 hover:text-brand-500 disabled:opacity-60"><Download size={15} /> {downloadingInvoice === invoice.id ? "Preparing PDF…" : "Download invoice PDF"}</button>}
                     </div>
                   </article>;
                 })}
