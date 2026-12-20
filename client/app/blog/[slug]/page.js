@@ -42,42 +42,42 @@ export default async function BlogArticle({ params }) {
   const related = blogPosts.filter((entry) => entry.slug !== post.slug).slice(0, 2);
 
   return (
-    <main className="min-h-screen bg-[#101010] text-white">
+    <main className="min-h-screen bg-paper text-ink">
       <Navbar />
-      <article className="mx-auto max-w-4xl px-5 pb-16 pt-32 sm:px-6 sm:pt-40">
-        <Link href="/blog" className="inline-flex items-center gap-2 text-sm font-semibold text-brand-300 hover:text-brand-200"><ArrowLeft size={16} aria-hidden="true" /> All blogs</Link>
-        <header className="mt-9 border-b border-white/10 pb-9">
+      <article className="mx-auto max-w-4xl px-5 pb-16 pt-28 sm:px-6 sm:pt-36">
+        <Link href="/blog" className="inline-flex items-center gap-2 text-sm font-semibold text-brand-500 hover:text-brand-600"><ArrowLeft size={16} aria-hidden="true" /> All blogs</Link>
+        <header className="mt-9 border-b border-line pb-9">
           <div className="flex flex-wrap items-center gap-3 text-xs font-bold uppercase tracking-wider">
-            <span className="text-brand-400">{post.category}</span>
-            <span className="text-white/45">{post.status}</span>
+            <span className="text-brand-500">{post.category}</span>
+            <span className="text-muted">{post.status}</span>
           </div>
           <h1 className="mt-5 text-4xl font-black leading-tight tracking-tight sm:text-5xl lg:text-6xl">{post.title}</h1>
-          <p className="mt-6 text-lg leading-8 text-white/65 sm:text-xl">{post.summary}</p>
-          <div className="mt-6 flex flex-wrap gap-4 text-sm text-white/50">
+          <p className="mt-6 text-lg leading-8 text-muted sm:text-xl">{post.summary}</p>
+          <div className="mt-6 flex flex-wrap gap-4 text-sm text-muted">
             <span>Ebooks by Manik!</span>
             <span className="flex items-center gap-1.5"><CalendarDays size={16} aria-hidden="true" /><time dateTime={post.publishedAt}>{blogDate(post.publishedAt)}</time></span>
             <span className="flex items-center gap-1.5"><Clock3 size={16} aria-hidden="true" />{blogReadingTime(post)} min read</span>
           </div>
           <div className="mt-7"><BlogShare url={url} title={post.title} /></div>
         </header>
-        <div className="mt-9 space-y-10 text-base leading-relaxed text-white/75 sm:text-lg sm:leading-8">
+        <div className="mt-9 space-y-10 rounded-2xl border border-line bg-white p-6 text-base leading-relaxed text-[#363331] shadow-sm sm:p-9 sm:text-lg sm:leading-8">
           <p>{post.intro}</p>
           {post.sections.map((section) => (
             <section key={section.title}>
-              <h2 className="mb-4 text-2xl font-bold tracking-tight text-white sm:text-3xl">{section.title}</h2>
+              <h2 className="mb-4 text-2xl font-bold tracking-tight text-ink sm:text-3xl">{section.title}</h2>
               <div className="space-y-5">{section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div>
             </section>
           ))}
-          <aside className="rounded-2xl border border-brand-400/25 bg-brand-500/10 p-6">
-            <h2 className="text-lg font-bold text-brand-200">Practical takeaway</h2>
-            <p className="mt-2 text-white/80">{post.takeaway}</p>
+          <aside className="rounded-xl border-l-4 border-brand-500 bg-brand-100/60 p-6">
+            <h2 className="text-lg font-bold text-brand-600">Practical takeaway</h2>
+            <p className="mt-2 text-ink">{post.takeaway}</p>
           </aside>
           <section>
-            <h2 className="text-2xl font-bold text-white">Microsoft sources</h2>
+            <h2 className="text-2xl font-bold text-ink">Microsoft sources</h2>
             <ul className="mt-4 space-y-3">
               {post.sources.map((source) => (
                 <li key={source.url}>
-                  <a href={source.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-start gap-2 text-base font-medium text-brand-300 underline underline-offset-4 hover:text-brand-200">
+                  <a href={source.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-start gap-2 text-base font-medium text-brand-500 underline underline-offset-4 hover:text-brand-600">
                     {source.label}<ExternalLink size={16} className="mt-1 shrink-0" aria-hidden="true" />
                   </a>
                 </li>
@@ -85,7 +85,7 @@ export default async function BlogArticle({ params }) {
             </ul>
           </section>
         </div>
-        <div className="mt-12 border-t border-white/10 pt-8">
+        <div className="mt-12 border-t border-line pt-8">
           <h2 className="mb-4 text-xl font-bold">Share this article</h2>
           <BlogShare url={url} title={post.title} />
         </div>
@@ -94,10 +94,10 @@ export default async function BlogArticle({ params }) {
         <h2 className="mb-5 text-2xl font-bold">More from the blog</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           {related.map((entry) => (
-            <Link key={entry.slug} href={`/blog/${entry.slug}`} className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[.03] p-5 transition hover:border-brand-400/50">
-              <span className="text-xs font-bold uppercase tracking-wider text-brand-400">{entry.category}</span>
+            <Link key={entry.slug} href={`/blog/${entry.slug}`} className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-5 shadow-sm transition hover:border-brand-500/50">
+              <span className="text-xs font-bold uppercase tracking-wider text-brand-500">{entry.category}</span>
               <span className="font-semibold leading-6">{entry.title}</span>
-              <span className="mt-auto inline-flex items-center gap-2 text-sm font-semibold text-brand-300">Read article <ArrowRight size={16} aria-hidden="true" /></span>
+              <span className="mt-auto inline-flex items-center gap-2 text-sm font-semibold text-brand-500">Read article <ArrowRight size={16} aria-hidden="true" /></span>
             </Link>
           ))}
         </div>

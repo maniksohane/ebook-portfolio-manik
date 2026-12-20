@@ -5,7 +5,7 @@ import Link from "next/link";
 import { createConsultingAgreement, createConsultingClient, getConsultingAgreements, getConsultingExchangeRate, releaseConsultingInvoice, resendConsultingReminder } from "../../../lib/api";
 
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-const field = "mt-2 w-full rounded-xl border border-white/15 bg-[#111214] p-3 text-white";
+const field = "mt-2 w-full rounded-xl border border-line bg-white p-3 text-ink";
 const modes = { fixed: "Fixed monthly", hourly: "Hourly", manual: "Manual amount", legacy: "Scheduled monthly" };
 const currencies = { INR: "Indian Rupee", CAD: "Canadian Dollar", USD: "US Dollar", GBP: "British Pound", EUR: "Euro", AUD: "Australian Dollar", SGD: "Singapore Dollar" };
 
@@ -36,8 +36,8 @@ function useInrQuote(currency) {
 function InrEstimate({ amount, currency, result, manualRate = "" }) {
   if (currency === "INR" || !Number.isFinite(amount) || amount <= 0) return null;
   const rate = manualRate !== "" ? Number(manualRate) : result?.quote?.rate;
-  if (!Number.isFinite(rate) || rate <= 0) return <p className="mt-2 text-xs text-white/60">{result?.unavailable ? "Reference rate unavailable. Enter a manual INR rate when releasing the invoice." : "Loading INR estimate…"}</p>;
-  return <p className="mt-2 text-sm text-emerald-300">≈ {money(Math.round(amount * rate))} <span className="text-xs text-white/50">({manualRate ? "manual rate" : `reference rate, ${date(result.quote.date)}`})</span></p>;
+  if (!Number.isFinite(rate) || rate <= 0) return <p className="mt-2 text-xs text-muted">{result?.unavailable ? "Reference rate unavailable. Enter a manual INR rate when releasing the invoice." : "Loading INR estimate…"}</p>;
+  return <p className="mt-2 text-sm text-emerald-700">≈ {money(Math.round(amount * rate))} <span className="text-xs text-muted">({manualRate ? "manual rate" : `reference rate, ${date(result.quote.date)}`})</span></p>;
 }
 
 function ReleaseForm({ agreement, onComplete }) {
@@ -68,11 +68,11 @@ function ReleaseForm({ agreement, onComplete }) {
       <label className="text-sm">Payment due date<input required className={field} type="date" value={form.dueDate} onChange={e => change("dueDate", e.target.value)} /></label>
       {agreement.billing_mode === "hourly" && <label className="text-sm">Billable hours<input required className={field} type="number" min="0.01" max="744" step=".01" value={form.hours} onChange={e => change("hours", e.target.value)} /></label>}
       {agreement.billing_mode === "manual" && <label className="text-sm">Invoice amount ({currency})<input required className={field} type="number" min="1" step=".01" value={form.amount} onChange={e => change("amount", e.target.value)} /></label>}
-      <div className="self-end"><p className="text-xs text-white/50">Invoice total</p><p className="mt-2 text-xl font-bold">{money(total || 0, currency)}</p><InrEstimate amount={total} currency={currency} result={rate} manualRate={form.manualInrRate} /></div>
+      <div className="self-end"><p className="text-xs text-muted">Invoice total</p><p className="mt-2 text-xl font-bold">{money(total || 0, currency)}</p><InrEstimate amount={total} currency={currency} result={rate} manualRate={form.manualInrRate} /></div>
     </div>
-    {currency !== "INR" && <label className="mt-3 block max-w-sm text-sm">INR per 1 {currency} (optional override)<input className={field} type="number" min="0.00000001" max="10000" step="0.00000001" value={form.manualInrRate} onChange={e => change("manualInrRate", e.target.value)} placeholder={rate?.quote?.rate?.toString() || "Enter rate if lookup fails"} /><span className="mt-1 block text-xs text-white/50">Reference conversion is recorded when released. Actual Razorpay settlement can differ.</span></label>}
-    <button disabled={busy || total < 100} className="mt-4 rounded-xl bg-brand-500 px-5 py-3 font-semibold disabled:opacity-50">{busy ? "Releasing…" : "Release & email invoice"}</button>
-    {message && <p role="status" className="mt-3 text-sm text-brand-200">{message}</p>}
+    {currency !== "INR" && <label className="mt-3 block max-w-sm text-sm">INR per 1 {currency} (optional override)<input className={field} type="number" min="0.00000001" max="10000" step="0.00000001" value={form.manualInrRate} onChange={e => change("manualInrRate", e.target.value)} placeholder={rate?.quote?.rate?.toString() || "Enter rate if lookup fails"} /><span className="mt-1 block text-xs text-muted">Reference conversion is recorded when released. Actual Razorpay settlement can differ.</span></label>}
+    <button disabled={busy || total < 100} className="mt-4 rounded-xl bg-brand-500 text-white px-5 py-3 font-semibold disabled:opacity-50">{busy ? "Releasing…" : "Release & email invoice"}</button>
+    {message && <p role="status" className="mt-3 text-sm text-brand-500">{message}</p>}
   </form>;
 }
 
@@ -124,52 +124,52 @@ export default function ConsultingAdminPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#101010] px-5 py-24 text-white sm:px-6">
+    <main className="min-h-screen bg-paper px-5 py-24 text-ink sm:px-6">
       <div className="mx-auto max-w-6xl">
-        <div className="flex flex-wrap items-end justify-between gap-4"><div><Link href="/admin" className="text-sm text-brand-400">← E-book administration</Link><h1 className="mt-5 text-4xl font-black">Consultancy Services · Billing</h1><p className="mt-2 text-white/50">Manage client access, rates and monthly invoices.</p></div><Link href="/consulting/account" className="rounded-full border border-white/15 px-5 py-2.5 text-sm">View client portal</Link></div>
+        <div className="flex flex-wrap items-end justify-between gap-4"><div><Link href="/admin" className="text-sm text-brand-500">← E-book administration</Link><h1 className="mt-5 text-4xl font-black">Consultancy Services · Billing</h1><p className="mt-2 text-muted">Manage client access, rates and monthly invoices.</p></div><Link href="/consulting/account" className="rounded-full border border-line px-5 py-2.5 text-sm">View client portal</Link></div>
 
-        {access === "loading" && <p className="mt-8 text-white/60">Checking administrator access…</p>}
-        {access === "denied" && <div className="mt-8 rounded-xl border border-white/15 p-6"><h2 className="font-bold">Administrator access required</h2><p className="mt-2 text-white/60">{notice}</p><Link href="/account" className="mt-4 inline-block rounded-lg bg-brand-500 px-4 py-2">Sign in to admin account</Link></div>}
+        {access === "loading" && <p className="mt-8 text-muted">Checking administrator access…</p>}
+        {access === "denied" && <div className="mt-8 rounded-xl border border-line p-6"><h2 className="font-bold">Administrator access required</h2><p className="mt-2 text-muted">{notice}</p><Link href="/account" className="mt-4 inline-block rounded-lg bg-brand-500 text-white px-4 py-2">Sign in to admin account</Link></div>}
         {access === "authorized" && <>
-        <form onSubmit={createClient} className="mt-10 rounded-3xl border border-white/10 bg-white/[.03] p-6 sm:p-8">
+        <form onSubmit={createClient} className="mt-10 rounded-3xl border border-line bg-white p-6 sm:p-8">
           <h2 className="text-xl font-bold">1. Create client login</h2>
-          <p className="mt-2 text-sm text-white/60">Generate credentials to share privately. Existing website accounts can use their current login.</p>
+          <p className="mt-2 text-sm text-muted">Generate credentials to share privately. Existing website accounts can use their current login.</p>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <label className="text-sm">Client name<input required className={field} value={account.name} onChange={e => setAccount(a => ({ ...a, name: e.target.value }))} /></label>
             <label className="text-sm">Email<input required type="email" className={field} value={account.email} onChange={e => setAccount(a => ({ ...a, email: e.target.value }))} /></label>
           </div>
-          <button disabled={accountBusy} className="mt-4 rounded-xl bg-brand-500 px-5 py-3 font-semibold disabled:opacity-50">{accountBusy ? "Creating…" : "Generate client credentials"}</button>
-          {credentials && <div className="mt-4 rounded-xl border border-emerald-400/30 p-4"><strong className="text-emerald-300">Client login created</strong><p className="mt-2 break-all text-sm">{credentials.email}</p><p className="mt-2 break-all font-mono text-sm">{credentials.password}</p><p className="mt-2 text-xs text-white/50">Copy and share securely. The password is shown once.</p><button type="button" onClick={() => setCredentials(null)} className="mt-2 text-brand-400">Hide credentials</button></div>}
+          <button disabled={accountBusy} className="mt-4 rounded-xl bg-brand-500 text-white px-5 py-3 font-semibold disabled:opacity-50">{accountBusy ? "Creating…" : "Generate client credentials"}</button>
+          {credentials && <div className="mt-4 rounded-xl border border-emerald-400/30 p-4"><strong className="text-emerald-700">Client login created</strong><p className="mt-2 break-all text-sm">{credentials.email}</p><p className="mt-2 break-all font-mono text-sm">{credentials.password}</p><p className="mt-2 text-xs text-muted">Copy and share securely. The password is shown once.</p><button type="button" onClick={() => setCredentials(null)} className="mt-2 text-brand-500">Hide credentials</button></div>}
         </form>
 
-        <form onSubmit={submit} className="mt-10 rounded-3xl border border-white/10 bg-white/[.03] p-6 sm:p-8">
+        <form onSubmit={submit} className="mt-10 rounded-3xl border border-line bg-white p-6 sm:p-8">
           <h2 className="text-xl font-bold">2. Set up billing agreement</h2>
           <div className="mt-6 grid gap-4 md:grid-cols-2">
-            <label className="text-sm text-white/65">Client name<input required value={form.clientName} onChange={(e) => change("clientName", e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 p-3 text-white" /></label>
-            <label className="text-sm text-white/65">Client email<input required type="email" value={form.clientEmail} onChange={(e) => change("clientEmail", e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 p-3 text-white" /></label>
-            <label className="text-sm text-white/65">Client phone<input required type="tel" value={form.clientPhone} onChange={(e) => change("clientPhone", e.target.value)} placeholder="+91 98765 43210" className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 p-3 text-white" /></label>
-            <label className="text-sm text-white/65">Billing method<select className={field} value={form.billingMode} onChange={e => change("billingMode", e.target.value)}>{Object.entries(modes).filter(([key]) => key !== "legacy").map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
-            <label className="text-sm text-white/65">Invoice currency<select className={field} value={form.currency} onChange={e => change("currency", e.target.value)}>{Object.entries(currencies).map(([code, label]) => <option key={code} value={code}>{code} – {label}</option>)}</select></label>
-            {form.billingMode === "fixed" && <label className="text-sm text-white/65">Monthly fee ({form.currency})<input required type="number" min="1" step="0.01" value={form.monthlyFee} onChange={e => change("monthlyFee", e.target.value)} className={field} /><InrEstimate amount={Number(form.monthlyFee) * 100} currency={form.currency} result={agreementQuote} /></label>}
-            {form.billingMode === "hourly" && <label className="text-sm text-white/65">Rate per hour ({form.currency})<input required type="number" min="1" step="0.01" value={form.hourlyRate} onChange={e => change("hourlyRate", e.target.value)} className={field} /><InrEstimate amount={Number(form.hourlyRate) * 100} currency={form.currency} result={agreementQuote} /></label>}
-            {form.billingMode === "manual" && <p className="self-end text-sm text-white/60">Enter a custom amount when releasing each invoice.</p>}
-            <label className="text-sm text-white/65">Start month<input required type="month" value={form.startMonth} onChange={e => change("startMonth", e.target.value)} className={field} /></label>
-            <label className="text-sm text-white/65">Term in months (optional)<input type="number" min="1" max="120" placeholder="Ongoing" value={form.durationMonths} onChange={e => change("durationMonths", e.target.value)} className={field} /></label>
-            <label className="text-sm text-white/65 md:col-span-2">Service description<textarea required rows="3" value={form.serviceDescription} onChange={(e) => change("serviceDescription", e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 p-3 text-white" /></label>
+            <label className="text-sm text-muted">Client name<input required value={form.clientName} onChange={(e) => change("clientName", e.target.value)} className="mt-2 w-full rounded-xl border border-line bg-white p-3 text-ink" /></label>
+            <label className="text-sm text-muted">Client email<input required type="email" value={form.clientEmail} onChange={(e) => change("clientEmail", e.target.value)} className="mt-2 w-full rounded-xl border border-line bg-white p-3 text-ink" /></label>
+            <label className="text-sm text-muted">Client phone<input required type="tel" value={form.clientPhone} onChange={(e) => change("clientPhone", e.target.value)} placeholder="+91 98765 43210" className="mt-2 w-full rounded-xl border border-line bg-white p-3 text-ink" /></label>
+            <label className="text-sm text-muted">Billing method<select className={field} value={form.billingMode} onChange={e => change("billingMode", e.target.value)}>{Object.entries(modes).filter(([key]) => key !== "legacy").map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+            <label className="text-sm text-muted">Invoice currency<select className={field} value={form.currency} onChange={e => change("currency", e.target.value)}>{Object.entries(currencies).map(([code, label]) => <option key={code} value={code}>{code} – {label}</option>)}</select></label>
+            {form.billingMode === "fixed" && <label className="text-sm text-muted">Monthly fee ({form.currency})<input required type="number" min="1" step="0.01" value={form.monthlyFee} onChange={e => change("monthlyFee", e.target.value)} className={field} /><InrEstimate amount={Number(form.monthlyFee) * 100} currency={form.currency} result={agreementQuote} /></label>}
+            {form.billingMode === "hourly" && <label className="text-sm text-muted">Rate per hour ({form.currency})<input required type="number" min="1" step="0.01" value={form.hourlyRate} onChange={e => change("hourlyRate", e.target.value)} className={field} /><InrEstimate amount={Number(form.hourlyRate) * 100} currency={form.currency} result={agreementQuote} /></label>}
+            {form.billingMode === "manual" && <p className="self-end text-sm text-muted">Enter a custom amount when releasing each invoice.</p>}
+            <label className="text-sm text-muted">Start month<input required type="month" value={form.startMonth} onChange={e => change("startMonth", e.target.value)} className={field} /></label>
+            <label className="text-sm text-muted">Term in months (optional)<input type="number" min="1" max="120" placeholder="Ongoing" value={form.durationMonths} onChange={e => change("durationMonths", e.target.value)} className={field} /></label>
+            <label className="text-sm text-muted md:col-span-2">Service description<textarea required rows="3" value={form.serviceDescription} onChange={(e) => change("serviceDescription", e.target.value)} className="mt-2 w-full rounded-xl border border-line bg-white p-3 text-ink" /></label>
           </div>
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-white/40">GST will be recorded as not applicable.</p><button disabled={busy} className="rounded-xl bg-brand-500 px-6 py-3 font-semibold disabled:opacity-50">{busy ? "Creating…" : "Create agreement"}</button></div>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-muted">GST will be recorded as not applicable.</p><button disabled={busy} className="rounded-xl bg-brand-500 text-white px-6 py-3 font-semibold disabled:opacity-50">{busy ? "Creating…" : "Create agreement"}</button></div>
         </form>
 
-        {notice && <p role="status" className="mt-6 rounded-xl border border-brand-400/20 bg-brand-400/5 p-4 text-sm text-brand-200">{notice}</p>}
+        {notice && <p role="status" className="mt-6 rounded-xl border border-brand-400/20 bg-brand-400/5 p-4 text-sm text-brand-500">{notice}</p>}
 
         <h2 className="mt-10 text-2xl font-bold">3. Manage invoices</h2>
-        {!agreements.length && <p className="mt-4 text-white/50">No agreements yet.</p>}
+        {!agreements.length && <p className="mt-4 text-muted">No agreements yet.</p>}
         <div className="mt-6 space-y-6">
-          {agreements.map((agreement) => <section key={agreement.id} className="rounded-3xl border border-white/10 bg-white/[.025] p-6 sm:p-8">
-            <div className="flex flex-wrap justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-brand-400">{modes[agreement.billing_mode || "legacy"]} · {agreement.currency} · {agreement.status}</p><h2 className="mt-2 text-xl font-bold">{agreement.client_name}</h2><p className="mt-1 text-sm text-white/45">{agreement.client_email} · {agreement.client_phone}</p></div><div className="text-right"><p className="text-xl font-black">{agreement.billing_mode === "manual" ? "Custom per invoice" : agreement.billing_mode === "hourly" ? money(agreement.hourly_rate_paise, agreement.currency) + "/hour" : money(agreement.monthly_fee_paise, agreement.currency) + "/month"}</p><p className="text-sm text-white/45">{agreement.duration_months ? agreement.duration_months + " month term" : "Ongoing"}</p></div></div>
+          {agreements.map((agreement) => <section key={agreement.id} className="rounded-3xl border border-line bg-white p-6 sm:p-8">
+            <div className="flex flex-wrap justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-brand-500">{modes[agreement.billing_mode || "legacy"]} · {agreement.currency} · {agreement.status}</p><h2 className="mt-2 text-xl font-bold">{agreement.client_name}</h2><p className="mt-1 text-sm text-muted">{agreement.client_email} · {agreement.client_phone}</p></div><div className="text-right"><p className="text-xl font-black">{agreement.billing_mode === "manual" ? "Custom per invoice" : agreement.billing_mode === "hourly" ? money(agreement.hourly_rate_paise, agreement.currency) + "/hour" : money(agreement.monthly_fee_paise, agreement.currency) + "/month"}</p><p className="text-sm text-muted">{agreement.duration_months ? agreement.duration_months + " month term" : "Ongoing"}</p></div></div>
             {agreement.billing_mode && agreement.billing_mode !== "legacy" && agreement.status === "active" && <ReleaseForm agreement={agreement} onComplete={load} />}
-            <div className="mt-6 divide-y divide-white/10 rounded-2xl border border-white/10">
-              {agreement.invoices.map((invoice) => <div key={invoice.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-semibold">{invoice.billing_month?.slice(0, 7) || "Month " + invoice.cycle_number}: {money(invoice.amount_paise, invoice.currency)} · <span className="capitalize">{invoice.status}</span></p>{invoice.inr_exchange_rate && <p className="mt-1 text-sm text-emerald-300">≈ {money(Math.round(invoice.amount_paise * invoice.inr_exchange_rate))} · {invoice.inr_exchange_rate_source === "manual" ? "Manual" : "Reference"} rate {invoice.inr_exchange_rate} on {date(invoice.inr_exchange_rate_date)}</p>}<p className="mt-1 text-xs text-white/40">{invoice.billable_hours != null ? invoice.billable_hours + " hours · " : ""}Due {date(invoice.due_date)}{invoice.reminder_sent_at ? " · Email sent" : ""}</p></div>{invoice.status !== "paid" && !["expired","cancelled"].includes(invoice.status) && <button type="button" disabled={sending === invoice.id} onClick={() => remind(invoice)} className="rounded-lg border border-brand-400/30 px-4 py-2 text-sm text-brand-300 disabled:opacity-50">{sending === invoice.id ? "Sending…" : invoice.reminder_sent_at ? "Resend reminder" : "Send / retry invoice"}</button>}</div>)}
+            <div className="mt-6 divide-y divide-white/10 rounded-2xl border border-line">
+              {agreement.invoices.map((invoice) => <div key={invoice.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-semibold">{invoice.billing_month?.slice(0, 7) || "Month " + invoice.cycle_number}: {money(invoice.amount_paise, invoice.currency)} · <span className="capitalize">{invoice.status}</span></p>{invoice.inr_exchange_rate && <p className="mt-1 text-sm text-emerald-700">≈ {money(Math.round(invoice.amount_paise * invoice.inr_exchange_rate))} · {invoice.inr_exchange_rate_source === "manual" ? "Manual" : "Reference"} rate {invoice.inr_exchange_rate} on {date(invoice.inr_exchange_rate_date)}</p>}<p className="mt-1 text-xs text-muted">{invoice.billable_hours != null ? invoice.billable_hours + " hours · " : ""}Due {date(invoice.due_date)}{invoice.reminder_sent_at ? " · Email sent" : ""}</p></div>{invoice.status !== "paid" && !["expired","cancelled"].includes(invoice.status) && <button type="button" disabled={sending === invoice.id} onClick={() => remind(invoice)} className="rounded-lg border border-brand-400/30 px-4 py-2 text-sm text-brand-500 disabled:opacity-50">{sending === invoice.id ? "Sending…" : invoice.reminder_sent_at ? "Resend reminder" : "Send / retry invoice"}</button>}</div>)}
             </div>
           </section>)}
         </div></>}

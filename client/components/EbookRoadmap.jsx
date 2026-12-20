@@ -106,7 +106,7 @@ export default function EbookRoadmap() {
   return (
     <section
       aria-labelledby="roadmap-heading"
-      className="relative overflow-hidden border-b border-white/[0.07] px-5 pb-12 pt-28 sm:px-6 sm:pb-14 sm:pt-32"
+      className="relative overflow-hidden bg-ink px-5 py-16 text-white sm:px-6 sm:py-20"
     >
       <div className="pointer-events-none absolute inset-x-0 top-0 mx-auto h-80 max-w-5xl bg-[radial-gradient(circle_at_50%_10%,rgba(230,25,55,0.14),transparent_68%)]" />
 
@@ -123,24 +123,24 @@ export default function EbookRoadmap() {
               Dynamics 365 learning roadmap
             </div>
 
-            <h1
+            <h2
               id="roadmap-heading"
-              className="mt-5 text-4xl font-black leading-[1.02] tracking-[-0.05em] sm:text-5xl lg:text-6xl"
+              className="mt-5 scroll-mt-28 text-4xl font-black leading-[1.02] tracking-[-0.05em] sm:text-5xl lg:text-6xl"
             >
               Beginner to{" "}
               <span className="bg-gradient-to-r from-brand-300 via-brand-400 to-brand-500 bg-clip-text text-transparent">
                 solution architect.
               </span>
-            </h1>
+            </h2>
           </div>
 
-          <p className="max-w-md text-sm leading-6 text-white/45 lg:text-right">
+          <p className="max-w-md text-sm leading-6 text-white/70 lg:text-right">
             Follow the complete CE lifecycle—from Power Apps fundamentals to
             enterprise architecture and delivery.
           </p>
         </motion.div>
 
-        <div className="relative mt-8 overflow-hidden rounded-[28px] border border-white/[0.09] bg-[#171717]/90 shadow-[0_24px_80px_rgba(0,0,0,0.28)]">
+        <div className="relative mt-8 overflow-hidden rounded-2xl border border-white/[0.14] bg-[#101010] shadow-[0_24px_80px_rgba(0,0,0,0.28)]">
           <div className="pointer-events-none absolute -left-20 -top-20 h-56 w-56 rounded-full bg-brand-500/[0.09] blur-3xl" />
           <div className="pointer-events-none absolute -bottom-24 right-0 h-64 w-64 rounded-full bg-brand-600/[0.09] blur-3xl" />
 
@@ -268,7 +268,7 @@ export default function EbookRoadmap() {
                       <p className="text-xs font-bold leading-4 text-white">
                         {stage.title}
                       </p>
-                      <p className="mt-1 text-[9px] leading-3 text-white/35">
+                      <p className="mt-1 text-[10px] leading-3 text-white/65">
                         {stage.summary}
                       </p>
                     </div>
@@ -278,7 +278,7 @@ export default function EbookRoadmap() {
             </div>
           </div>
 
-          <div className="flex items-center justify-between border-t border-white/[0.07] px-5 py-3 text-[10px] font-bold uppercase tracking-[0.16em] text-white/30">
+          <div className="flex items-center justify-between border-t border-white/[0.07] px-5 py-3 text-[10px] font-bold uppercase tracking-[0.16em] text-white/65">
             <span>Start your journey</span>
             <span className="text-brand-300/60 sm:hidden">Swipe to explore →</span>
             <span className="hidden text-brand-300/60 sm:inline">One connected learning path</span>

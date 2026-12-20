@@ -54,9 +54,9 @@ export default function AccountPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#101010] px-6 py-28 text-white">
+    <main className="min-h-screen bg-paper px-6 py-28 text-ink">
       <div className="mx-auto max-w-3xl">
-        <Link href="/ebooks" className="text-sm text-brand-400">
+        <Link href="/ebooks" className="text-sm text-brand-500">
           ← Back to e-books
         </Link>
         <h1 className="mt-8 text-4xl font-black">Your library</h1>
@@ -64,16 +64,16 @@ export default function AccountPage() {
         {!user ? (
           <form
             onSubmit={submit}
-            className="mt-8 max-w-md rounded-3xl border border-white/10 bg-white/[.03] p-6"
+            className="mt-8 max-w-md rounded-3xl border border-line bg-white p-6"
           >
             <h2 className="text-xl font-bold">{authMode === "signUp" ? "Create your account" : "Sign in"}</h2>
-            <p className="mt-2 text-white/60">
+            <p className="mt-2 text-muted">
               {authMode === "signUp" ? "Create an account to keep and re-download your purchases." : "Sign in to keep and re-download your purchases."}
             </p>
             <input
               required
               type="email"
-              className="mt-5 w-full rounded-xl bg-white/5 p-3"
+              className="mt-5 w-full rounded-xl border border-line bg-paper p-3 outline-none focus:border-brand-500"
               placeholder="Email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
@@ -82,28 +82,28 @@ export default function AccountPage() {
               required
               minLength="6"
               type="password"
-              className="mt-3 w-full rounded-xl bg-white/5 p-3"
+              className="mt-3 w-full rounded-xl border border-line bg-paper p-3 outline-none focus:border-brand-500"
               placeholder="Password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
             />
-            <button disabled={authenticating} className="mt-5 w-full rounded-xl bg-white p-3 font-semibold text-black disabled:cursor-wait disabled:opacity-60">
+            <button disabled={authenticating} className="mt-5 w-full rounded-xl bg-brand-500 p-3 font-bold text-white disabled:cursor-wait disabled:opacity-60">
               {authenticating ? "Please wait…" : authMode === "signUp" ? "Create account" : "Sign in"}
             </button>
             <button
               type="button"
               onClick={() => { setAuthMode(authMode === "signUp" ? "signIn" : "signUp"); setNotice(""); }}
-              className="mt-3 w-full text-sm text-brand-400"
+              className="mt-3 w-full text-sm text-brand-500"
             >
               {authMode === "signUp" ? "Already have an account? Sign in" : "Create an account"}
             </button>
-            {notice && <p className="mt-4 text-sm text-white/60">{notice}</p>}
+            {notice && <p className="mt-4 text-sm text-muted">{notice}</p>}
           </form>
         ) : (
           <>
-            <div className="mt-5 flex items-center justify-between rounded-2xl border border-white/10 p-5">
+            <div className="mt-5 flex items-center justify-between rounded-2xl border border-line bg-white p-5">
               <p>{user.email}</p>
-              <button onClick={submit} className="text-sm text-brand-400">
+              <button onClick={submit} className="text-sm text-brand-500">
                 Sign out
               </button>
             </div>
@@ -112,9 +112,9 @@ export default function AccountPage() {
                 purchases.map((purchase) => (
                   <article
                     key={purchase.id}
-                    className="flex items-center gap-4 rounded-2xl border border-white/10 p-4"
+                    className="flex items-center gap-4 rounded-2xl border border-line bg-white p-4"
                   >
-                    <div className="h-16 w-12 overflow-hidden rounded bg-white/5">
+                    <div className="h-16 w-12 overflow-hidden rounded bg-paper">
                       {purchase.ebook.coverImage && (
                         <img
                           src={purchase.ebook.coverImage}
@@ -125,21 +125,21 @@ export default function AccountPage() {
                     </div>
                     <div className="flex-1">
                       <h2 className="font-bold">{purchase.ebook.title}</h2>
-                      <p className="text-sm text-white/50">
+                      <p className="text-sm text-muted">
                         Purchased{" "}
                         {new Date(purchase.purchasedAt).toLocaleDateString()}
                       </p>
                     </div>
                     <a
                       href={purchase.download.url}
-                      className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-black"
+                      className="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white"
                     >
                       Download
                     </a>
                   </article>
                 ))
               ) : (
-                <p className="text-white/50">No account-linked purchases yet.</p>
+                <p className="text-muted">No account-linked purchases yet.</p>
               )}
             </div>
           </>

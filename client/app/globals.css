@@ -7,11 +7,16 @@
   --color-brand-400: #ff6178;
   --color-brand-500: #df1534;
   --color-brand-600: #bb102b;
+  --color-paper: #f7f5f2;
+  --color-surface: #ffffff;
+  --color-ink: #171717;
+  --color-muted: #595553;
+  --color-line: #e6e0dc;
 }
 
 :root {
-  --background: #101010;
-  --foreground: #fbfbfb;
+  --background: #f7f5f2;
+  --foreground: #171717;
 }
 
 html {
@@ -21,13 +26,7 @@ html {
 
 body {
   margin: 0;
-  background:
-    radial-gradient(
-      circle at 85% 18%,
-      rgba(223, 21, 52, 0.08),
-      transparent 28%
-    ),
-    var(--background);
+  background: var(--background);
   color: var(--foreground);
   font-family: var(--font-inter), Inter, Arial, Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -58,6 +57,20 @@ section {
 }
 
 .brand-logo {
-  background: linear-gradient(135deg, #ff9bab, #df1534 58%, #ad1028);
+  background: linear-gradient(135deg, #ff3651, #df1534 58%, #ad1028);
   mask: url("/ebooks-by-manik-logo.png") center / contain no-repeat;
+}
+
+.cover-stage {
+  background: radial-gradient(ellipse at 68% 52%, #662b34 0, #241a1c 36%, #171717 72%);
+}
+
+.cover-stage::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 36px 36px;
+  content: "";
+  pointer-events: none;
 }

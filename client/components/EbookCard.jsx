@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BookOpen } from "lucide-react";
+import { BookOpen, FileText } from "lucide-react";
 import RazorpayCheckout from "./RazorpayCheckout";
 import EbookShare from "./EbookShare";
 import { ebookAnchor } from "../lib/ebookShare.mjs";
@@ -27,8 +27,9 @@ export default function EbookCard({ ebook }) {
   const descriptionId = `ebook-description-${ebook.id}`;
 
   return (
-    <article id={ebookAnchor(ebook)} className="flex h-full min-w-0 scroll-mt-24 flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] transition-shadow duration-500 target:ring-2 target:ring-brand-400 target:shadow-[0_0_45px_rgba(230,25,55,0.28)]">
-      <div className="aspect-[3/4] w-full shrink-0 overflow-hidden border-b border-white/10 bg-[#1e1e1e]">
+    <article id={ebookAnchor(ebook)} className="group flex h-full min-w-0 scroll-mt-24 flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-[0_14px_35px_rgba(23,23,23,0.09)] target:ring-2 target:ring-brand-500">
+      <div className="relative flex aspect-[4/3] w-full shrink-0 items-center justify-center overflow-hidden border-b border-line bg-[#ede9e7] p-6 sm:p-8">
+        <div aria-hidden="true" className="absolute -right-12 -top-12 h-36 w-36 rounded-full border-[26px] border-white/50" />
         {showCover ? (
           <img
             src={ebook.coverImage}
@@ -36,10 +37,10 @@ export default function EbookCard({ ebook }) {
             loading="lazy"
             decoding="async"
             onError={() => setFailedCover(ebook.coverImage)}
-            className="block h-full w-full object-cover object-center"
+            className="relative z-10 h-full max-w-[76%] object-contain drop-shadow-[6px_10px_10px_rgba(23,23,23,0.25)] transition duration-300 group-hover:scale-[1.035]"
           />
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-5 text-white/40">
+          <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-5 text-muted">
             <BookOpen size={40} aria-hidden="true" />
             <p className="text-sm">Cover unavailable</p>
           </div>
@@ -47,7 +48,11 @@ export default function EbookCard({ ebook }) {
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col p-5 text-left sm:p-6">
-        <h3 className="break-words text-xl font-semibold leading-snug tracking-tight text-balance text-white">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-muted">
+          <span className="rounded-md bg-brand-100 px-2.5 py-1 font-bold text-brand-600">{ebook.category || "E-book"}</span>
+          {ebook.pages > 0 && <span className="inline-flex items-center gap-1"><FileText size={13} aria-hidden="true" />{ebook.pages} pages</span>}
+        </div>
+        <h3 className="break-words text-xl font-bold leading-snug tracking-tight text-ink">
           {ebook.title}
         </h3>
 
@@ -55,7 +60,7 @@ export default function EbookCard({ ebook }) {
           <div className="mt-3">
             <p
               id={descriptionId}
-              className="break-words text-sm leading-6 text-white/50"
+              className="break-words text-sm leading-6 text-muted"
             >
               {descriptionExpanded ? description : descriptionPreview(description)}
             </p>
@@ -66,7 +71,7 @@ export default function EbookCard({ ebook }) {
                 aria-expanded={descriptionExpanded}
                 aria-controls={descriptionId}
                 onClick={() => setDescriptionExpanded((current) => !current)}
-                className="mt-2 rounded-md text-sm font-semibold text-brand-400 transition hover:text-brand-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                className="mt-2 rounded-md text-sm font-semibold text-brand-500 transition hover:text-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
               >
                 {descriptionExpanded ? "Show less" : "... Read more"}
               </button>
@@ -74,17 +79,13 @@ export default function EbookCard({ ebook }) {
           </div>
         )}
 
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-4 pt-6">
-          <div>
-            <p className="text-2xl font-bold text-white">
-              ₹{Number(ebook.price).toFixed(2)}
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-6">
+          <div className="flex items-baseline gap-1.5">
+            <p className="text-2xl font-black tracking-tight text-ink">
+              ₹{Number(ebook.price).toLocaleString("en-IN", { maximumFractionDigits: 2 })}
             </p>
-
-            <p className="mt-1 text-xs text-white/40">
-              INR
-            </p>
+            <span className="text-xs font-medium text-muted">INR</span>
           </div>
-
           <div className="flex flex-wrap justify-end gap-2">
             <EbookShare ebook={ebook} />
             <RazorpayCheckout ebook={ebook} />

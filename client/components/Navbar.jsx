@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { BookOpen, Menu, X } from "lucide-react";
+import { ArrowUpRight, BookOpen, Menu, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 
 const navigation = [
@@ -26,19 +26,19 @@ export default function Navbar() {
   }, []);
 
   return (
-    <nav className="fixed top-0 z-50 w-full border-t-2 border-t-brand-500 border-b border-b-white/10 bg-black/90 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-4 sm:px-6 md:py-5">
+    <nav className="fixed top-0 z-50 w-full border-b border-line bg-white/95 shadow-[0_2px_15px_rgba(24,19,17,0.035)] backdrop-blur-xl">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 md:py-4">
         <Link
           href="/"
           onClick={() => setMenuOpen(false)}
-          className="flex min-w-0 items-center gap-2.5 whitespace-nowrap text-[10px] font-black tracking-[0.08em] sm:gap-3 sm:text-sm sm:tracking-[0.16em]"
+          className="flex min-w-0 items-center gap-2 whitespace-nowrap text-sm font-black tracking-tight text-ink sm:gap-3 sm:text-base"
         >
           <span
             aria-hidden="true"
             className="brand-logo h-8 w-8 shrink-0 sm:h-10 sm:w-10"
           />
 
-          <span>EBOOKS BY MANIK!</span>
+          <span>Ebooks <span className="text-brand-500">by Manik!</span></span>
         </Link>
 
         <div className="hidden items-center gap-8 md:flex">
@@ -47,8 +47,8 @@ export default function Navbar() {
               key={item.href}
               href={item.href}
               aria-current={isActive(item.href) ? "page" : undefined}
-              className={`text-sm transition hover:text-white ${
-                isActive(item.href) ? "text-white" : "text-white/55"
+              className={`relative py-2 text-sm font-semibold transition hover:text-brand-500 ${
+                isActive(item.href) ? "text-brand-500 after:absolute after:inset-x-0 after:-bottom-1 after:h-0.5 after:rounded-full after:bg-brand-500" : "text-muted"
               }`}
             >
               {item.label}
@@ -58,14 +58,10 @@ export default function Navbar() {
           <Link
             href="/ebooks"
             aria-current={pathname === "/ebooks" ? "page" : undefined}
-            className={`flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-semibold transition hover:border-brand-500 hover:bg-brand-500 hover:text-white ${
-              pathname === "/ebooks"
-                ? "border-brand-500 bg-brand-500 text-white"
-                : "border-white/15"
-            }`}
+            className="flex items-center gap-2 rounded-lg bg-ink px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-500"
           >
-            <BookOpen size={16} />
             E-Books
+            <ArrowUpRight size={16} aria-hidden="true" />
           </Link>
         </div>
 
@@ -74,10 +70,10 @@ export default function Navbar() {
             href="/ebooks"
             onClick={() => setMenuOpen(false)}
             aria-current={pathname === "/ebooks" ? "page" : undefined}
-            className={`flex h-10 items-center gap-2 rounded-full border px-3 text-xs font-bold transition active:scale-[0.98] min-[400px]:px-4 ${
+            className={`flex h-10 items-center gap-2 rounded-lg border px-3 text-xs font-bold transition active:scale-[0.98] min-[400px]:px-4 ${
               pathname === "/ebooks"
                 ? "border-brand-500 bg-brand-500 text-white"
-                : "border-brand-500/45 bg-brand-500/10 text-brand-300"
+                : "border-line bg-paper text-ink"
             }`}
             aria-label="Browse E-Books"
           >
@@ -88,7 +84,7 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => setMenuOpen((open) => !open)}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-white transition hover:border-white/30 hover:bg-white/[0.08]"
+            className="flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-white text-ink transition hover:border-brand-500/40"
             aria-expanded={menuOpen}
             aria-controls="mobile-navigation"
             aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
@@ -100,25 +96,23 @@ export default function Navbar() {
 
       <div
         id="mobile-navigation"
-        className={`overflow-hidden border-t bg-[#141414]/95 transition-[max-height,opacity] duration-300 md:hidden ${
+        className={`overflow-hidden border-t bg-white transition-[max-height,opacity] duration-300 md:hidden ${
           menuOpen
-            ? "max-h-[420px] border-white/10 opacity-100"
+            ? "max-h-[420px] border-line opacity-100"
             : "max-h-0 border-transparent opacity-0"
         }`}
       >
         <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6">
-          {navigation.map((item, index) => (
+          {navigation.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               onClick={() => setMenuOpen(false)}
               aria-current={isActive(item.href) ? "page" : undefined}
-              className="group flex min-h-12 items-center justify-between border-b border-white/[0.07] py-3 text-sm font-semibold text-white/75 transition last:border-b-0 hover:text-white"
+              className="group flex min-h-12 items-center justify-between border-b border-line py-3 text-sm font-semibold text-ink transition last:border-b-0 hover:text-brand-500"
             >
               <span>{item.label}</span>
-              <span className="text-[10px] font-bold tracking-[0.18em] text-brand-300/80 transition group-hover:text-brand-400">
-                {String(index + 1).padStart(2, "0")}
-              </span>
+              <ArrowUpRight size={15} className="text-brand-500" aria-hidden="true" />
             </Link>
           ))}
         </div>

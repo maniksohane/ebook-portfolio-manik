@@ -394,16 +394,16 @@ export default function AdminPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#101010] px-6 py-20 text-white">
+    <main className="min-h-screen bg-paper px-6 py-20 text-ink">
       <div className="mx-auto max-w-5xl">
         <div className="mb-8 flex justify-end">
-          <Link href="/admin/consulting" className="rounded-full border border-brand-400/30 bg-brand-400/10 px-5 py-2.5 text-sm font-semibold text-brand-300 transition hover:bg-brand-600/20">
+          <Link href="/admin/consulting" className="rounded-full border border-brand-400/30 bg-brand-400/10 px-5 py-2.5 text-sm font-semibold text-brand-500 transition hover:bg-brand-600/20">
             Consulting billing →
           </Link>
         </div>
         <Link
           href="/ebooks"
-          className="text-sm text-brand-400 transition hover:text-brand-300"
+          className="text-sm text-brand-500 transition hover:text-brand-500"
         >
           ← Back to e-books
         </Link>
@@ -412,14 +412,14 @@ export default function AdminPage() {
           Publishing admin
         </h1>
 
-        <p className="mt-2 text-white/50">
+        <p className="mt-2 text-muted">
           Create a book, upload its protected PDF or EPUB, and control
           publication.
         </p>
 
         <form
           onSubmit={submit}
-          className="mt-8 grid gap-3 rounded-3xl border border-white/10 bg-white/[0.02] p-6 md:grid-cols-2"
+          className="mt-8 grid gap-3 rounded-3xl border border-line bg-white p-6 md:grid-cols-2"
         >
           {[
             ["title", "Title"],
@@ -441,7 +441,7 @@ export default function AdminPage() {
                     : undefined
               }
               step={key === "price" ? "0.01" : undefined}
-              className="rounded-xl border border-white/10 bg-white/5 p-3 text-white outline-none transition placeholder:text-white/30 focus:border-brand-500/50"
+              className="rounded-xl border border-line bg-paper p-3 text-ink outline-none transition placeholder:text-muted focus:border-brand-500/50"
               placeholder={label}
               value={book[key]}
               onChange={(event) =>
@@ -455,7 +455,7 @@ export default function AdminPage() {
 
           <textarea
             required
-            className="min-h-28 rounded-xl border border-white/10 bg-white/5 p-3 text-white outline-none transition placeholder:text-white/30 focus:border-brand-500/50 md:col-span-2"
+            className="min-h-28 rounded-xl border border-line bg-paper p-3 text-ink outline-none transition placeholder:text-muted focus:border-brand-500/50 md:col-span-2"
             placeholder="Description"
             value={book.description}
             onChange={(event) =>
@@ -463,7 +463,7 @@ export default function AdminPage() {
             }
           />
 
-          <label className="text-sm text-white/60">
+          <label className="text-sm text-muted">
             Cover file
             <input
               ref={coverInputRef}
@@ -473,12 +473,12 @@ export default function AdminPage() {
               className="mt-2 block w-full text-sm"
               onChange={(event) => handleCoverFile(event)}
             />
-            <span className="mt-2 block text-xs text-white/30">
+            <span className="mt-2 block text-xs text-muted">
               {COVER_HELP}
             </span>
           </label>
 
-          <label className="text-sm text-white/60">
+          <label className="text-sm text-muted">
             E-book file
             <input
               ref={fileInputRef}
@@ -489,15 +489,15 @@ export default function AdminPage() {
               onChange={handleEbookFile}
             />
 
-            <span className="mt-2 block text-xs text-white/30">
+            <span className="mt-2 block text-xs text-muted">
               PDF or EPUB · Maximum 50 MB
             </span>
           </label>
 
-          <label className="text-sm text-white/60 md:col-span-2">
+          <label className="text-sm text-muted md:col-span-2">
             Or use a cover already uploaded to Supabase (optional)
-            <input type="text" value={coverStoragePath} onChange={(event) => setCoverStoragePath(event.target.value)} placeholder="covers/my-cover.pdf" className="mt-2 block w-full rounded-xl border border-white/10 bg-white/5 p-3 text-white" />
-            <span className="mt-2 block text-xs text-white/40">Enter the file path inside ebook-covers, not its URL. Choose a file above OR enter this path. The original file is retained.</span>
+            <input type="text" value={coverStoragePath} onChange={(event) => setCoverStoragePath(event.target.value)} placeholder="covers/my-cover.pdf" className="mt-2 block w-full rounded-xl border border-line bg-paper p-3 text-ink" />
+            <span className="mt-2 block text-xs text-muted">Enter the file path inside ebook-covers, not its URL. Choose a file above OR enter this path. The original file is retained.</span>
           </label>
 
           <label className="flex items-center gap-2 text-sm">
@@ -525,13 +525,13 @@ export default function AdminPage() {
           <button
             type="submit"
             disabled={actionsDisabled}
-            className="rounded-xl bg-white p-3 font-semibold text-black transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60 md:col-span-2"
+            className="rounded-xl bg-brand-500 p-3 font-bold text-white transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-60 md:col-span-2"
           >
             {busy ? "Uploading and publishing..." : "Create e-book"}
           </button>
 
           {message && (
-            <p className="text-sm text-white/60 md:col-span-2">
+            <p className="text-sm text-muted md:col-span-2">
               {message}
             </p>
           )}
@@ -544,18 +544,18 @@ export default function AdminPage() {
                 Your e-books
               </h2>
 
-              <p className="mt-1 text-sm text-white/40">
+              <p className="mt-1 text-sm text-muted">
                 Manage existing publications without re-uploading their files.
               </p>
             </div>
 
-            <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-white/50">
+            <span className="rounded-full border border-line bg-paper px-3 py-1 text-xs text-muted">
               {items.length} {items.length === 1 ? "book" : "books"}
             </span>
           </div>
 
           {listMessage && (
-            <p role={listMessage.type === "error" ? "alert" : "status"} className={`mb-4 rounded-xl border p-3 text-sm ${listMessage.type === "error" ? "border-red-400/20 bg-red-400/5 text-red-300" : "border-emerald-400/20 bg-emerald-400/5 text-emerald-300"}`}>
+            <p role={listMessage.type === "error" ? "alert" : "status"} className={`mb-4 rounded-xl border p-3 text-sm ${listMessage.type === "error" ? "border-red-400/20 bg-red-400/5 text-red-700" : "border-emerald-400/20 bg-emerald-400/5 text-emerald-700"}`}>
               {listMessage.text}
             </p>
           )}
@@ -564,7 +564,7 @@ export default function AdminPage() {
             {items.map((item) => (
               <article
                 key={item.id}
-                className="rounded-2xl border border-white/10 bg-white/[0.02] p-5"
+                className="rounded-2xl border border-line bg-white p-5"
               >
                 {editBook?.id === item.id ? (
                   <form
@@ -577,7 +577,7 @@ export default function AdminPage() {
                           Edit e-book
                         </h3>
 
-                        <p className="mt-1 text-xs text-white/40">
+                        <p className="mt-1 text-xs text-muted">
                           Update details or replace the cover. The purchased ebook file stays unchanged.
                         </p>
                       </div>
@@ -586,7 +586,7 @@ export default function AdminPage() {
                         type="button"
                         onClick={cancelEdit}
                         disabled={editBusy}
-                        className="rounded-lg border border-white/10 px-3 py-2 text-sm text-white/60 transition hover:border-white/30 hover:text-white"
+                        className="rounded-lg border border-line px-3 py-2 text-sm text-muted transition hover:border-line hover:text-ink"
                       >
                         Cancel
                       </button>
@@ -601,7 +601,7 @@ export default function AdminPage() {
                         onChange={(event) =>
                           changeEdit("title", event.target.value)
                         }
-                        className="rounded-xl border border-white/10 bg-white/5 p-3 text-white outline-none transition placeholder:text-white/30 focus:border-brand-500/50"
+                        className="rounded-xl border border-line bg-paper p-3 text-ink outline-none transition placeholder:text-muted focus:border-brand-500/50"
                       />
 
                       <input
@@ -612,7 +612,7 @@ export default function AdminPage() {
                         onChange={(event) =>
                           changeEdit("slug", slugify(event.target.value))
                         }
-                        className="rounded-xl border border-white/10 bg-white/5 p-3 text-white outline-none transition placeholder:text-white/30 focus:border-brand-500/50"
+                        className="rounded-xl border border-line bg-paper p-3 text-ink outline-none transition placeholder:text-muted focus:border-brand-500/50"
                       />
 
                       <input
@@ -622,7 +622,7 @@ export default function AdminPage() {
                         onChange={(event) =>
                           changeEdit("author", event.target.value)
                         }
-                        className="rounded-xl border border-white/10 bg-white/5 p-3 text-white outline-none transition placeholder:text-white/30 focus:border-brand-500/50"
+                        className="rounded-xl border border-line bg-paper p-3 text-ink outline-none transition placeholder:text-muted focus:border-brand-500/50"
                       />
 
                       <input
@@ -635,7 +635,7 @@ export default function AdminPage() {
                         onChange={(event) =>
                           changeEdit("price", event.target.value)
                         }
-                        className="rounded-xl border border-white/10 bg-white/5 p-3 text-white outline-none transition placeholder:text-white/30 focus:border-brand-500/50"
+                        className="rounded-xl border border-line bg-paper p-3 text-ink outline-none transition placeholder:text-muted focus:border-brand-500/50"
                       />
 
                       <input
@@ -645,7 +645,7 @@ export default function AdminPage() {
                         onChange={(event) =>
                           changeEdit("category", event.target.value)
                         }
-                        className="rounded-xl border border-white/10 bg-white/5 p-3 text-white outline-none transition placeholder:text-white/30 focus:border-brand-500/50"
+                        className="rounded-xl border border-line bg-paper p-3 text-ink outline-none transition placeholder:text-muted focus:border-brand-500/50"
                       />
 
                       <input
@@ -656,7 +656,7 @@ export default function AdminPage() {
                         onChange={(event) =>
                           changeEdit("pages", event.target.value)
                         }
-                        className="rounded-xl border border-white/10 bg-white/5 p-3 text-white outline-none transition placeholder:text-white/30 focus:border-brand-500/50"
+                        className="rounded-xl border border-line bg-paper p-3 text-ink outline-none transition placeholder:text-muted focus:border-brand-500/50"
                       />
 
                       <textarea
@@ -669,21 +669,21 @@ export default function AdminPage() {
                             event.target.value
                           )
                         }
-                        className="min-h-32 rounded-xl border border-white/10 bg-white/5 p-3 text-white outline-none transition placeholder:text-white/30 focus:border-brand-500/50 md:col-span-2"
+                        className="min-h-32 rounded-xl border border-line bg-paper p-3 text-ink outline-none transition placeholder:text-muted focus:border-brand-500/50 md:col-span-2"
                       />
 
-                      <label className="text-sm text-white/60 md:col-span-2">
+                      <label className="text-sm text-muted md:col-span-2">
                         Replace cover (optional)
                         <input type="file" accept={COVER_ACCEPT} disabled={editBusy} onChange={(event) => handleCoverFile(event, true)} className="mt-2 block w-full text-sm" />
-                        <span className="mt-2 block text-xs text-white/40">{COVER_HELP} Leave empty to keep the existing cover.</span>
+                        <span className="mt-2 block text-xs text-muted">{COVER_HELP} Leave empty to keep the existing cover.</span>
                       </label>
-                      <label className="text-sm text-white/60 md:col-span-2">
+                      <label className="text-sm text-muted md:col-span-2">
                         Or use a cover from Supabase storage
-                        <input type="text" value={editCoverPath} disabled={editBusy} onChange={(event) => setEditCoverPath(event.target.value)} placeholder="covers/my-cover.pdf" className="mt-2 block w-full rounded-xl border border-white/10 bg-white/5 p-3 text-white" />
-                        <span className="mt-2 block text-xs text-white/40">Path inside ebook-covers, not a URL. Choose one source only; the original is not deleted.</span>
+                        <input type="text" value={editCoverPath} disabled={editBusy} onChange={(event) => setEditCoverPath(event.target.value)} placeholder="covers/my-cover.pdf" className="mt-2 block w-full rounded-xl border border-line bg-paper p-3 text-ink" />
+                        <span className="mt-2 block text-xs text-muted">Path inside ebook-covers, not a URL. Choose one source only; the original is not deleted.</span>
                       </label>
 
-                      <label className="flex items-center gap-2 text-sm text-white/70">
+                      <label className="flex items-center gap-2 text-sm text-muted">
                         <input
                           type="checkbox"
                           checked={editBook.is_published}
@@ -697,7 +697,7 @@ export default function AdminPage() {
                         Published
                       </label>
 
-                      <label className="flex items-center gap-2 text-sm text-white/70">
+                      <label className="flex items-center gap-2 text-sm text-muted">
                         <input
                           type="checkbox"
                           checked={editBook.is_featured}
@@ -717,7 +717,7 @@ export default function AdminPage() {
                         type="button"
                         onClick={cancelEdit}
                         disabled={editBusy}
-                        className="rounded-xl border border-white/10 px-5 py-3 text-sm font-semibold text-white/70 transition hover:border-white/30 hover:text-white"
+                        className="rounded-xl border border-line px-5 py-3 text-sm font-semibold text-muted transition hover:border-line hover:text-ink"
                       >
                         Cancel
                       </button>
@@ -725,7 +725,7 @@ export default function AdminPage() {
                       <button
                         type="submit"
                         disabled={actionsDisabled}
-                        className="rounded-xl bg-white px-5 py-3 text-sm font-semibold text-black transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="rounded-xl bg-brand-500 px-5 py-3 text-sm font-bold text-white transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {editBusy ? "Saving..." : "Save Changes"}
                       </button>
@@ -738,7 +738,7 @@ export default function AdminPage() {
                         {item.title}
                       </h2>
 
-                      <p className="mt-1 text-sm text-white/50">
+                      <p className="mt-1 text-sm text-muted">
                         {item.is_published ? "Published" : "Draft"} · ₹
                         {Number(item.price).toFixed(2)} ·{" "}
                         {item.file_path?.toLowerCase().endsWith(".epub")
@@ -747,7 +747,7 @@ export default function AdminPage() {
                       </p>
 
                       {item.category && (
-                        <p className="mt-1 text-xs text-white/30">
+                        <p className="mt-1 text-xs text-muted">
                           {item.category}
                           {item.pages ? ` · ${item.pages} pages` : ""}
                         </p>
@@ -759,7 +759,7 @@ export default function AdminPage() {
                         type="button"
                         onClick={() => startEdit(item)}
                         disabled={actionsDisabled}
-                        className="rounded-lg border border-brand-500/30 bg-brand-500/10 px-3 py-2 text-sm text-brand-300 transition hover:border-brand-400/50 hover:bg-brand-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="rounded-lg border border-brand-500/30 bg-brand-500/10 px-3 py-2 text-sm text-brand-500 transition hover:border-brand-400/50 hover:bg-brand-500/20 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         Edit
                       </button>
@@ -768,7 +768,7 @@ export default function AdminPage() {
                         type="button"
                         onClick={() => toggle(item)}
                         disabled={actionsDisabled}
-                        className="rounded-lg border border-white/20 px-3 py-2 text-sm transition hover:border-white/40 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="rounded-lg border border-line px-3 py-2 text-sm transition hover:border-line disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {rowBusy?.id === item.id && rowBusy.action === "publish" ? "Updating..." : item.is_published ? "Unpublish" : "Publish"}
                       </button>
@@ -778,7 +778,7 @@ export default function AdminPage() {
                         onClick={() => removeBook(item)}
                         disabled={actionsDisabled}
                         aria-label={`Delete ${item.title}`}
-                        className="rounded-lg border border-red-400/30 bg-red-400/5 px-3 py-2 text-sm text-red-300 transition hover:border-red-400/60 hover:bg-red-400/10 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="rounded-lg border border-red-400/30 bg-red-400/5 px-3 py-2 text-sm text-red-700 transition hover:border-red-400/60 hover:bg-red-400/10 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {rowBusy?.id === item.id && rowBusy.action === "delete" ? "Deleting..." : "Delete"}
                       </button>
@@ -789,7 +789,7 @@ export default function AdminPage() {
             ))}
 
             {!items.length && (
-              <div className="rounded-2xl border border-dashed border-white/10 p-8 text-center text-sm text-white/40">
+              <div className="rounded-2xl border border-dashed border-line p-8 text-center text-sm text-muted">
                 No e-books have been created yet.
               </div>
             )}

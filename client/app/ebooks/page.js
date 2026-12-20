@@ -10,13 +10,11 @@ export const metadata = {
 
 export default function Page() {
   return (
-    <main className="min-h-screen bg-[#101010] text-white">
+    <main className="min-h-screen bg-paper text-ink">
       <Navbar />
+      <EbookShowcase showAll />
       <EbookRoadmap />
-      <div className="mx-auto max-w-7xl px-5 py-20 sm:px-6 sm:py-24">
-        <EbookShowcase showAll />
-      </div>
-      <footer className="border-t border-white/[0.07] px-5 py-8 text-center text-sm text-white/35 sm:px-6">
+      <footer className="border-t border-line px-5 py-8 text-center text-sm text-muted sm:px-6">
         © {new Date().getFullYear()} Ebooks by Manik! All rights reserved.
       </footer>
     </main>
