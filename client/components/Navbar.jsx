@@ -8,12 +8,14 @@ import { usePathname } from "next/navigation";
 
 const navigation = [
   { label: "Consulting", href: "/consulting" },
+  { label: "Blogs", href: "/blog" },
   { label: "About the Author", href: "/about" },
 ];
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
+  const isActive = (href) => pathname === href || pathname.startsWith(href + "/");
 
   useEffect(() => {
     const closeOnEscape = (event) => {
@@ -50,9 +52,9 @@ export default function Navbar() {
             <Link
               key={item.href}
               href={item.href}
-              aria-current={pathname === item.href ? "page" : undefined}
+              aria-current={isActive(item.href) ? "page" : undefined}
               className={`text-sm transition hover:text-white ${
-                pathname === item.href ? "text-white" : "text-white/55"
+                isActive(item.href) ? "text-white" : "text-white/55"
               }`}
             >
               {item.label}
@@ -116,7 +118,7 @@ export default function Navbar() {
               key={item.href}
               href={item.href}
               onClick={() => setMenuOpen(false)}
-              aria-current={pathname === item.href ? "page" : undefined}
+              aria-current={isActive(item.href) ? "page" : undefined}
               className="group flex min-h-12 items-center justify-between border-b border-white/[0.07] py-3 text-sm font-semibold text-white/75 transition last:border-b-0 hover:text-white"
             >
               <span>{item.label}</span>
