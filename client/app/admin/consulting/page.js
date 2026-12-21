@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createConsultingAgreement, createConsultingClient, getConsultingAgreements, getConsultingExchangeRate, getConsultingGatewaySettings, releaseConsultingInvoice, resendConsultingReminder } from "../../../lib/api";
+import ConsultingAdminDashboard from "../../../components/ConsultingAdminDashboard";
 
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const field = "mt-2 w-full rounded-xl border border-line bg-white p-3 text-ink";
@@ -89,6 +90,8 @@ export default function ConsultingAdminPage() {
   const [account, setAccount] = useState({ name: "", email: "" });
   const [credentials, setCredentials] = useState(null);
   const [accountBusy, setAccountBusy] = useState(false);
+  const [view, setView] = useState("overview");
+  const [manageEmail, setManageEmail] = useState("");
   const agreementQuote = useInrQuote(form.currency);
 
   async function load() {
@@ -117,7 +120,7 @@ export default function ConsultingAdminPage() {
     event.preventDefault(); setBusy(true); setNotice("");
     try {
       await createConsultingAgreement(form);
-      setForm(initial); setNotice("Agreement saved. Release an invoice when ready."); await load();
+      setManageEmail(form.clientEmail.trim().toLowerCase()); setView("manage"); setForm(initial); setNotice("Agreement saved. Release an invoice when ready."); await load();
     } catch (error) { setNotice(error.message); }
     finally { setBusy(false); }
   }
@@ -129,16 +132,26 @@ export default function ConsultingAdminPage() {
     finally { setSending(null); }
   }
 
+  function manageClient(email = "") { setManageEmail(email); setView("manage"); }
+  const managedAgreements = agreements.filter(agreement => !manageEmail || agreement.client_email.toLowerCase() === manageEmail.toLowerCase());
+
   return (
     <main className="min-h-screen bg-paper px-5 py-24 text-ink sm:px-6">
-      <div className="mx-auto max-w-6xl">
-        <div className="flex flex-wrap items-end justify-between gap-4"><div><Link href="/admin" className="text-sm text-brand-500">← E-book administration</Link><h1 className="mt-5 text-4xl font-black">Consultancy Services · Billing</h1><p className="mt-2 text-muted">Manage client access, rates and monthly invoices.</p></div><Link href="/consulting/account" className="rounded-full border border-line px-5 py-2.5 text-sm">View client portal</Link></div>
+      <div className="mx-auto max-w-7xl">
+        <div className="flex flex-wrap items-end justify-between gap-4"><div><Link href="/admin" className="text-sm text-brand-500">← E-book administration</Link><h1 className="mt-5 text-4xl font-black">Consultancy Services</h1><p className="mt-2 text-muted">Client billing and payment management</p></div><Link href="/consulting/account" className="rounded-full border border-line px-5 py-2.5 text-sm">View client portal</Link></div>
 
         {access === "loading" && <p className="mt-8 text-muted">Checking administrator access…</p>}
         {access === "denied" && <div className="mt-8 rounded-xl border border-line p-6"><h2 className="font-bold">Administrator access required</h2><p className="mt-2 text-muted">{notice}</p><Link href="/account" className="mt-4 inline-block rounded-lg bg-brand-500 text-white px-4 py-2">Sign in to admin account</Link></div>}
         {access === "authorized" && <>
-        <form onSubmit={createClient} className="mt-10 rounded-3xl border border-line bg-white p-6 sm:p-8">
-          <h2 className="text-xl font-bold">1. Create client login</h2>
+        <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3"><nav aria-label="Consulting administration" className="flex flex-wrap gap-2">{[["overview", "Payment overview"], ["manage", "Agreements & invoices"], ["setup", "Client setup"]].map(([key, label]) => <button key={key} type="button" aria-current={view === key ? "page" : undefined} onClick={() => key === "manage" ? manageClient() : setView(key)} className={`rounded-xl px-4 py-2.5 text-sm font-semibold ${view === key ? "bg-ink text-white" : "text-muted hover:bg-white hover:text-ink"}`}>{label}</button>)}</nav><div className="flex items-center gap-3"><span className={`rounded-full px-3 py-1 text-xs font-semibold ${gateway?.live ? "bg-emerald-50 text-emerald-700" : "bg-stone-100 text-stone-600"}`}>{gateway?.live ? "Razorpay live" : "Gateway status unavailable"}</span><button type="button" onClick={() => setView("setup")} className="rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white">+ New client</button></div></div>
+
+        {notice && <p role="status" className="mt-5 rounded-xl border border-brand-400/20 bg-brand-400/5 p-4 text-sm text-brand-500">{notice}</p>}
+
+        {view === "overview" && <ConsultingAdminDashboard agreements={agreements} today={today()} onRefresh={load} onManage={manageClient} />}
+
+        {view === "setup" && <>
+        <form onSubmit={createClient} className="mt-8 rounded-3xl border border-line bg-white p-6 sm:p-8">
+          <h2 className="text-xl font-bold">Create client login</h2>
           <p className="mt-2 text-sm text-muted">Generate credentials to share privately. Existing website accounts can use their current login.</p>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <label className="text-sm">Client name<input required className={field} value={account.name} onChange={e => setAccount(a => ({ ...a, name: e.target.value }))} /></label>
@@ -149,7 +162,7 @@ export default function ConsultingAdminPage() {
         </form>
 
         <form onSubmit={submit} className="mt-10 rounded-3xl border border-line bg-white p-6 sm:p-8">
-          <h2 className="text-xl font-bold">2. Set up billing agreement</h2>
+          <h2 className="text-xl font-bold">Set up billing agreement</h2>
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             <label className="text-sm text-muted">Client name<input required value={form.clientName} onChange={(e) => change("clientName", e.target.value)} className="mt-2 w-full rounded-xl border border-line bg-white p-3 text-ink" /></label>
             <label className="text-sm text-muted">Client email<input required type="email" value={form.clientEmail} onChange={(e) => change("clientEmail", e.target.value)} className="mt-2 w-full rounded-xl border border-line bg-white p-3 text-ink" /></label>
@@ -165,20 +178,22 @@ export default function ConsultingAdminPage() {
           </div>
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-muted">GST will be recorded as not applicable.</p><button disabled={busy} className="rounded-xl bg-brand-500 text-white px-6 py-3 font-semibold disabled:opacity-50">{busy ? "Creating…" : "Create agreement"}</button></div>
         </form>
+        </>}
 
-        {notice && <p role="status" className="mt-6 rounded-xl border border-brand-400/20 bg-brand-400/5 p-4 text-sm text-brand-500">{notice}</p>}
-
-        <h2 className="mt-10 text-2xl font-bold">3. Manage invoices</h2>
-        {!agreements.length && <p className="mt-4 text-muted">No agreements yet.</p>}
+        {view === "manage" && <>
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-2xl font-bold">Agreements & invoices</h2><p className="mt-1 text-sm text-muted">{manageEmail || "All consulting clients"}</p></div>{manageEmail && <button type="button" onClick={() => setManageEmail("")} className="rounded-xl border border-line bg-white px-4 py-2 text-sm font-semibold">Show all clients</button>}</div>
+        {!managedAgreements.length && <p className="mt-4 text-muted">No agreements yet.</p>}
         <div className="mt-6 space-y-6">
-          {agreements.map((agreement) => <section key={agreement.id} className="rounded-3xl border border-line bg-white p-6 sm:p-8">
+          {managedAgreements.map((agreement) => <section key={agreement.id} className="rounded-3xl border border-line bg-white p-6 sm:p-8">
             <div className="flex flex-wrap justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-brand-500">{modes[agreement.billing_mode || "legacy"]} · {agreement.currency} · {agreement.status}</p><h2 className="mt-2 text-xl font-bold">{agreement.client_name}</h2><p className="mt-1 text-sm text-muted">{agreement.client_email} · {agreement.client_phone}</p></div><div className="text-right"><p className="text-xl font-black">{agreement.billing_mode === "manual" ? "Custom per invoice" : agreement.billing_mode === "hourly" ? money(agreement.hourly_rate_paise, agreement.currency) + "/hour" : money(agreement.monthly_fee_paise, agreement.currency) + "/month"}</p><p className="text-sm text-muted">{agreement.duration_months ? agreement.duration_months + " month term" : "Ongoing"}</p></div></div>
             {agreement.billing_mode && agreement.billing_mode !== "legacy" && agreement.status === "active" && <ReleaseForm agreement={agreement} gateway={gateway} onComplete={load} />}
             <div className="mt-6 divide-y divide-white/10 rounded-2xl border border-line">
+              {!agreement.invoices.length && <p className="p-4 text-sm text-muted">No invoices released for this agreement.</p>}
               {agreement.invoices.map((invoice) => <div key={invoice.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-semibold">{invoice.billing_month?.slice(0, 7) || "Month " + invoice.cycle_number}: {money(invoice.amount_paise, invoice.currency)} · <span className="capitalize">{invoice.status}</span>{invoice.payment_gateway === "checkout_test" && <span className="ml-2 rounded-md bg-amber-100 px-2 py-1 text-xs font-semibold text-amber-800">TEST ONLY</span>}</p>{invoice.inr_exchange_rate && <p className="mt-1 text-sm text-emerald-700">≈ {money(Math.round(invoice.amount_paise * invoice.inr_exchange_rate))} · {invoice.inr_exchange_rate_source === "manual" ? "Manual" : "Reference"} rate {invoice.inr_exchange_rate} on {date(invoice.inr_exchange_rate_date)}</p>}<p className="mt-1 text-xs text-muted">{invoice.billable_hours != null ? invoice.billable_hours + " hours · " : ""}Due {date(invoice.due_date)}{invoice.reminder_sent_at ? " · Email sent" : ""}</p></div>{invoice.status !== "paid" && !["expired","cancelled"].includes(invoice.status) && <button type="button" disabled={sending === invoice.id} onClick={() => remind(invoice)} className="rounded-lg border border-brand-400/30 px-4 py-2 text-sm text-brand-500 disabled:opacity-50">{sending === invoice.id ? "Sending…" : invoice.reminder_sent_at ? "Resend reminder" : "Send / retry invoice"}</button>}</div>)}
             </div>
           </section>)}
         </div></>}
+        </>}
       </div>
     </main>
   );
