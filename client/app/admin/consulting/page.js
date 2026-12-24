@@ -2,13 +2,15 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { createConsultingAgreement, createConsultingClient, getConsultingAgreements, getConsultingExchangeRate, getConsultingGatewaySettings, releaseConsultingInvoice, resendConsultingReminder } from "../../../lib/api";
+import { createConsultingAgreement, createConsultingClient, getConsultingAgreements, getConsultingExchangeRate, getConsultingGatewaySettings, releaseConsultingInvoice, resendConsultingReminder, resetConsultingClientPassword } from "../../../lib/api";
 import ConsultingAdminDashboard from "../../../components/ConsultingAdminDashboard";
 
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const field = "mt-2 w-full rounded-xl border border-line bg-white p-3 text-ink";
 const modes = { fixed: "Fixed monthly", hourly: "Hourly", manual: "Manual amount", legacy: "Scheduled monthly" };
 const currencies = { INR: "Indian Rupee", CAD: "Canadian Dollar", USD: "US Dollar", GBP: "British Pound", EUR: "Euro", AUD: "Australian Dollar", SGD: "Singapore Dollar" };
+const emptyAccount = { name: "", email: "", password: "" };
+const adminViews = [["overview", "Payment overview"], ["manage", "Agreements & invoices"], ["setup", "Client setup"], ["password", "Reset password"]];
 
 const initial = {
   clientName: "", clientEmail: "", clientPhone: "", billingMode: "fixed", currency: "INR", monthlyFee: "", hourlyRate: "", durationMonths: "",
@@ -19,6 +21,58 @@ function money(paise, currency = "INR") {
   return new Intl.NumberFormat("en-IN", { style: "currency", currency, currencyDisplay: currency === "INR" ? "symbol" : "code" }).format(Number(paise) / 100);
 }
 function date(value) { return new Date(`${value}T12:00:00+05:30`).toLocaleDateString("en-IN", { dateStyle: "medium" }); }
+
+function PasswordField({ value, onChange }) {
+  return <label className="block text-sm">Custom password (optional)
+    <input type="password" autoComplete="new-password" minLength={8} maxLength={72} className={field} value={value} onChange={event => onChange(event.target.value)} />
+    <span className="mt-1 block text-xs text-muted">Leave blank to generate a password using the client’s first name, today’s date, and a random suffix.</span>
+  </label>;
+}
+
+function ClientCredentials({ credentials, title, onHide }) {
+  return <div className="mt-4 rounded-xl border border-emerald-400/30 p-4">
+    <strong className="text-emerald-700">{title}</strong>
+    <p className="mt-2 break-all text-sm">{credentials.email}</p>
+    <p className="mt-2 break-all font-mono text-sm">{credentials.password}</p>
+    <p className="mt-2 text-xs text-muted">Copy and share privately. The password is shown once.</p>
+    <button type="button" onClick={onHide} className="mt-2 text-brand-500">Hide credentials</button>
+  </div>;
+}
+
+function ResetPasswordForm({ initialEmail }) {
+  const [email, setEmail] = useState(initialEmail);
+  const [password, setPassword] = useState("");
+  const [credentials, setCredentials] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function reset(event) {
+    event.preventDefault();
+    const recipient = email.trim().toLowerCase();
+    if (!window.confirm(`Replace the client portal password for ${recipient}?`)) return;
+    setBusy(true);
+    setError("");
+    setCredentials(null);
+    try {
+      const result = await resetConsultingClientPassword({ email: recipient, password });
+      setCredentials(result.credentials);
+      setPassword("");
+    } catch (failure) { setError(failure.message); }
+    finally { setBusy(false); }
+  }
+
+  return <form onSubmit={reset} className="mt-8 max-w-xl rounded-3xl border border-line bg-white p-6 sm:p-8">
+    <h2 className="text-xl font-bold">Reset client password</h2>
+    <p className="mt-2 text-sm text-muted">Set a new password for an existing consulting login.</p>
+    <fieldset disabled={busy} className="mt-5 grid gap-4">
+      <label className="text-sm">Client email<input required type="email" className={field} value={email} onChange={event => setEmail(event.target.value)} /></label>
+      <PasswordField value={password} onChange={setPassword} />
+      <button className="justify-self-start rounded-xl bg-brand-500 px-5 py-3 font-semibold text-white disabled:opacity-50">{busy ? "Resetting…" : "Reset password"}</button>
+    </fieldset>
+    {error && <p role="alert" className="mt-4 text-sm text-red-700">{error}</p>}
+    {credentials && <ClientCredentials credentials={credentials} title="Client password reset" onHide={() => setCredentials(null)} />}
+  </form>;
+}
 
 function useInrQuote(currency) {
   const [result, setResult] = useState(null);
@@ -87,11 +141,12 @@ export default function ConsultingAdminPage() {
   const [sending, setSending] = useState(null);
   const [access, setAccess] = useState("loading");
   const [gateway, setGateway] = useState(null);
-  const [account, setAccount] = useState({ name: "", email: "" });
+  const [account, setAccount] = useState(emptyAccount);
   const [credentials, setCredentials] = useState(null);
   const [accountBusy, setAccountBusy] = useState(false);
   const [view, setView] = useState("overview");
   const [manageEmail, setManageEmail] = useState("");
+  const [resetEmail, setResetEmail] = useState("");
   const agreementQuote = useInrQuote(form.currency);
 
   async function load() {
@@ -111,7 +166,7 @@ export default function ConsultingAdminPage() {
       const { credentials } = await createConsultingClient(account);
       setCredentials(credentials);
       setForm(current => ({ ...current, clientName: account.name, clientEmail: account.email }));
-      setAccount({ name: "", email: "" });
+      setAccount(emptyAccount);
     } catch (error) { setNotice(error.message); }
     finally { setAccountBusy(false); }
   }
@@ -133,6 +188,13 @@ export default function ConsultingAdminPage() {
   }
 
   function manageClient(email = "") { setManageEmail(email); setView("manage"); }
+  function openPasswordReset(email = "") { setResetEmail(email); setView("password"); }
+  function selectView(nextView) {
+    setCredentials(null);
+    if (nextView === "manage") manageClient();
+    else if (nextView === "password") openPasswordReset();
+    else setView(nextView);
+  }
   const managedAgreements = agreements.filter(agreement => !manageEmail || agreement.client_email.toLowerCase() === manageEmail.toLowerCase());
 
   return (
@@ -143,11 +205,12 @@ export default function ConsultingAdminPage() {
         {access === "loading" && <p className="mt-8 text-muted">Checking administrator access…</p>}
         {access === "denied" && <div className="mt-8 rounded-xl border border-line p-6"><h2 className="font-bold">Administrator access required</h2><p className="mt-2 text-muted">{notice}</p><Link href="/account" className="mt-4 inline-block rounded-lg bg-brand-500 text-white px-4 py-2">Sign in to admin account</Link></div>}
         {access === "authorized" && <>
-        <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3"><nav aria-label="Consulting administration" className="flex flex-wrap gap-2">{[["overview", "Payment overview"], ["manage", "Agreements & invoices"], ["setup", "Client setup"]].map(([key, label]) => <button key={key} type="button" aria-current={view === key ? "page" : undefined} onClick={() => key === "manage" ? manageClient() : setView(key)} className={`rounded-xl px-4 py-2.5 text-sm font-semibold ${view === key ? "bg-ink text-white" : "text-muted hover:bg-white hover:text-ink"}`}>{label}</button>)}</nav><div className="flex items-center gap-3"><span className={`rounded-full px-3 py-1 text-xs font-semibold ${gateway?.live ? "bg-emerald-50 text-emerald-700" : "bg-stone-100 text-stone-600"}`}>{gateway?.live ? "Razorpay live" : "Gateway status unavailable"}</span><button type="button" onClick={() => setView("setup")} className="rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white">+ New client</button></div></div>
+        <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3"><nav aria-label="Consulting administration" className="flex flex-wrap gap-2">{adminViews.map(([key, label]) => <button key={key} type="button" aria-current={view === key ? "page" : undefined} onClick={() => selectView(key)} className={`rounded-xl px-4 py-2.5 text-sm font-semibold ${view === key ? "bg-ink text-white" : "text-muted hover:bg-white hover:text-ink"}`}>{label}</button>)}</nav><div className="flex items-center gap-3"><span className={`rounded-full px-3 py-1 text-xs font-semibold ${gateway?.live ? "bg-emerald-50 text-emerald-700" : "bg-stone-100 text-stone-600"}`}>{gateway?.live ? "Razorpay live" : "Gateway status unavailable"}</span><button type="button" onClick={() => selectView("setup")} className="rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white">+ New client</button></div></div>
 
         {notice && <p role="status" className="mt-5 rounded-xl border border-brand-400/20 bg-brand-400/5 p-4 text-sm text-brand-500">{notice}</p>}
 
         {view === "overview" && <ConsultingAdminDashboard agreements={agreements} today={today()} onRefresh={load} onManage={manageClient} />}
+        {view === "password" && <ResetPasswordForm key={resetEmail} initialEmail={resetEmail} />}
 
         {view === "setup" && <>
         <form onSubmit={createClient} className="mt-8 rounded-3xl border border-line bg-white p-6 sm:p-8">
@@ -156,9 +219,10 @@ export default function ConsultingAdminPage() {
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <label className="text-sm">Client name<input required className={field} value={account.name} onChange={e => setAccount(a => ({ ...a, name: e.target.value }))} /></label>
             <label className="text-sm">Email<input required type="email" className={field} value={account.email} onChange={e => setAccount(a => ({ ...a, email: e.target.value }))} /></label>
+            <PasswordField value={account.password} onChange={password => setAccount(current => ({ ...current, password }))} />
           </div>
-          <button disabled={accountBusy} className="mt-4 rounded-xl bg-brand-500 text-white px-5 py-3 font-semibold disabled:opacity-50">{accountBusy ? "Creating…" : "Generate client credentials"}</button>
-          {credentials && <div className="mt-4 rounded-xl border border-emerald-400/30 p-4"><strong className="text-emerald-700">Client login created</strong><p className="mt-2 break-all text-sm">{credentials.email}</p><p className="mt-2 break-all font-mono text-sm">{credentials.password}</p><p className="mt-2 text-xs text-muted">Copy and share securely. The password is shown once.</p><button type="button" onClick={() => setCredentials(null)} className="mt-2 text-brand-500">Hide credentials</button></div>}
+          <button disabled={accountBusy} className="mt-4 rounded-xl bg-brand-500 text-white px-5 py-3 font-semibold disabled:opacity-50">{accountBusy ? "Creating…" : "Create client login"}</button>
+          {credentials && <ClientCredentials credentials={credentials} title="Client login created" onHide={() => setCredentials(null)} />}
         </form>
 
         <form onSubmit={submit} className="mt-10 rounded-3xl border border-line bg-white p-6 sm:p-8">
@@ -187,6 +251,7 @@ export default function ConsultingAdminPage() {
           {managedAgreements.map((agreement) => <section key={agreement.id} className="rounded-3xl border border-line bg-white p-6 sm:p-8">
             <div className="flex flex-wrap justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-brand-500">{modes[agreement.billing_mode || "legacy"]} · {agreement.currency} · {agreement.status}</p><h2 className="mt-2 text-xl font-bold">{agreement.client_name}</h2><p className="mt-1 text-sm text-muted">{agreement.client_email} · {agreement.client_phone}</p></div><div className="text-right"><p className="text-xl font-black">{agreement.billing_mode === "manual" ? "Custom per invoice" : agreement.billing_mode === "hourly" ? money(agreement.hourly_rate_paise, agreement.currency) + "/hour" : money(agreement.monthly_fee_paise, agreement.currency) + "/month"}</p><p className="text-sm text-muted">{agreement.duration_months ? agreement.duration_months + " month term" : "Ongoing"}</p></div></div>
             {agreement.billing_mode && agreement.billing_mode !== "legacy" && agreement.status === "active" && <ReleaseForm agreement={agreement} gateway={gateway} onComplete={load} />}
+            <button type="button" onClick={() => openPasswordReset(agreement.client_email)} className="mt-4 rounded-lg border border-line px-4 py-2 text-sm font-semibold hover:border-brand-500 hover:text-brand-500">Reset client password</button>
             <div className="mt-6 divide-y divide-white/10 rounded-2xl border border-line">
               {!agreement.invoices.length && <p className="p-4 text-sm text-muted">No invoices released for this agreement.</p>}
               {agreement.invoices.map((invoice) => <div key={invoice.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-semibold">{invoice.billing_month?.slice(0, 7) || "Month " + invoice.cycle_number}: {money(invoice.amount_paise, invoice.currency)} · <span className="capitalize">{invoice.status}</span>{invoice.payment_gateway === "checkout_test" && <span className="ml-2 rounded-md bg-amber-100 px-2 py-1 text-xs font-semibold text-amber-800">TEST ONLY</span>}</p>{invoice.inr_exchange_rate && <p className="mt-1 text-sm text-emerald-700">≈ {money(Math.round(invoice.amount_paise * invoice.inr_exchange_rate))} · {invoice.inr_exchange_rate_source === "manual" ? "Manual" : "Reference"} rate {invoice.inr_exchange_rate} on {date(invoice.inr_exchange_rate_date)}</p>}<p className="mt-1 text-xs text-muted">{invoice.billable_hours != null ? invoice.billable_hours + " hours · " : ""}Due {date(invoice.due_date)}{invoice.reminder_sent_at ? " · Email sent" : ""}</p></div>{invoice.status !== "paid" && !["expired","cancelled"].includes(invoice.status) && <button type="button" disabled={sending === invoice.id} onClick={() => remind(invoice)} className="rounded-lg border border-brand-400/30 px-4 py-2 text-sm text-brand-500 disabled:opacity-50">{sending === invoice.id ? "Sending…" : invoice.reminder_sent_at ? "Resend reminder" : "Send / retry invoice"}</button>}</div>)}

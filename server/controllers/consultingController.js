@@ -6,6 +6,7 @@ const {
   sendReminder,
   releaseInvoice,
   provisionClient,
+  resetClientPassword,
   getInrExchangeRate,
 } = require("../services/consultingBillingService");
 
@@ -13,6 +14,14 @@ async function createConsultingClient(req, res, next) {
   try {
     res.set("Cache-Control", "no-store");
     res.status(201).json({ success: true, credentials: await provisionClient(req.body) });
+  } catch (error) { next(error); }
+}
+
+async function resetConsultingClientPassword(req, res, next) {
+  try {
+    res.set("Cache-Control", "no-store");
+    const credentials = await resetClientPassword(req.body, req.user.id);
+    res.json({ success: true, credentials });
   } catch (error) { next(error); }
 }
 
@@ -96,6 +105,7 @@ module.exports = {
   resendConsultingReminder,
   runConsultingReminders,
   createConsultingClient,
+  resetConsultingClientPassword,
   releaseConsultingInvoice,
   getConsultingExchangeRate,
   createConsultingPaymentOrder,

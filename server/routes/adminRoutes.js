@@ -8,6 +8,7 @@ const {
   getAdminConsultingAgreements,
   resendConsultingReminder,
   createConsultingClient,
+  resetConsultingClientPassword,
   releaseConsultingInvoice,
   getConsultingGatewaySettings,
   getConsultingExchangeRate,
@@ -26,6 +27,7 @@ router.get("/consulting/agreements", getAdminConsultingAgreements);
 router.get("/consulting/gateway", getConsultingGatewaySettings);
 router.post("/consulting/agreements", createConsultingAgreement);
 router.post("/consulting/clients", createConsultingClient);
+router.post("/consulting/clients/reset-password", resetConsultingClientPassword);
 router.get("/consulting/exchange-rate/:currency", getConsultingExchangeRate);
 router.post("/consulting/agreements/:agreementId/invoices", releaseConsultingInvoice);
 router.post("/consulting/invoices/:invoiceId/remind", resendConsultingReminder);

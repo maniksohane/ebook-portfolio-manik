@@ -141,6 +141,14 @@ export async function createConsultingClient(data) {
   });
 }
 
+export async function resetConsultingClientPassword(data) {
+  return request("/api/admin/consulting/clients/reset-password", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+}
+
 export async function releaseConsultingInvoice(agreementId, data) {
   return request(`/api/admin/consulting/agreements/${encodeURIComponent(agreementId)}/invoices`, {
     method: "POST",

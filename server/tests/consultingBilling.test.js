@@ -5,7 +5,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 function load(file, dependencies, globals = {}) {
-  const context = { module: { exports: {} }, console, process, Intl, URL, ...globals, require(name) {
+  const context = { module: { exports: {} }, console, process, Buffer, Intl, URL, ...globals, require(name) {
     if (!(name in dependencies)) throw new Error(`Unexpected dependency: ${name}`);
     return dependencies[name];
   } };
@@ -100,8 +100,34 @@ test("client provisioning generates a strong password and uses the server admin 
   assert.equal(attributes.email_confirm, true);
   assert.equal(attributes.password, account.password);
   assert.ok(account.password.length >= 32);
+  assert.match(account.password, new RegExp(`^Example@${billing.todayInIndia().replace(/-/g, "")}-`));
   assert.equal(attributes.user_metadata.full_name, "Example client");
   assert.equal(attributes.user_metadata.role, undefined);
+});
+
+test("client password reset updates only the identified consulting account", async () => {
+  const changes = [];
+  let role = "customer";
+  const billing = service({ "../config/supabase": {
+    from(table) {
+      return { select() { return this; }, eq() { return this; }, order() { return this; }, limit() { return this; },
+        async maybeSingle() { return { data: table === "profiles" ? { role } : { client_name: "Shireen Client" } }; },
+      };
+    },
+    auth: { admin: {
+      async listUsers() { return { data: { users: [{ id: "client-id", email: "client@example.com" }] } }; },
+      async updateUserById(id, attributes) { changes.push({ id, ...attributes }); return {}; },
+    } },
+  } });
+  const result = await billing.resetClientPassword({ email: "CLIENT@example.com", password: "Custom@1234" }, "admin-id");
+  assert.equal(result.email, "client@example.com");
+  assert.equal(result.password, "Custom@1234");
+  assert.equal(changes[0].id, "client-id");
+  assert.equal(changes[0].password, "Custom@1234");
+  await assert.rejects(billing.resetClientPassword({ email: "client@example.com", password: "short" }, "admin-id"), /at least 8/);
+  role = "admin";
+  await assert.rejects(billing.resetClientPassword({ email: "client@example.com" }, "admin-id"), { status: 403 });
+  assert.equal(changes.length, 1);
 });
 
 test("duplicate release cannot generate a second payable invoice", async () => {

@@ -249,16 +249,63 @@ async function releaseInvoice(agreementId, input) {
   }
 }
 
-async function provisionClient(input) {
+function clientPassword(custom, name) {
+  if (custom !== undefined && custom !== "") {
+    if (typeof custom !== "string" || custom.length < 8 || Buffer.byteLength(custom, "utf8") > 72 || !custom.trim()) {
+      throw badRequest("Enter a password of at least 8 characters and no more than 72 UTF-8 bytes.");
+    }
+    return custom;
+  }
+  const namePart = Array.from(name.trim().split(/\s+/)[0] || "Client").slice(0, 10).join("");
+  return `${namePart}@${todayInIndia().replace(/-/g, "")}-${randomBytes(12).toString("base64url")}aA!`;
+}
+
+async function provisionClient(input = {}) {
   const email = String(input.email || "").trim().toLowerCase();
   const fullName = String(input.name || "").trim();
   if (!emailPattern.test(email) || !fullName || fullName.length > 150) throw badRequest("Enter the client's name and email.");
-  const password = randomBytes(24).toString("base64url") + "aA1!";
+  const password = clientPassword(input.password, fullName);
   const { error, data } = await supabase.auth.admin.createUser({
-    email, password, email_confirm: true, user_metadata: { full_name: fullName },
+    email, password, email_confirm: true, user_metadata: { full_name: fullName }, app_metadata: { consulting_client: true },
   });
+  if (error?.code === "weak_password") throw badRequest("This password does not meet the website’s password requirements. Choose another or generate one.");
   if (error) throw badRequest("Could not create account. If this email already has an account, use that existing login.", 409);
   if (!data?.user?.id) throw new Error("Account was not created.");
+  return { email, password };
+}
+
+async function findClientAuthUser(email, linkedId) {
+  if (linkedId) {
+    const { data, error } = await supabase.auth.admin.getUserById(linkedId);
+    if (error) throw error;
+    if (data.user?.email?.toLowerCase() === email) return data.user;
+  }
+  const perPage = 100;
+  for (let page = 1; ; page++) {
+    const { data, error } = await supabase.auth.admin.listUsers({ page, perPage });
+    if (error) throw error;
+    const user = data.users.find(candidate => candidate.email?.toLowerCase() === email);
+    if (user || data.users.length < perPage) return user;
+  }
+}
+
+async function resetClientPassword(input = {}, adminId) {
+  const email = String(input.email || "").trim().toLowerCase();
+  if (!emailPattern.test(email)) throw badRequest("Enter a valid client email address.");
+  const { data: agreement, error } = await supabase.from("consulting_agreements")
+    .select("client_name,client_user_id").eq("client_email", email).order("created_at", { ascending: false }).limit(1).maybeSingle();
+  if (error) throw error;
+  const user = await findClientAuthUser(email, agreement?.client_user_id);
+  if (!user || (!agreement && user.app_metadata?.consulting_client !== true)) {
+    throw badRequest("No consulting login found for this email. Check the email or create a client login first.", 404);
+  }
+  const { data: profile, error: profileError } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
+  if (profileError) throw profileError;
+  if (user.id === adminId || profile?.role === "admin") throw badRequest("Administrator passwords cannot be reset here.", 403);
+  const password = clientPassword(input.password, String(agreement?.client_name || user.user_metadata?.full_name || "Client"));
+  const { error: updateError } = await supabase.auth.admin.updateUserById(user.id, { password });
+  if (updateError?.code === "weak_password") throw badRequest("This password does not meet the website’s password requirements. Choose another or generate one.");
+  if (updateError) throw updateError;
   return { email, password };
 }
 
@@ -492,5 +539,6 @@ module.exports = {
   buildReleasedInvoice,
   releaseInvoice,
   provisionClient,
+  resetClientPassword,
   getInrExchangeRate,
 };
