@@ -64,6 +64,22 @@ test("consulting payment must be captured and match the invoice currency and amo
   }
 });
 
+test("a deleted agreement rejects checkout even from an old client portal tab", async () => {
+  const row = { ...invoice, consulting_agreements: { client_user_id: user.id, deleted_at: new Date().toISOString() } };
+  await assert.rejects(service({ row }).createConsultingOrder(invoiceId, user), { status: 409 });
+});
+
+test("a previously opened checkout can still reconcile a verified late capture", async () => {
+  const row = { ...invoice, status: "cancelled", consulting_agreements: { client_user_id: user.id, deleted_at: new Date().toISOString() } };
+  const updates = [];
+  const checkout = service({ row, updates, provider: { payments: { async fetch() { return payment; } } } });
+  const result = await checkout.verifyConsultingPayment({
+    invoiceId, razorpay_order_id: orderId, razorpay_payment_id: paymentId, razorpay_signature: signature(),
+  }, user);
+  assert.equal(result.paid, true);
+  assert.equal(updates[0].razorpay_payment_id, paymentId);
+});
+
 test("client cannot create checkout for another client's invoice", async () => {
   const checkout = service();
   await assert.rejects(checkout.createConsultingOrder(invoiceId, { ...user, id: "other" }), error => error.status === 404);

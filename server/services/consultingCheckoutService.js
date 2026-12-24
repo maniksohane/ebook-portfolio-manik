@@ -65,14 +65,23 @@ async function completePayment(invoice, payment) {
     throw checkoutError("The payment is not captured or does not match this invoice.", 409);
   }
   if (invoice.status === "paid") return { paid: true, test: invoice.payment_gateway === "checkout_test" };
-  if (invoice.status !== "issued") throw checkoutError("This invoice cannot be marked paid.", 409);
+  // A payment already open in Razorpay can finish after portal deletion.
+  const lateCapture = invoice.status === "cancelled" && invoice.consulting_agreements?.deleted_at;
+  if (invoice.status !== "issued" && !lateCapture) throw checkoutError("This invoice cannot be marked paid.", 409);
   const paidAt = new Date().toISOString();
   const { data: paid, error } = await supabase.from("consulting_invoices").update({
     status: "paid", provider_status: "captured", razorpay_payment_id: payment.id, paid_at: paidAt,
-  }).eq("id", invoice.id).eq("status", "issued").eq("razorpay_order_id", invoice.razorpay_order_id)
+  }).eq("id", invoice.id).eq("status", invoice.status).eq("razorpay_order_id", invoice.razorpay_order_id)
     .select(invoiceSelect).maybeSingle();
   if (error) throw error;
   if (!paid) {
+    if (invoice.status === "issued") {
+      const latest = await supabase.from("consulting_invoices").select(invoiceSelect).eq("id", invoice.id).single();
+      if (latest.error) throw latest.error;
+      if (latest.data.status === "cancelled" && latest.data.consulting_agreements?.deleted_at) {
+        return completePayment(latest.data, payment);
+      }
+    }
     const result = await supabase.from("consulting_invoices").select("status,razorpay_payment_id").eq("id", invoice.id).single();
     if (result.error || result.data?.status !== "paid" || result.data.razorpay_payment_id !== payment.id) {
       throw checkoutError("The invoice changed while confirming payment. Refresh the portal.", 409);
@@ -123,6 +132,7 @@ async function getOrCreateOrder(invoice, gateway) {
 
 async function createConsultingOrder(invoiceId, user) {
   const invoice = await loadClientInvoice(invoiceId, user);
+  if (invoice.consulting_agreements?.deleted_at) throw checkoutError("This agreement has been deleted.", 409);
   const gateway = getCheckoutGateway(invoice.payment_gateway);
   if (invoice.status === "paid") return { alreadyPaid: true, test: gateway.mode === "test" };
   if (invoice.status !== "issued") throw checkoutError("This invoice is not payable.", 409);

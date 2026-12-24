@@ -5,6 +5,7 @@ const { deleteEbook } = require("../controllers/deleteEbookController");
 const { uploadCover, importCover } = require("../controllers/coverController");
 const {
   createConsultingAgreement,
+  deleteConsultingAgreement,
   getAdminConsultingAgreements,
   resendConsultingReminder,
   createConsultingClient,
@@ -26,6 +27,7 @@ router.post("/uploads/signed-url", createUploadUrl);
 router.get("/consulting/agreements", getAdminConsultingAgreements);
 router.get("/consulting/gateway", getConsultingGatewaySettings);
 router.post("/consulting/agreements", createConsultingAgreement);
+router.delete("/consulting/agreements/:agreementId", deleteConsultingAgreement);
 router.post("/consulting/clients", createConsultingClient);
 router.post("/consulting/clients/reset-password", resetConsultingClientPassword);
 router.get("/consulting/exchange-rate/:currency", getConsultingExchangeRate);

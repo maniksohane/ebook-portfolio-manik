@@ -1,6 +1,6 @@
 const supabase = require("../config/supabase");
 const razorpay = require("./razorpayService");
-const { chooseConsultingGateway } = require("./consultingGateway");
+const { chooseConsultingGateway, getCheckoutGateway } = require("./consultingGateway");
 const { randomBytes } = require("node:crypto");
 const {
   sendConsultingInvoiceReminder,
@@ -293,7 +293,7 @@ async function resetClientPassword(input = {}, adminId) {
   const email = String(input.email || "").trim().toLowerCase();
   if (!emailPattern.test(email)) throw badRequest("Enter a valid client email address.");
   const { data: agreement, error } = await supabase.from("consulting_agreements")
-    .select("client_name,client_user_id").eq("client_email", email).order("created_at", { ascending: false }).limit(1).maybeSingle();
+    .select("client_name,client_user_id").eq("client_email", email).is("deleted_at", null).order("created_at", { ascending: false }).limit(1).maybeSingle();
   if (error) throw error;
   const user = await findClientAuthUser(email, agreement?.client_user_id);
   if (!user || (!agreement && user.app_metadata?.consulting_client !== true)) {
@@ -309,9 +309,56 @@ async function resetClientPassword(input = {}, adminId) {
   return { email, password };
 }
 
+async function deleteAgreement(agreementId, invoiceIds) {
+  if (!uuidPattern.test(agreementId) || !Array.isArray(invoiceIds) || invoiceIds.some(id => !uuidPattern.test(id))) {
+    throw badRequest("Select an agreement and confirm its invoices.");
+  }
+  const { data, error } = await supabase.from("consulting_agreements")
+    .select("id,consulting_invoices(id,status,payment_gateway,razorpay_order_id,razorpay_invoice_id,razorpay_payment_id,checkout_claimed_at)")
+    .eq("id", agreementId).is("deleted_at", null).maybeSingle();
+  if (error) throw error;
+  if (!data) throw badRequest("Agreement not found.", 404);
+  const invoices = data.consulting_invoices;
+  const confirmed = new Set(invoiceIds);
+  if (invoices.length !== confirmed.size || invoices.some(invoice => !confirmed.has(invoice.id))) {
+    throw badRequest("The invoice list changed. Refresh and review the agreement again.", 409);
+  }
+  const orderIds = [];
+  for (const invoice of invoices) {
+    if (invoice.status === "paid" || invoice.razorpay_payment_id) throw badRequest("This agreement has a payment on record and cannot be deleted.", 409);
+    if (invoice.status === "processing" || invoice.checkout_claimed_at) throw badRequest("Checkout is in progress. Refresh and try again later.", 409);
+    if (invoice.status === "issued" && (invoice.payment_gateway === "hosted_invoice" || invoice.razorpay_invoice_id)) {
+      throw badRequest("Cancel the hosted invoice in Razorpay and wait for its status to update first.", 409);
+    }
+    if (!invoice.razorpay_order_id) continue;
+    const gateway = getCheckoutGateway(invoice.payment_gateway);
+    let order, payments;
+    try {
+      order = await gateway.razorpay.orders.fetch(invoice.razorpay_order_id);
+      payments = await gateway.razorpay.orders.fetchPayments(invoice.razorpay_order_id);
+    } catch {
+      throw badRequest("Unable to verify the Razorpay order. Please retry later.", 409);
+    }
+    if (order?.id !== invoice.razorpay_order_id || !["created", "attempted"].includes(order.status) ||
+        Number(order.amount_paid) !== 0 || !Array.isArray(payments?.items) ||
+        payments.items.some(payment => payment.status !== "failed")) {
+      throw badRequest("Razorpay shows a payment or a pending attempt. Review the order before deleting.", 409);
+    }
+    orderIds.push(order.id);
+  }
+  const result = await supabase.rpc("delete_consulting_agreement", {
+    p_agreement_id: agreementId, p_invoice_ids: invoiceIds, p_order_ids: orderIds,
+  });
+  if (result.error?.code === "PT409") throw badRequest(result.error.message, 409);
+  if (result.error?.code === "PT404") throw badRequest("Agreement not found.", 404);
+  if (result.error) throw result.error;
+  return { cancelledInvoices: result.data };
+}
+
 async function listAgreements() {
   const { data, error } = await supabase.from("consulting_agreements")
     .select("*,consulting_invoices(*)")
+    .is("deleted_at", null)
     .order("created_at", { ascending: false });
   if (error) throw error;
   return (data || []).map(normalizeAgreement);
@@ -327,12 +374,12 @@ async function linkClientAgreements(user) {
   if (!user?.id || user.is_anonymous || !user.email_confirmed_at || !emailPattern.test(String(user.email || ""))) return;
   const email = user.email.trim().toLowerCase();
   const { data: unlinked, error } = await supabase.from("consulting_agreements")
-    .select("id").is("client_user_id", null).eq("client_email", email);
+    .select("id").is("client_user_id", null).is("deleted_at", null).eq("client_email", email);
   if (error) throw error;
   if (!unlinked?.length) return;
   const ids = unlinked.map((item) => item.id);
   const { error: updateError } = await supabase.from("consulting_agreements")
-    .update({ client_user_id: user.id }).in("id", ids).is("client_user_id", null);
+    .update({ client_user_id: user.id }).in("id", ids).is("client_user_id", null).is("deleted_at", null);
   if (updateError) throw updateError;
 }
 
@@ -341,6 +388,7 @@ async function getClientPortal(user) {
   await linkClientAgreements(user);
   const { data, error } = await supabase.from("consulting_agreements")
     .select("*,consulting_invoices(*)")
+    .is("deleted_at", null)
     .eq("client_user_id", user.id)
     .order("created_at", { ascending: false });
   if (error) throw error;
@@ -528,6 +576,7 @@ module.exports = {
   addDays,
   addMonths,
   createAgreement,
+  deleteAgreement,
   getClientPortal,
   listAgreements,
   processDueReminders,

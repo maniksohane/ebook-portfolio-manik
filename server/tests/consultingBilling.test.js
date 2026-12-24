@@ -110,7 +110,7 @@ test("client password reset updates only the identified consulting account", asy
   let role = "customer";
   const billing = service({ "../config/supabase": {
     from(table) {
-      return { select() { return this; }, eq() { return this; }, order() { return this; }, limit() { return this; },
+      return { select() { return this; }, eq() { return this; }, is() { return this; }, order() { return this; }, limit() { return this; },
         async maybeSingle() { return { data: table === "profiles" ? { role } : { client_name: "Shireen Client" } }; },
       };
     },
@@ -128,6 +128,41 @@ test("client password reset updates only the identified consulting account", asy
   role = "admin";
   await assert.rejects(billing.resetClientPassword({ email: "client@example.com" }, "admin-id"), { status: 403 });
   assert.equal(changes.length, 1);
+});
+
+test("agreement deletion checks the confirmed invoice list and Razorpay before changing billing", async () => {
+  const id = "12345678-1234-1234-1234-123456789012";
+  const invoice = { id: "fedcba98-7654-3210-9876-123456789012", status: "issued", payment_gateway: "checkout_live", razorpay_order_id: "order_sample" };
+  const calls = [];
+  let payments = [];
+  const billing = service({
+    "../config/supabase": {
+      from() {
+        return {
+          select() { return this; }, eq() { return this; }, is() { return this; },
+          async maybeSingle() { return { data: { id, consulting_invoices: [invoice] } }; },
+        };
+      },
+      async rpc(name, params) { calls.push({ name, params }); return { data: 1 }; },
+    },
+    "./consultingGateway": { getCheckoutGateway: () => ({ razorpay: { orders: {
+      async fetch(orderId) { return { id: orderId, amount_paid: 0, status: "created" }; },
+      async fetchPayments() { return { items: payments }; },
+    } } }) },
+  });
+  await assert.rejects(billing.deleteAgreement(id, []), /invoice list changed/);
+  payments = [{ status: "authorized" }];
+  await assert.rejects(billing.deleteAgreement(id, [invoice.id]), /pending attempt/);
+  payments = [];
+  invoice.status = "paid";
+  await assert.rejects(billing.deleteAgreement(id, [invoice.id]), /payment on record/);
+  invoice.status = "issued";
+  assert.equal(calls.length, 0);
+  assert.equal((await billing.deleteAgreement(id, [invoice.id])).cancelledInvoices, 1);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].name, "delete_consulting_agreement");
+  assert.equal(calls[0].params.p_agreement_id, id);
+  assert.equal(calls[0].params.p_order_ids[0], invoice.razorpay_order_id);
 });
 
 test("duplicate release cannot generate a second payable invoice", async () => {

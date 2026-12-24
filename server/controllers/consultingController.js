@@ -1,5 +1,6 @@
 const {
   createAgreement,
+  deleteAgreement,
   getClientPortal,
   listAgreements,
   processDueReminders,
@@ -48,6 +49,13 @@ async function createConsultingAgreement(req, res, next) {
 async function getAdminConsultingAgreements(req, res, next) {
   try {
     res.json({ success: true, agreements: await listAgreements() });
+  } catch (error) { next(error); }
+}
+
+async function deleteConsultingAgreement(req, res, next) {
+  try {
+    const result = await deleteAgreement(req.params.agreementId, req.body?.invoiceIds);
+    res.json({ success: true, ...result });
   } catch (error) { next(error); }
 }
 
@@ -100,6 +108,7 @@ async function runConsultingReminders(req, res, next) {
 
 module.exports = {
   createConsultingAgreement,
+  deleteConsultingAgreement,
   getAdminConsultingAgreements,
   getConsultingPortal,
   resendConsultingReminder,

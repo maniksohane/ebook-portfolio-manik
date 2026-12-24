@@ -133,6 +133,14 @@ export async function createConsultingAgreement(data) {
   });
 }
 
+export async function deleteConsultingAgreement(agreementId, invoiceIds) {
+  return request(`/api/admin/consulting/agreements/${encodeURIComponent(agreementId)}`, {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ invoiceIds }),
+  });
+}
+
 export async function createConsultingClient(data) {
   return request("/api/admin/consulting/clients", {
     method: "POST",

@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { createConsultingAgreement, createConsultingClient, getConsultingAgreements, getConsultingExchangeRate, getConsultingGatewaySettings, releaseConsultingInvoice, resendConsultingReminder, resetConsultingClientPassword } from "../../../lib/api";
+import { createConsultingAgreement, createConsultingClient, deleteConsultingAgreement, getConsultingAgreements, getConsultingExchangeRate, getConsultingGatewaySettings, releaseConsultingInvoice, resendConsultingReminder, resetConsultingClientPassword } from "../../../lib/api";
 import ConsultingAdminDashboard from "../../../components/ConsultingAdminDashboard";
 
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
@@ -93,6 +93,54 @@ function InrEstimate({ amount, currency, result, manualRate = "" }) {
   const rate = manualRate !== "" ? Number(manualRate) : result?.quote?.rate;
   if (!Number.isFinite(rate) || rate <= 0) return <p className="mt-2 text-xs text-muted">{result?.unavailable ? "Reference rate unavailable. Enter a manual INR rate when releasing the invoice." : "Loading INR estimate…"}</p>;
   return <p className="mt-2 text-sm text-emerald-700">≈ {money(Math.round(amount * rate))} <span className="text-xs text-muted">({manualRate ? "manual rate" : `reference rate, ${date(result.quote.date)}`})</span></p>;
+}
+
+function DeleteAgreement({ agreement, onDeleted }) {
+  const dialog = useRef(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const invoices = agreement.invoices;
+  const open = invoices.filter(invoice => ["issued", "scheduled"].includes(invoice.status));
+  const paid = invoices.some(invoice => invoice.status === "paid" || invoice.razorpay_payment_id);
+
+  async function remove() {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const result = await deleteConsultingAgreement(agreement.id, invoices.map(invoice => invoice.id));
+      dialog.current?.close();
+      onDeleted(agreement, result.cancelledInvoices);
+    } catch (failure) {
+      setError(failure.message);
+    } finally { setBusy(false); }
+  }
+
+  return <>
+    <button type="button" disabled={busy} onClick={() => { setError(""); dialog.current.showModal(); }}
+      className="rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50">
+      Delete agreement
+    </button>
+    <dialog ref={dialog} aria-labelledby={"delete-title-" + agreement.id} onCancel={event => { if (busy) event.preventDefault(); }}
+      className="m-auto max-h-[85vh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-3xl bg-white p-6 text-ink shadow-xl backdrop:bg-black/50">
+      <h3 id={"delete-title-" + agreement.id} className="text-xl font-bold">Delete agreement for {agreement.client_name}?</h3>
+      <p className="mt-2 break-words text-sm text-muted">{agreement.client_email} · Starts {date(agreement.first_due_date)}</p>
+      <p className="mt-3 text-sm font-semibold">{agreement.service_description}</p>
+      {paid ? <p className="mt-4 text-sm">This agreement has a recorded payment. It must stay available for payment history.</p> : <>
+        <p className="mt-4 text-sm">This removes the agreement from both portals and stops billing reminders. The client keeps their login. Billing records are retained for reconciliation.</p>
+        {open.length > 0 && <div className="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-900">
+          <p className="font-semibold">These unpaid invoices will be cancelled:</p>
+          <ul className="mt-2 space-y-1">{open.map(invoice => <li key={invoice.id}>{money(invoice.amount_paise, invoice.currency)} · Due {date(invoice.due_date)} {invoice.payment_gateway === "checkout_test" && "(test)"}</li>)}</ul>
+          <p className="mt-2 text-xs">A checkout already open in Razorpay may still finish.</p>
+        </div>}
+      </>}
+      {error && <p role="alert" className="mt-4 text-sm text-red-700">{error}</p>}
+      <div className="mt-6 flex flex-wrap justify-end gap-3">
+        <button type="button" disabled={busy} onClick={() => dialog.current.close()} className="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold">{paid ? "Close" : "Keep agreement"}</button>
+        {!paid && <button type="button" disabled={busy} onClick={remove} className="rounded-xl bg-red-700 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{busy ? "Checking payments…" : "Confirm deletion"}</button>}
+      </div>
+    </dialog>
+  </>;
 }
 
 function ReleaseForm({ agreement, gateway, onComplete }) {
@@ -188,6 +236,10 @@ export default function ConsultingAdminPage() {
   }
 
   function manageClient(email = "") { setManageEmail(email); setView("manage"); }
+  function agreementDeleted(agreement, count) {
+    setAgreements(current => current.filter(item => item.id !== agreement.id));
+    setNotice("Deleted the agreement for " + agreement.client_name + ". " + count + (count === 1 ? " unpaid invoice cancelled." : " unpaid invoices cancelled."));
+  }
   function openPasswordReset(email = "") { setResetEmail(email); setView("password"); }
   function selectView(nextView) {
     setCredentials(null);
@@ -246,12 +298,15 @@ export default function ConsultingAdminPage() {
 
         {view === "manage" && <>
         <div className="mt-8 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-2xl font-bold">Agreements & invoices</h2><p className="mt-1 text-sm text-muted">{manageEmail || "All consulting clients"}</p></div>{manageEmail && <button type="button" onClick={() => setManageEmail("")} className="rounded-xl border border-line bg-white px-4 py-2 text-sm font-semibold">Show all clients</button>}</div>
-        {!managedAgreements.length && <p className="mt-4 text-muted">No agreements yet.</p>}
+        {!managedAgreements.length && <p className="mt-4 text-muted">{manageEmail ? "No agreements for this client." : "No agreements yet."}</p>}
         <div className="mt-6 space-y-6">
           {managedAgreements.map((agreement) => <section key={agreement.id} className="rounded-3xl border border-line bg-white p-6 sm:p-8">
             <div className="flex flex-wrap justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-brand-500">{modes[agreement.billing_mode || "legacy"]} · {agreement.currency} · {agreement.status}</p><h2 className="mt-2 text-xl font-bold">{agreement.client_name}</h2><p className="mt-1 text-sm text-muted">{agreement.client_email} · {agreement.client_phone}</p></div><div className="text-right"><p className="text-xl font-black">{agreement.billing_mode === "manual" ? "Custom per invoice" : agreement.billing_mode === "hourly" ? money(agreement.hourly_rate_paise, agreement.currency) + "/hour" : money(agreement.monthly_fee_paise, agreement.currency) + "/month"}</p><p className="text-sm text-muted">{agreement.duration_months ? agreement.duration_months + " month term" : "Ongoing"}</p></div></div>
             {agreement.billing_mode && agreement.billing_mode !== "legacy" && agreement.status === "active" && <ReleaseForm agreement={agreement} gateway={gateway} onComplete={load} />}
-            <button type="button" onClick={() => openPasswordReset(agreement.client_email)} className="mt-4 rounded-lg border border-line px-4 py-2 text-sm font-semibold hover:border-brand-500 hover:text-brand-500">Reset client password</button>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <button type="button" onClick={() => openPasswordReset(agreement.client_email)} className="rounded-lg border border-line px-4 py-2 text-sm font-semibold hover:border-brand-500 hover:text-brand-500">Reset client password</button>
+              <DeleteAgreement agreement={agreement} onDeleted={agreementDeleted} />
+            </div>
             <div className="mt-6 divide-y divide-white/10 rounded-2xl border border-line">
               {!agreement.invoices.length && <p className="p-4 text-sm text-muted">No invoices released for this agreement.</p>}
               {agreement.invoices.map((invoice) => <div key={invoice.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-semibold">{invoice.billing_month?.slice(0, 7) || "Month " + invoice.cycle_number}: {money(invoice.amount_paise, invoice.currency)} · <span className="capitalize">{invoice.status}</span>{invoice.payment_gateway === "checkout_test" && <span className="ml-2 rounded-md bg-amber-100 px-2 py-1 text-xs font-semibold text-amber-800">TEST ONLY</span>}</p>{invoice.inr_exchange_rate && <p className="mt-1 text-sm text-emerald-700">≈ {money(Math.round(invoice.amount_paise * invoice.inr_exchange_rate))} · {invoice.inr_exchange_rate_source === "manual" ? "Manual" : "Reference"} rate {invoice.inr_exchange_rate} on {date(invoice.inr_exchange_rate_date)}</p>}<p className="mt-1 text-xs text-muted">{invoice.billable_hours != null ? invoice.billable_hours + " hours · " : ""}Due {date(invoice.due_date)}{invoice.reminder_sent_at ? " · Email sent" : ""}</p></div>{invoice.status !== "paid" && !["expired","cancelled"].includes(invoice.status) && <button type="button" disabled={sending === invoice.id} onClick={() => remind(invoice)} className="rounded-lg border border-brand-400/30 px-4 py-2 text-sm text-brand-500 disabled:opacity-50">{sending === invoice.id ? "Sending…" : invoice.reminder_sent_at ? "Resend reminder" : "Send / retry invoice"}</button>}</div>)}
