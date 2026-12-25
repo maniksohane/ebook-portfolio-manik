@@ -54,6 +54,7 @@ function setup(options = {}) {
     require(name) {
       if (name === "crypto") return crypto;
       if (name === "../services/publicApiOrigin") return require(name);
+      if (name === "../services/localPricing") return require(name);
       if (name === "../config/supabase") return db;
       if (name === "../services/razorpayService") return {};
       if (name === "../services/emailService") return { async sendPurchaseEmail() { state.emails++; } };

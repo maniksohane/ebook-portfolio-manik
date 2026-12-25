@@ -57,7 +57,7 @@ export default function RazorpayCheckout({ ebook }) {
   const [methodsStatus, setMethodsStatus] = useState("loading");
   const [serviceStatus, setServiceStatus] = useState("loading");
   const [serviceAttempt, setServiceAttempt] = useState(0);
-  const supportsUpi = (ebook.currency || "INR") === "INR";
+  const supportsUpi = (ebook.currency || "INR") === "INR" && !localPrice;
   const upiAvailable = supportsUpi && methodsStatus === "ready" && availability?.upi === true;
 
   const [busy, setBusy] = useState(false);

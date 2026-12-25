@@ -1,14 +1,13 @@
 // Country-specific display prices. The store still charges in INR through
 // Razorpay; these amounts only help visitors outside India understand the price.
 
+// Keep in step with server/services/localPricing.js, which charges these prices.
+const SUPPORTED = new Set(["USD", "CAD", "GBP", "EUR", "AUD", "NZD", "SGD", "AED", "SAR", "QAR", "CHF", "SEK", "NOK", "DKK", "PLN", "CZK", "HUF", "RON", "ZAR", "MYR", "PHP", "THB", "HKD", "LKR", "BDT", "NPR", "MXN", "BRL", "ILS", "EGP", "KES"]);
 const EURO = ["AT", "BE", "CY", "DE", "EE", "ES", "FI", "FR", "GR", "HR", "IE", "IT", "LT", "LU", "LV", "MT", "NL", "PT", "SI", "SK"];
-
 const COUNTRY_CURRENCY = {
-  IN: "INR", US: "USD", CA: "CAD", GB: "GBP", AU: "AUD", NZ: "NZD", SG: "SGD", AE: "AED", SA: "SAR",
-  QA: "QAR", KW: "KWD", OM: "OMR", BH: "BHD", CH: "CHF", SE: "SEK", NO: "NOK", DK: "DKK", PL: "PLN",
-  CZ: "CZK", HU: "HUF", RO: "RON", ZA: "ZAR", NG: "NGN", KE: "KES", EG: "EGP", MY: "MYR", PH: "PHP",
-  ID: "IDR", TH: "THB", VN: "VND", JP: "JPY", KR: "KRW", HK: "HKD", CN: "CNY", TW: "TWD", LK: "LKR",
-  BD: "BDT", NP: "NPR", PK: "PKR", BR: "BRL", MX: "MXN", IL: "ILS", TR: "TRY",
+  IN: "INR", US: "USD", CA: "CAD", GB: "GBP", AU: "AUD", NZ: "NZD", SG: "SGD", AE: "AED", SA: "SAR", QA: "QAR",
+  CH: "CHF", SE: "SEK", NO: "NOK", DK: "DKK", PL: "PLN", CZ: "CZK", HU: "HUF", RO: "RON", ZA: "ZAR", MY: "MYR",
+  PH: "PHP", TH: "THB", HK: "HKD", LK: "LKR", BD: "BDT", NP: "NPR", MX: "MXN", BR: "BRL", IL: "ILS", EG: "EGP", KE: "KES",
   ...Object.fromEntries(EURO.map((code) => [code, "EUR"])),
 };
 
@@ -16,8 +15,10 @@ const COUNTRY_CURRENCY = {
 export const FALLBACK_INR_PER_UNIT = { USD: 92, CAD: 67, GBP: 122, EUR: 107, AUD: 60, SGD: 71, AED: 25 };
 
 export function currencyForCountry(country) {
-  if (!country) return null;
-  return COUNTRY_CURRENCY[country] || "USD";
+  const code = String(country || "").toUpperCase();
+  if (!/^[A-Z]{2}$/.test(code)) return null;
+  const currency = COUNTRY_CURRENCY[code] || "USD";
+  return currency === "INR" || SUPPORTED.has(currency) ? currency : "USD";
 }
 
 // Converts the INR price and rounds it to a familiar shop price, such as
