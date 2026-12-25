@@ -8,7 +8,7 @@
   ],
   "functions": {
     "server.js": {
-      "includeFiles": "node_modules/pdfjs-dist/{package.json,standard_fonts/**,cmaps/**}"
+      "includeFiles": "node_modules/pdfjs-dist/{package.json,legacy/build/pdf.worker.mjs,standard_fonts/**,cmaps/**}"
     }
   }
 }
