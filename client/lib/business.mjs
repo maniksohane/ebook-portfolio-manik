@@ -7,11 +7,7 @@ export const business = {
   proprietor: "Sneh Sohane",
   principalConsultant: "Manikya Sohane",
   grievanceOfficer: "Manikya Sohane",
-  addressLines: [
-    "101, Risi Kuteer, Plot No. ED 36, Scheme 94",
-    "Near Noble Public School, Ring Road, Khajrana",
-    "Indore, Madhya Pradesh 452016, India",
-  ],
+  addressLines: ["Scheme 94", "Indore, Madhya Pradesh 452016", "India"],
   phone: "+91 83497 06598",
   phoneHref: "tel:+918349706598",
   whatsappHref: "https://wa.me/918349706598",
