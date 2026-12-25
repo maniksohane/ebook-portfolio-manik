@@ -14,7 +14,7 @@ const sections = [
   ]},
   { heading: "Our services", body: [[
     "Digital e-books and learning material on Microsoft Dynamics 365, Dataverse and Power Platform.",
-    "Consulting, project support, training and one-to-one sessions, provided under a separate quote, invoice or engagement letter.",
+    "Consultancy, project discussions, one-to-one sessions, learning guidance and job support, provided under a separate quote, invoice or engagement letter.",
     "Free articles and resources published on our blog.",
   ]]},
   { heading: "Accounts", body: [

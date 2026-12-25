@@ -1,6 +1,6 @@
 import SiteFooter from "../../components/SiteFooter";
 import Link from "next/link";
-import { ArrowUpRight, BriefcaseBusiness, MessageCircle, Users, ClipboardList, FileText, LockKeyhole } from "lucide-react";
+import { ArrowUpRight, BriefcaseBusiness, ClipboardList, FileText, GraduationCap, LifeBuoy, LockKeyhole, MessageCircle, Users } from "lucide-react";
 import Navbar from "../../components/Navbar";
 
 export const metadata = {
@@ -10,10 +10,10 @@ export const metadata = {
     title: "Consultancy Services",
     siteName: "Consultancy Services",
     url: "/consulting",
-    description: "Consultancy, project discussions and one-to-one sessions for Dynamics 365 and Power Platform.",
+    description: "Consultancy, project discussions, one-to-one sessions, learning guidance and job support for Dynamics 365 and Power Platform.",
   },
   twitter: { card: "summary", title: "Consultancy Services" },
-  description: "Consultancy, project discussions, one-to-one conversations and knowledge exchange around Dynamics 365 and Power Platform.",
+  description: "Consultancy, project discussions, one-to-one conversations, learning guidance and job support around Dynamics 365 and Power Platform.",
 };
 
 const features = [
@@ -21,6 +21,8 @@ const features = [
   { icon: ClipboardList, title: "Project discussions", text: "Talk through requirements, design choices and implementation approaches." },
   { icon: MessageCircle, title: "One-to-one discussions", text: "Focused conversations on development, architecture and practical solutions." },
   { icon: Users, title: "Knowledge exchange", text: "Share perspectives on CRM, Dataverse and business applications." },
+  { icon: GraduationCap, title: "Learning guidance", text: "A clear learning path from the basics to confident, real-project work." },
+  { icon: LifeBuoy, title: "Job support", text: "Hands-on help in your current Dynamics 365 or Power Platform role, and preparation for a new job or job change." },
 ];
 
 export default function ConsultingPage() {

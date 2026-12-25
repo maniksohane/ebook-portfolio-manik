@@ -5,7 +5,7 @@ import EbookShowcase from "../../components/EbookShowcase";
 
 const title = "Dynamics 365 & Power Platform E-Books | Consultancy Services";
 const description =
-  "Beginner-to-pro e-books on Dynamics 365 Sales, Customer Service, Field Service, Customer Insights, Power Apps, plug-ins, Power Pages, Copilot Studio and SharePoint, plus a 370-question interview bank. By Manikya Sohane.";
+  "Beginner-to-pro e-books on Dynamics 365 Sales, Customer Service, Field Service, Customer Insights, Power Apps, plug-ins, Power Pages, Copilot Studio and SharePoint, plus a 370-question interview bank..";
 
 export const metadata = {
   title,

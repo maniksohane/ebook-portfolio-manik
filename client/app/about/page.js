@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, BookOpen, Briefcase, GraduationCap, Globe2, Wrench, Target } from "lucide-react";
+import { ArrowRight, BadgeCheck, BookOpen, Briefcase, ClipboardList, Globe2, GraduationCap, MessageCircle, Target, Users, Wrench } from "lucide-react";
 import Navbar from "../../components/Navbar";
 import SiteFooter from "../../components/SiteFooter";
 import { business } from "../../lib/business.mjs";
@@ -12,24 +12,12 @@ export const metadata = {
 };
 
 const services = [
-  {
-    icon: Briefcase,
-    title: "Consulting and delivery",
-    description:
-      "Dynamics 365 CE and Dataverse design, customisation, plug-ins, integrations, ALM and troubleshooting for live projects.",
-  },
-  {
-    icon: GraduationCap,
-    title: "Training and mentoring",
-    description:
-      "One-to-one and team sessions that take developers and consultants from the basics to confident, real-project work.",
-  },
-  {
-    icon: BookOpen,
-    title: "The e-book library",
-    description:
-      "Eleven beginner-to-pro guides covering Sales, Customer Service, Field Service, Power Apps, Copilot Studio, SharePoint and more.",
-  },
+  { icon: Briefcase, title: "Consultancy", description: "Advisory discussions on Dynamics 365, Dataverse and Power Platform: solution planning and implementation decisions." },
+  { icon: ClipboardList, title: "Project discussions", description: "Talk through requirements, design choices and implementation approaches for your project." },
+  { icon: MessageCircle, title: "One-to-one discussions", description: "Focused conversations on development, architecture and practical solutions." },
+  { icon: GraduationCap, title: "Learning guidance", description: "A clear learning path for developers and consultants, from the basics to real-project confidence." },
+  { icon: Users, title: "Job support", description: "Hands-on help for professionals in a Dynamics 365 or Power Platform role, and preparation for a new job or job change." },
+  { icon: BookOpen, title: "The e-book library", description: "Eleven beginner-to-pro guides covering Sales, Customer Service, Field Service, Power Apps, Copilot Studio, SharePoint and more." },
 ];
 
 const principles = [
@@ -56,7 +44,7 @@ export default function AboutPage() {
             Consultancy <span className="text-brand-500">Services</span>
           </h1>
           <p className="mt-7 max-w-3xl text-xl leading-8 text-muted sm:text-2xl sm:leading-9">
-            A Microsoft Dynamics 365 CE and Power Platform consultancy based in Indore, India. We help businesses build and run better CRM solutions, and help professionals grow the skills to deliver them.
+            A Microsoft Dynamics 365 CE and Power Platform consultancy based in Indore, India. We offer consultancy, project discussions, one-to-one sessions, learning guidance and job support for businesses and professionals, plus a library of practical e-books.
           </p>
           <div className="mt-9 flex flex-wrap gap-4">
             <Link href="/consulting" className="inline-flex items-center gap-3 rounded-xl bg-brand-600 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-brand-500">
