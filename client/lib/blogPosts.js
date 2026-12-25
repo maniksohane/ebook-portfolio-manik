@@ -8,6 +8,55 @@ export function blogSocialImage(slug) {
 
 export const blogPosts = [
   {
+    slug: "dataverse-storage-email-attachments-sharepoint-case-study",
+    category: "Case study",
+    title: "Over 500 GB of Dataverse storage: how we moved email attachments to SharePoint and cut the storage bill",
+    summary: "A Dynamics 365 client was running out of Dataverse file capacity, almost all of it email attachments. A console app, a Power Automate flow and a simple link table moved the files to SharePoint without changing how users work.",
+    publishedAt: "2026-12-25",
+    status: "Client project",
+    intro: "Dataverse storage is one of the quieter costs of a long-running Dynamics 365 system. Every email tracked into CRM brings its attachments with it, and after a few years they can outweigh everything else. On one of our client projects, file storage had grown past 500 GB and was still climbing. This is how we solved it.",
+    sections: [
+      {
+        title: "The problem",
+        paragraphs: [
+          "The organisation's Dataverse file capacity was exceeded, and the main cause was clear once we looked at the capacity report: attachments on email activities. Thousands of tracked emails carried PDFs, spreadsheets and images that users opened occasionally but that sat in the most expensive storage tier.",
+          "Buying more Dataverse capacity would have fixed it for a while at a rising monthly cost. Deleting old emails was not acceptable, because the business relied on that history. We needed the files out of Dataverse while keeping them one click away from the record.",
+        ],
+      },
+      {
+        title: "Why SharePoint, and what it saves",
+        paragraphs: [
+          "At current list prices, extra Dataverse file capacity costs about US$2 per GB per month. Extra SharePoint storage costs about US$0.20 per GB per month, and every Microsoft 365 tenant already includes 1 TB of SharePoint storage plus 10 GB per eligible licence, so many organisations have spare capacity they are not using.",
+          "For 500 GB that is the difference between roughly US$1,000 a month in Dataverse add-on capacity and about US$100 a month in SharePoint, or nothing at all if it fits in the tenant's existing pool: savings of well over US$10,000 a year, growing as more email arrives. Prices vary by agreement and region, so we always confirm them for the client's own licensing.",
+        ],
+      },
+      {
+        title: "The solution, part 1: a console app for the backlog",
+        paragraphs: [
+          "We built a .NET console application to move the existing attachments. For each email with attachments, it uploads the files to a SharePoint document library, then stores each file's SharePoint URL in a new Dataverse table linked to the email, and removes the attachment content from Dataverse so the capacity is released.",
+          "On the email form, a subgrid lists the links. Users click an attachment name and the file opens straight from SharePoint, so the experience stays the same: the attachment is still on the email, it just lives somewhere cheaper. A migration like this needs care: process in batches, respect service protection limits, confirm each upload before removing anything, and log every file so the run can be audited and resumed.",
+        ],
+      },
+      {
+        title: "The solution, part 2: Power Automate for every new email",
+        paragraphs: [
+          "Moving the backlog only helps if new attachments stop piling up. We designed a Power Automate flow that runs for incoming and outgoing emails: it saves each attachment to SharePoint, writes the SharePoint URL back to the same email record in Dataverse, and keeps storage growth flat from then on. The same flow handles attachments arriving through future data migrations.",
+        ],
+      },
+      {
+        title: "The result",
+        paragraphs: [
+          "With the attachments in SharePoint, Dataverse file storage no longer grows with every tracked email, the cost of keeping those files falls to SharePoint rates, and users work exactly as before. The approach is reusable for notes and other attachment-heavy tables, and it is a good first step before any wider data archiving strategy.",
+        ],
+      },
+    ],
+    takeaway: "If Dataverse storage is climbing, check what is filling it. Email attachments can usually move to SharePoint, with a link back to the record, at a fraction of the cost and with no change for users.",
+    sources: [
+      { label: "Microsoft Learn · Dataverse capacity-based storage", url: "https://learn.microsoft.com/en-ca/power-platform/admin/capacity-storage" },
+      { label: "Microsoft Learn · Add Microsoft Dataverse storage capacity", url: "https://learn.microsoft.com/power-platform/admin/add-storage" },
+    ],
+  },
+  {
     slug: "dynamics-365-ai-agents-guide-for-directors",
     category: "AI and agents",
     title: "AI agents in Dynamics 365: a practical guide for directors and partners",
