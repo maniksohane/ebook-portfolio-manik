@@ -23,8 +23,8 @@ function getEmailConfig() {
   }
   const configuredFrom = String(process.env.EMAIL_FROM || user).trim();
   const from = configuredFrom.replace(
-    new RegExp(["Manikya", "Publishing"].join("\\s+"), "gi"),
-    "Ebooks by Manik!",
+    new RegExp(`${["Manikya", "Publishing"].join("\\s+")}|Ebooks by Manik!?`, "gi"),
+    "Consultancy Services",
   );
   const fromAddress = (from.match(/<([^<>]+)>$/)?.[1] || from).trim().toLowerCase();
   if (/[\r\n]/.test(configuredFrom) || fromAddress !== user) {

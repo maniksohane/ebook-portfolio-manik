@@ -5,7 +5,7 @@ import Navbar from "../../components/Navbar";
 
 export const metadata = {
   alternates: { canonical: "/about" },
-  title: "About the Author | Ebooks by Manik!",
+  title: "About the Author | Consultancy Services",
   description:
     "Meet Manikya Sohane, author of practical Microsoft Dynamics 365 CE and Power Platform guides.",
 };
@@ -126,7 +126,7 @@ export default function AboutPage() {
       </section>
 
       <footer className="border-t border-line px-5 py-8 text-center text-sm text-muted sm:px-6">
-        © {new Date().getFullYear()} Ebooks by Manik! All rights reserved.
+        © {new Date().getFullYear()} Consultancy Services. All rights reserved.
       </footer>
     </main>
   );

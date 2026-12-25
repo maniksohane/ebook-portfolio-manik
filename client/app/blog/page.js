@@ -3,7 +3,7 @@ import { ArrowRight, CalendarDays, Clock3 } from "lucide-react";
 import Navbar from "../../components/Navbar";
 import { blogBaseUrl, blogDate, blogPosts, blogReadingTime, blogSocialImage } from "../../lib/blogPosts";
 
-const title = "Dynamics 365 & Power Platform Blogs | Ebooks by Manik!";
+const title = "Dynamics 365 & Power Platform Blogs | Consultancy Services";
 const description = "Microsoft Dynamics 365 CRM, Dataverse and Power Platform release updates, practical guides and technology insights.";
 
 export const metadata = {
@@ -14,7 +14,7 @@ export const metadata = {
     title,
     description,
     url: blogBaseUrl,
-    siteName: "Ebooks by Manik!",
+    siteName: "Consultancy Services",
     type: "website",
     images: [{ url: blogSocialImage(blogPosts[0].slug), width: 1200, height: 630 }],
   },

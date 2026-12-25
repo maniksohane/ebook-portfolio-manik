@@ -18,7 +18,7 @@ export async function generateMetadata({ params }) {
   const url = `${blogBaseUrl}/${post.slug}`;
   const image = blogSocialImage(post.slug);
   return {
-    title: `${post.title} | Ebooks by Manik!`,
+    title: `${post.title} | Consultancy Services`,
     description: post.summary,
     alternates: { canonical: url },
     openGraph: {
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }) {
       title: post.title,
       description: post.summary,
       url,
-      siteName: "Ebooks by Manik!",
+      siteName: "Consultancy Services",
       publishedTime: `${post.publishedAt}T00:00:00+05:30`,
       images: [{ url: image, width: 1200, height: 630, alt: post.title }],
     },
@@ -54,7 +54,7 @@ export default async function BlogArticle({ params }) {
           <h1 className="mt-5 text-4xl font-black leading-tight tracking-tight sm:text-5xl lg:text-6xl">{post.title}</h1>
           <p className="mt-6 text-lg leading-8 text-muted sm:text-xl">{post.summary}</p>
           <div className="mt-6 flex flex-wrap gap-4 text-sm text-muted">
-            <span>Ebooks by Manik!</span>
+            <span>Consultancy Services</span>
             <span className="flex items-center gap-1.5"><CalendarDays size={16} aria-hidden="true" /><time dateTime={post.publishedAt}>{blogDate(post.publishedAt)}</time></span>
             <span className="flex items-center gap-1.5"><Clock3 size={16} aria-hidden="true" />{blogReadingTime(post)} min read</span>
           </div>
