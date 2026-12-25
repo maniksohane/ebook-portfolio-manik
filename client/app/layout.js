@@ -18,6 +18,12 @@ export const metadata = {
     icon: "/ebooks-by-manik-logo.png",
     apple: "/ebooks-by-manik-logo.png",
   },
+  openGraph: {
+    siteName: "Ebooks by Manik!",
+    type: "website",
+    images: [{ url: "/og-ebooks.png", width: 1200, height: 630, alt: "Ebooks by Manik: Dynamics 365 and Power Platform e-books from beginner to pro" }],
+  },
+  twitter: { card: "summary_large_image", images: ["/og-ebooks.png"] },
 };
 
 export default function RootLayout({ children }) {

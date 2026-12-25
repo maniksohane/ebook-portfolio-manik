@@ -12,10 +12,16 @@ function setup(options = {}) {
     require(name) {
       if (name === "crypto") return crypto;
       if (name === "../services/publicApiOrigin") return require(name);
+      if (name === "../services/localPricing") return require(name);
       if (name === "../services/emailService") return { sendPurchaseEmail() { assert.fail("Creating an order must never send the ebook"); } };
       if (name === "../services/razorpayService") return { orders: { async create(order) {
         state.orders++;
         assert.equal(state.checks, 1);
+        if (order.currency !== "INR") {
+          state.localOrders = (state.localOrders || 0) + 1;
+          if (options.localFailure) throw Object.assign(new Error("Currency not supported"), { statusCode: 400 });
+          return { id: "order_local", amount: order.amount, currency: order.currency };
+        }
         assert.equal(order.amount, 49900, "Amount must come from stored price, not browser input");
         assert.equal(order.currency, "INR");
         if (options.providerFailure) throw Object.assign(new Error("Provider unavailable"), { status: 502 });
@@ -41,7 +47,7 @@ function setup(options = {}) {
   return { state, async create() {
     const result = { status: 200 };
     const res = { status(code) { result.status = code; return this; }, json(body) { result.body = body; } };
-    await context.module.exports.createRazorpayOrder({ body: { ebookId: "book_test", firstName: "Test", lastName: "Buyer", email: "buyer@example.test", phone: "0000000000", amount: 1 } }, res, error => { result.status = error.status || 500; });
+    await context.module.exports.createRazorpayOrder({ headers: options.headers || {}, body: { ebookId: "book_test", firstName: "Test", lastName: "Buyer", email: "buyer@example.test", phone: "0000000000", amount: 1 } }, res, error => { result.status = error.status || 500; });
     return result;
   } };
 }
@@ -77,4 +83,29 @@ test("production cannot take payment while email links point to localhost or no 
     assert.equal(api.state.orders, 0);
     assert.equal(api.state.transactions, 0);
   }
+});
+
+test("visitors outside India are charged in their own currency", async () => {
+  const api = setup({ headers: { "x-vercel-ip-country": "CA" } });
+  const result = await api.create();
+  assert.equal(result.status, 200);
+  assert.equal(result.body.currency, "CAD");
+  assert.ok(Number.isSafeInteger(result.body.amount) && result.body.amount > 0);
+  assert.equal(result.body.amount % 100, 99, "Local prices end in .99");
+});
+
+test("a refused local currency falls back to the stored INR price", async () => {
+  const api = setup({ headers: { "x-vercel-ip-country": "US" }, localFailure: true });
+  const result = await api.create();
+  assert.equal(result.status, 200);
+  assert.equal(result.body.currency, "INR");
+  assert.equal(result.body.amount, 49900);
+  assert.equal(api.state.localOrders, 1);
+});
+
+test("visitors in India are charged the stored INR price", async () => {
+  const api = setup({ headers: { "x-vercel-ip-country": "IN" } });
+  const result = await api.create();
+  assert.equal(result.body.currency, "INR");
+  assert.equal(result.body.amount, 49900);
 });

@@ -58,6 +58,7 @@ function setup(options = {}) {
     require(name) {
       if (name === "crypto") return crypto;
       if (name === "../services/publicApiOrigin") return require(name);
+      if (name === "../services/localPricing") return require(name);
       if (name === "../config/supabase") return db;
       if (name === "../services/razorpayService") return { payments: { fetch: async () => ({ id: "pay_test", order_id: "order_test", amount: 49900, currency: "INR", status: "captured", method: "card", created_at: 1700000000, ...options.payment }) } };
       if (name === "../services/emailService") return { sendPurchaseEmail: async () => {

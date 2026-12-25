@@ -3,6 +3,7 @@ const supabase = require("../config/supabase");
 const razorpay = require("../services/razorpayService");
 const { sendPurchaseEmail } = require("../services/emailService");
 const { getPublicApiOrigin } = require("../services/publicApiOrigin");
+const { localOrderPrice } = require("../services/localPricing");
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const phonePattern = /^\+?[0-9()\-\s]{7,20}$/;
@@ -36,8 +37,23 @@ async function createRazorpayOrder(req, res, next) { try {
   // Do not create an order or accept payment for a missing private ebook file.
   const { data: availableFile, error: fileError } = await supabase.storage.from("ebook-files").createSignedUrl(ebook.file_path, 60);
   if (fileError || !availableFile?.signedUrl) return res.status(409).json({ success: false, message: "This ebook is temporarily unavailable for download. No payment has been started. Please contact the seller or try again later." });
-  const order = await razorpay.orders.create({ amount, currency: ebook.currency || "INR", receipt: `ebook_${Date.now()}_${crypto.randomBytes(4).toString("hex")}`.slice(0, 40), notes: { ebookId: ebook.id, firstName: first, lastName: last, customerEmail, customerPhone } });
-  const { data: transaction, error: transactionError } = await supabase.from("transactions").insert({ ebook_id: ebook.id, customer_name: `${first} ${last}`, customer_first_name: first, customer_last_name: last, customer_phone: customerPhone, customer_email: customerEmail, razorpay_order_id: order.id, amount_paise: amount, currency: order.currency, status: "created" }).select().single();
+  const receipt = `ebook_${Date.now()}_${crypto.randomBytes(4).toString("hex")}`.slice(0, 40);
+  const notes = { ebookId: ebook.id, firstName: first, lastName: last, customerEmail, customerPhone };
+  const storedCurrency = ebook.currency || "INR";
+  let order;
+  // Charge visitors outside India in their own currency (country from Vercel's
+  // geo header). If Razorpay refuses that currency, fall back to the stored INR price.
+  const country = storedCurrency === "INR" ? req.headers?.["x-vercel-ip-country"] : "";
+  const local = country ? await localOrderPrice(ebook.price, country) : { currency: storedCurrency, amount };
+  if (local.currency !== storedCurrency) {
+    try {
+      order = await razorpay.orders.create({ amount: local.amount, currency: local.currency, receipt, notes: { ...notes, inrPrice: String(ebook.price), country: String(country) } });
+    } catch (localError) {
+      console.warn(`Local-currency order failed for ${local.currency}; charging ${storedCurrency}.`, localError?.error?.description || localError?.message || localError);
+    }
+  }
+  if (!order) order = await razorpay.orders.create({ amount, currency: storedCurrency, receipt, notes });
+  const { data: transaction, error: transactionError } = await supabase.from("transactions").insert({ ebook_id: ebook.id, customer_name: `${first} ${last}`, customer_first_name: first, customer_last_name: last, customer_phone: customerPhone, customer_email: customerEmail, razorpay_order_id: order.id, amount_paise: order.amount, currency: order.currency, status: "created" }).select().single();
   if (transactionError) throw transactionError;
   res.json({ success: true, keyId: process.env.RAZORPAY_KEY_ID, orderId: order.id, amount: order.amount, currency: order.currency, transactionId: transaction.id, ebook: { id: ebook.id, title: ebook.title } });
 } catch (error) { next(error); } }
