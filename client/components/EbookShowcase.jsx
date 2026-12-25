@@ -136,7 +136,7 @@ export default function EbookShowcase({ showAll = false }) {
           </div>
           <div className="flex flex-wrap gap-x-6 gap-y-3 md:flex-col md:items-end">
             <Link href="/about" className="inline-flex items-center gap-2 text-sm font-bold text-brand-500 hover:text-brand-600">Meet the author <ArrowUpRight size={17} aria-hidden="true" /></Link>
-            <a href="mailto:admin@consultacyservices.com?subject=Dynamics%20365%20discussion" className="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-brand-500">Start a conversation <ArrowUpRight size={16} aria-hidden="true" /></a>
+            <a href="mailto:admin@consultancyservices.in?subject=Dynamics%20365%20discussion" className="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-brand-500">Start a conversation <ArrowUpRight size={16} aria-hidden="true" /></a>
           </div>
         </div>
       </section>
