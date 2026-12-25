@@ -5,5 +5,10 @@
       "path": "/api/consulting/reminders/run",
       "schedule": "30 3 * * *"
     }
-  ]
+  ],
+  "functions": {
+    "server.js": {
+      "includeFiles": "node_modules/pdfjs-dist/{package.json,standard_fonts/**,cmaps/**}"
+    }
+  }
 }
