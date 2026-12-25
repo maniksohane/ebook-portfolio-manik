@@ -1,4 +1,5 @@
 const supabase = require("../config/supabase");
+const { portalLink, currentInvoiceLink } = require("./consultingPortal");
 const razorpay = require("./razorpayService");
 const { chooseConsultingGateway, getCheckoutGateway } = require("./consultingGateway");
 const { randomBytes } = require("node:crypto");
@@ -367,7 +368,7 @@ async function listAgreements() {
 function normalizeAgreement(agreement) {
   const invoices = (agreement.consulting_invoices || agreement.invoices || []).slice().sort((a, b) => a.cycle_number - b.cycle_number);
   const { consulting_invoices, ...rest } = agreement;
-  return { ...rest, invoices };
+  return { ...rest, invoices: invoices.map(currentInvoiceLink) };
 }
 
 async function linkClientAgreements(user) {
@@ -465,13 +466,11 @@ async function claimAndIssueInvoice(invoice) {
   if (!claimed) return loadInvoice(invoice.id);
   try {
     if (["checkout_live", "checkout_test"].includes(claimed.payment_gateway)) {
-      const url = new URL(process.env.CONSULTING_PORTAL_URL || "https://www.ebooksbymanik.com/consulting/account");
-      if (url.protocol !== "https:") throw new Error("Consulting portal URL must use HTTPS.");
-      url.hash = `invoice-${claimed.id}`;
+      const paymentUrl = portalLink(claimed.id);
       const { data, error: issueError } = await supabase.from("consulting_invoices").update({
         status: "issued",
         razorpay_invoice_number: "CS-" + claimed.id.replace(/-/g, "").toUpperCase(),
-        payment_url: url.href,
+        payment_url: paymentUrl,
         provider_status: "awaiting_checkout",
         issued_at: new Date().toISOString(),
         last_processing_error: null,
@@ -493,7 +492,7 @@ async function sendReminder(invoiceId, { force = false } = {}) {
   invoice = await claimAndIssueInvoice(invoice);
   if (!invoice.payment_url || invoice.status !== "issued") throw new Error("The consulting invoice is not ready to send.");
   try {
-    await sendConsultingInvoiceReminder({ agreement: invoice.consulting_agreements, invoice });
+    await sendConsultingInvoiceReminder({ agreement: invoice.consulting_agreements, invoice: currentInvoiceLink(invoice) });
     const { data, error } = await supabase.from("consulting_invoices").update({
       reminder_sent_at: new Date().toISOString(), last_email_error: null,
     }).eq("id", invoice.id).select("*,consulting_agreements(*)").single();

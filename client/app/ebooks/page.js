@@ -3,6 +3,7 @@ import EbookRoadmap from "../../components/EbookRoadmap";
 import EbookShowcase from "../../components/EbookShowcase";
 
 export const metadata = {
+  alternates: { canonical: "/ebooks" },
   title: "E-Books | Ebooks by Manik!",
   description:
     "Practical Microsoft Dynamics 365 CE, Dataverse and Power Platform e-books by Manikya Sohane.",

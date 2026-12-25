@@ -24,9 +24,14 @@ if (process.env.VERCEL === "1") app.set("trust proxy", 1);
 
 app.use(helmet());
 
+// Keep earlier customer links working while the new site and API DNS propagate.
+const clientOrigins = [process.env.CLIENT_URL];
+if (process.env.VERCEL_ENV === "production") {
+  clientOrigins.push("https://consultancyservices.in", "https://www.consultancyservices.in");
+}
 app.use(
   cors({
-    origin: createCorsOriginCheck(process.env.CLIENT_URL),
+    origin: createCorsOriginCheck(clientOrigins.join(",")),
     credentials: true,
   })
 );

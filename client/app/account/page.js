@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase";
 import { getPurchases } from "../../lib/api";
+import { siteOrigin } from "../../lib/site.mjs";
 
 export default function AccountPage() {
   const [user, setUser] = useState(null);
@@ -43,7 +44,7 @@ export default function AccountPage() {
     setAuthenticating(true);
     const credentials = { email: email.trim().toLowerCase(), password };
     const { data, error } = authMode === "signUp"
-      ? await supabase.auth.signUp(credentials)
+      ? await supabase.auth.signUp({ ...credentials, options: { emailRedirectTo: siteOrigin + "/account" } })
       : await supabase.auth.signInWithPassword(credentials);
     setAuthenticating(false);
     if (error) {

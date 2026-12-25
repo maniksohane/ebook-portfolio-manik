@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, Code2, Lightbulb } from "lucide-react";
 import Navbar from "../../components/Navbar";
 
 export const metadata = {
+  alternates: { canonical: "/about" },
   title: "About the Author | Ebooks by Manik!",
   description:
     "Meet Manikya Sohane, author of practical Microsoft Dynamics 365 CE and Power Platform guides.",

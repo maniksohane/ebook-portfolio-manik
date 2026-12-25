@@ -1,3 +1,4 @@
+import { siteOrigin } from "./site.mjs";
 import { jsPDF } from "jspdf";
 
 const red = [204, 20, 42];
@@ -84,7 +85,7 @@ export function buildConsultingInvoice(agreement, invoice) {
   }
   pdf.line(15, 268, 195, 268);
   text("Thank you for choosing Consultancy Services.", 15, 276, { color: muted });
-  text("ebooksbymanik.com/consulting/account", 195, 276, { color: muted, size: 9, align: "right" });
+  text(new URL("/consulting/account", siteOrigin).href, 195, 276, { color: muted, size: 9, align: "right" });
   return pdf;
 }
 

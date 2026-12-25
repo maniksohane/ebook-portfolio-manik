@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, Copy, ExternalLink, Share2, X } from "lucide-react";
+import { siteOrigin } from "../lib/site.mjs";
 import { buildEbookShare } from "../lib/ebookShare.mjs";
 
 const SERVICES = [
@@ -38,7 +39,7 @@ export default function EbookShare({ ebook }) {
   const closeButton = useRef(null);
   const share = useMemo(
     () => open && typeof window !== "undefined"
-      ? buildEbookShare(ebook, window.location.origin)
+      ? buildEbookShare(ebook, siteOrigin)
       : null,
     [ebook, open],
   );

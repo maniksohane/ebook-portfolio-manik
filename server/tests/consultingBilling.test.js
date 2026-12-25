@@ -3,6 +3,28 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
+const { portalLink, currentInvoiceLink } = require("../services/consultingPortal");
+
+test("portal migration preserves invoice anchors and hosted Razorpay payment links", () => {
+  const invoice = { id: "abc-123", payment_gateway: "checkout_live", payment_url: "https://previous.example/consulting/account#invoice-abc-123" };
+  const expected = "https://consultancyservices.in/consulting/account#invoice-abc-123";
+  const previous = process.env.CONSULTING_PORTAL_URL;
+  try {
+    delete process.env.CONSULTING_PORTAL_URL;
+    assert.equal(portalLink(invoice.id), expected);
+    assert.equal(currentInvoiceLink(invoice).payment_url, expected);
+    assert.equal(currentInvoiceLink({ ...invoice, payment_gateway: "checkout_test" }).payment_url, expected);
+    const hosted = { ...invoice, payment_gateway: "hosted_invoice", payment_url: "https://rzp.io/i/example" };
+    assert.equal(currentInvoiceLink(hosted), hosted);
+    process.env.CONSULTING_PORTAL_URL = "https://preview.example/consulting/account";
+    assert.equal(currentInvoiceLink(invoice).payment_url, "https://preview.example/consulting/account#invoice-abc-123");
+    process.env.CONSULTING_PORTAL_URL = "http://example.test/";
+    assert.throws(() => portalLink(invoice.id), /HTTPS/);
+  } finally {
+    if (previous === undefined) delete process.env.CONSULTING_PORTAL_URL;
+    else process.env.CONSULTING_PORTAL_URL = previous;
+  }
+});
 
 function load(file, dependencies, globals = {}) {
   const context = { module: { exports: {} }, console, process, Buffer, Intl, URL, ...globals, require(name) {
@@ -16,6 +38,7 @@ function load(file, dependencies, globals = {}) {
 function service(overrides = {}, globals = {}) {
   return load("../services/consultingBillingService.js", {
     "node:crypto": require("node:crypto"),
+    "./consultingPortal": require("../services/consultingPortal"),
     "../config/supabase": {},
     "./razorpayService": {},
     "./consultingGateway": { chooseConsultingGateway: () => "hosted_invoice" },

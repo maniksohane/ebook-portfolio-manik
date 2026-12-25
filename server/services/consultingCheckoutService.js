@@ -1,5 +1,6 @@
 const crypto = require("node:crypto");
 const supabase = require("../config/supabase");
+const { currentInvoiceLink } = require("./consultingPortal");
 const { getCheckoutGateway } = require("./consultingGateway");
 const { sendConsultingPaymentReceipt } = require("./emailService");
 
@@ -89,7 +90,7 @@ async function completePayment(invoice, payment) {
     return { paid: true, test: invoice.payment_gateway === "checkout_test" };
   }
   try {
-    await sendConsultingPaymentReceipt({ agreement: paid.consulting_agreements, invoice: paid });
+    await sendConsultingPaymentReceipt({ agreement: paid.consulting_agreements, invoice: currentInvoiceLink(paid) });
     await supabase.from("consulting_invoices").update({ receipt_sent_at: new Date().toISOString(), last_email_error: null }).eq("id", paid.id);
   } catch (error) {
     await supabase.from("consulting_invoices").update({ last_email_error: error.message }).eq("id", paid.id);

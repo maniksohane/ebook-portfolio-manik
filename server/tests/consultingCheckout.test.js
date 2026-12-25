@@ -39,6 +39,7 @@ function service({ row = invoice, provider = {}, updates = [], sent = [], mode =
   };
   const dependencies = {
     "node:crypto": crypto,
+    "./consultingPortal": require("../services/consultingPortal"),
     "../config/supabase": supabase,
     "./consultingGateway": { getCheckoutGateway: () => ({ keyId: `rzp_${mode}_example`, keySecret: secret, mode, razorpay: provider }) },
     "./emailService": { async sendConsultingPaymentReceipt(data) { sent.push(data); } },

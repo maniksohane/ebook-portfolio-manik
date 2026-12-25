@@ -1,7 +1,9 @@
-export const blogBaseUrl = "https://www.ebooksbymanik.com/blog";
+import { siteOrigin } from "./site.mjs";
+
+export const blogBaseUrl = siteOrigin + "/blog";
 
 export function blogSocialImage(slug) {
-  return `https://www.ebooksbymanik.com/blog-previews/${slug}.png`;
+  return `${siteOrigin}/blog-previews/${slug}.png`;
 }
 
 export const blogPosts = [

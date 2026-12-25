@@ -3,6 +3,7 @@ import { ArrowUpRight, BriefcaseBusiness, MessageCircle, Users, ClipboardList, F
 import Navbar from "../../components/Navbar";
 
 export const metadata = {
+  alternates: { canonical: "/consulting" },
   title: "Consultancy Services | Ebooks by Manik",
   description: "Consultancy, project discussions, one-to-one conversations and knowledge exchange around Dynamics 365 and Power Platform.",
 };

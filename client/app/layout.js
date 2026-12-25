@@ -1,4 +1,5 @@
 import "./globals.css";
+import { siteOrigin } from "../lib/site.mjs";
 import { Inter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 
@@ -9,6 +10,7 @@ const inter = Inter({
 });
 
 export const metadata = {
+  metadataBase: new URL(siteOrigin),
   title: "Ebooks by Manik! | Technical E-Books",
   description:
     "Practical Microsoft Dynamics 365 CE, Dataverse and Power Platform e-books by Manikya Sohane.",
