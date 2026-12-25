@@ -44,7 +44,7 @@ test("Gmail uses TLS and sends an escaped ebook link and plain-text receipt", as
   assert.equal(options.disableFileAccess, true);
   assert.equal(options.disableUrlAccess, true);
   const message = service.state.messages[0];
-  assert.equal(message.from, "Publishing <sender@gmail.com>");
+  assert.equal(message.from, "\"Consultancy Services\" <sender@gmail.com>");
   assert.equal(message.replyTo, "sender@gmail.com");
   assert.equal(message.to, "buyer@example.test");
   assert.match(message.html, /&lt;script&gt;/);

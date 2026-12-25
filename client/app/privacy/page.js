@@ -9,7 +9,7 @@ export const metadata = {
 
 const sections = [
   { heading: "Who is responsible for your data", body: [
-    `${business.name} (proprietor: ${business.proprietor}), ${business.addressLines.join(", ")}, decides how your personal data is used on consultancyservices.in. This policy follows India's Digital Personal Data Protection Act, 2023 and the Information Technology Act, 2000.`,
+    `${business.name}, ${business.addressLines.join(", ")}, decides how your personal data is used on consultancyservices.in. This policy follows India's Digital Personal Data Protection Act, 2023 and the Information Technology Act, 2000.`,
   ]},
   { heading: "What we collect", body: [[
     "Details you give us: name, email address, phone number and, for consulting clients, billing and company details.",

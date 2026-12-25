@@ -9,7 +9,7 @@ export const metadata = {
 
 const sections = [
   { heading: "Who we are", body: [
-    `This website, consultancyservices.in, is owned and operated by ${business.name}, a ${business.nature.toLowerCase()} (proprietor: ${business.proprietor}) registered under the Madhya Pradesh Shops and Establishments Act (registration ${business.shopsRegistration}) and with the Ministry of MSME (${business.udyamRegistration}). Our registered address is ${business.addressLines.join(", ")}.`,
+    `This website, consultancyservices.in, is owned and operated by ${business.name}, a ${business.nature.toLowerCase()} registered under the Madhya Pradesh Shops and Establishments Act (registration ${business.shopsRegistration}) and with the Ministry of MSME (${business.udyamRegistration}). Our registered address is ${business.addressLines.join(", ")}.`,
     "By using this website, creating an account, buying an e-book or booking our consulting services, you agree to these terms. If you do not agree, please do not use the website.",
   ]},
   { heading: "Our services", body: [[

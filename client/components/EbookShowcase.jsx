@@ -126,16 +126,13 @@ export default function EbookShowcase({ showAll = false }) {
 
         <div className="mt-12 grid gap-5 rounded-2xl border border-line bg-white p-6 sm:p-8 md:grid-cols-[1fr_auto] md:items-center">
           <div className="flex items-start gap-4 sm:gap-6">
-            <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full bg-paper sm:h-20 sm:w-20">
-              <img src="/manikya-sohane-author.png" alt="Manikya Sohane" className="h-full w-full object-cover object-top" loading="lazy" />
-            </div>
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-brand-500">A note from Manik</p>
-              <p className="mt-2 max-w-3xl text-base leading-7 text-muted sm:text-lg">I wrote the guides I wish I had when I started. Each one turns concepts and real project experience into a practical, connected learning path.</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-brand-500">Why these guides exist</p>
+              <p className="mt-2 max-w-3xl text-base leading-7 text-muted sm:text-lg">We wrote the guides we wish we had when we started. Each one turns concepts and real project experience into a practical, connected learning path.</p>
             </div>
           </div>
           <div className="flex flex-wrap gap-x-6 gap-y-3 md:flex-col md:items-end">
-            <Link href="/about" className="inline-flex items-center gap-2 text-sm font-bold text-brand-500 hover:text-brand-600">Meet the author <ArrowUpRight size={17} aria-hidden="true" /></Link>
+            <Link href="/about" className="inline-flex items-center gap-2 text-sm font-bold text-brand-500 hover:text-brand-600">About us <ArrowUpRight size={17} aria-hidden="true" /></Link>
             <a href="mailto:admin@consultancyservices.in?subject=Dynamics%20365%20discussion" className="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-brand-500">Start a conversation <ArrowUpRight size={16} aria-hidden="true" /></a>
           </div>
         </div>

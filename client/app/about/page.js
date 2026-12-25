@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowRight, BadgeCheck, BookOpen, Briefcase, GraduationCap, Globe2, Wrench, Target } from "lucide-react";
 import Navbar from "../../components/Navbar";
 import SiteFooter from "../../components/SiteFooter";
@@ -96,24 +95,6 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="border-t border-line px-5 py-16 sm:px-6 sm:py-20">
-        <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.6fr_1.4fr] lg:items-center lg:gap-16">
-          <div className="relative mx-auto aspect-[3/4] w-full max-w-xs overflow-hidden rounded-[1.5rem] border border-line bg-ink">
-            <Image src="/manikya-sohane-author.png" alt={`Portrait of ${business.principalConsultant}, Principal Consultant at ${business.name}`} fill sizes="(max-width: 1024px) 70vw, 320px" className="object-cover object-center" />
-          </div>
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.17em] text-brand-500">Principal Consultant</p>
-            <h2 className="mt-4 text-3xl font-black tracking-[-0.035em] sm:text-5xl">{business.principalConsultant}</h2>
-            <div className="mt-6 max-w-2xl space-y-4 text-base leading-7 text-muted sm:text-lg sm:leading-8">
-              <p>Microsoft Dynamics 365 CE and Power Platform consultant whose work spans Dataverse, JavaScript customisation, plug-ins and Azure-based integrations. He leads our consulting engagements and writes our e-book series.</p>
-              <p>The books grew out of a simple idea: give learners the clear, connected path that was missing when he started, from the first environment to real-project delivery and interviews.</p>
-            </div>
-            <a href={business.linkedin} target="_blank" rel="noopener noreferrer" className="mt-7 inline-flex items-center gap-2 text-sm font-bold text-brand-600 hover:text-brand-500">
-              Connect on LinkedIn <ArrowRight size={16} aria-hidden="true" />
-            </a>
-          </div>
-        </div>
-      </section>
 
       <section className="border-t border-line bg-white px-5 py-16 sm:px-6 sm:py-20">
         <div className="mx-auto max-w-7xl">

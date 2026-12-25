@@ -60,7 +60,7 @@ section {
 
 .brand-logo {
   background: linear-gradient(135deg, #ff3651, #df1534 58%, #ad1028);
-  mask: url("/ebooks-by-manik-logo.png") center / contain no-repeat;
+  mask: url("/logo.png") center / contain no-repeat;
 }
 
 .cover-stage {

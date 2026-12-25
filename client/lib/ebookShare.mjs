@@ -14,9 +14,8 @@ export function buildEbookShare(ebook, origin) {
   url.hash = ebookAnchor(ebook);
 
   const title = String(ebook?.title || "Ebook").trim();
-  const author = String(ebook?.author || "Manikya").trim();
   const subject = `Take a look at ${title}`;
-  const text = `Check out “${title}” by ${author}.`;
+  const text = `Check out “${title}” from Consultancy Services.`;
   const body = `${text}\n\n${url.href}`;
 
   return {

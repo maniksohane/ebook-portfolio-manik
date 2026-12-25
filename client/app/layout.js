@@ -13,10 +13,10 @@ export const metadata = {
   metadataBase: new URL(siteOrigin),
   title: "Consultancy Services | Dynamics 365 & Power Platform E-Books",
   description:
-    "Practical Microsoft Dynamics 365 CE, Dataverse and Power Platform e-books by Manikya Sohane.",
+    "Practical Microsoft Dynamics 365 CE, Dataverse and Power Platform e-books by Consultancy Services.",
   icons: {
-    icon: "/ebooks-by-manik-logo.png",
-    apple: "/ebooks-by-manik-logo.png",
+    icon: "/logo.png",
+    apple: "/logo.png",
   },
   openGraph: {
     siteName: "Consultancy Services",

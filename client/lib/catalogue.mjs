@@ -1,6 +1,6 @@
 // Public metadata only. Paid ebook files remain in private Storage and are
 // delivered by the payment API after server-side verification.
-export const PUBLIC_EBOOK_FIELDS = "id,title,slug,description,author,price,currency,cover_path,pages,category,tags,is_featured,created_at";
+export const PUBLIC_EBOOK_FIELDS = "id,title,slug,description,price,currency,cover_path,pages,category,tags,is_featured,created_at";
 
 export async function loadPublishedEbooks(client, { signal } = {}) {
   let query = client.from("ebooks").select(PUBLIC_EBOOK_FIELDS)

@@ -22,11 +22,9 @@ function getEmailConfig() {
     throw emailError("EMAIL_NOT_CONFIGURED", "SMTP_APP_PASSWORD must be the 16-character Google App Password (spaces are ignored).");
   }
   const configuredFrom = String(process.env.EMAIL_FROM || user).trim();
-  const from = configuredFrom.replace(
-    new RegExp(`${["Manikya", "Publishing"].join("\\s+")}|Ebooks by Manik!?`, "gi"),
-    "Consultancy Services",
-  );
-  const fromAddress = (from.match(/<([^<>]+)>$/)?.[1] || from).trim().toLowerCase();
+  const fromAddress = (configuredFrom.match(/<([^<>]+)>$/)?.[1] || configuredFrom).trim().toLowerCase();
+  // Customers always see the business name, whatever display name EMAIL_FROM carries.
+  const from = `"Consultancy Services" <${fromAddress}>`;
   if (/[\r\n]/.test(configuredFrom) || fromAddress !== user) {
     throw emailError("EMAIL_NOT_CONFIGURED", "EMAIL_FROM must use the same email address as SMTP_USER.");
   }
