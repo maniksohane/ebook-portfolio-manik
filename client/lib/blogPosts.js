@@ -8,6 +8,52 @@ export function blogSocialImage(slug) {
 
 export const blogPosts = [
   {
+    slug: "field-service-scheduling-operations-agent-dispatchers",
+    ebook: { slug: "the-dynamics-365-ce-crm-field-service-bible", title: "The Dynamics 365 CE/CRM Field Service Bible", why: "The Field Service Bible explains work orders, requirements, bookings, resources and Universal Resource Scheduling end to end, the foundations the agent optimises." },
+    category: "Field Service",
+    title: "The Scheduling Operations Agent: how AI is changing dispatch in Dynamics 365 Field Service",
+    summary: "Cancellations, overruns and urgent jobs wreck a dispatcher's day. Microsoft's new agent can rebuild technician schedules in one run. What it does, what it needs, and how to pilot it safely.",
+    publishedAt: "2026-12-26",
+    status: "AI and agents",
+    intro: "Every field service operation knows the moment: a 9 am job cancels, a technician's repair runs two hours long, and a priority call comes in from a key customer. The dispatcher spends the next hour dragging bookings around the schedule board. Microsoft's Scheduling Operations Agent, now in public preview, is designed to do that rebalancing in one step.",
+    sections: [
+      {
+        title: "What the agent does",
+        paragraphs: [
+          "The agent optimises the schedules of one or more technicians at the same time. Microsoft describes six everyday scenarios: filling gaps after same-day cancellations, adjusting the rest of the day after an overrun, front-loading new high-priority work, assigning a backlog of open requirements in a single run, reordering bookings to cut travel time, and rebalancing the next several days on a recurring schedule.",
+          "It works in two modes. Interactive runs take up to five technicians, chosen from the schedule board or through Copilot, and show a suggested schedule for the dispatcher to review before it is applied. Batch runs work asynchronously across a defined scope, on demand or on a recurring schedule, and can either wait for review or apply automatically.",
+        ],
+      },
+      {
+        title: "Dispatchers stay in control",
+        paragraphs: [
+          "You decide what the agent is allowed to change. Each booking status has an optimisation method that tells the agent whether to move, ignore or preserve a booking, and bookings marked Do Not Move are never touched. The agent also respects each technician's working hours and breaks.",
+          "Goals combine objectives, such as completing more high-priority work or reducing travel time, with constraints, such as required characteristics or territories. That makes the agent an extension of your existing scheduling rules rather than a replacement for them.",
+        ],
+      },
+      {
+        title: "Why the data model matters",
+        paragraphs: [
+          "The agent can only be as good as the Field Service data behind it. Requirements need accurate durations, priorities and time windows; resources need the right characteristics, territories and working hours; booking statuses need sensible optimisation methods. If those are incomplete, the agent will optimise towards the wrong answer very efficiently.",
+          "This is exactly the ground the Field Service Bible covers: how work orders create resource requirements, how Universal Resource Scheduling matches them to resources, and how bookings, statuses and the schedule board fit together. Teams that understand these pieces get value from the agent much faster.",
+        ],
+      },
+      {
+        title: "How to pilot it",
+        paragraphs: [
+          "Start with one territory and one scenario, such as filling same-day gaps. Clean up requirement durations and resource characteristics first, set conservative optimisation methods, and keep every run in review mode. Measure travel time, jobs completed per technician and dispatcher hours spent re-planning, before and after.",
+          "Remember that preview features are not meant for production use and may change. Use the pilot to learn what your data needs, so you are ready when the agent reaches general availability.",
+        ],
+      },
+    ],
+    takeaway: "The Scheduling Operations Agent can rebuild schedules in one run, but only clean requirement, resource and booking data makes its suggestions trustworthy. Pilot one scenario in review mode first.",
+    sources: [
+      { label: "Microsoft Learn · Scheduling Operations Agent overview (preview)", url: "https://learn.microsoft.com/en-us/dynamics365/field-service/soa-overview" },
+      { label: "Microsoft Learn · Set up the Scheduling Operations Agent (preview)", url: "https://learn.microsoft.com/en-us/dynamics365/field-service/soa-setup" },
+      { label: "Microsoft Dynamics 365 Blog · December 9, 2026 announcements", url: "https://www.microsoft.com/en-us/dynamics-365/blog/business-leader/2026/12/09/delivering-the-next-wave-of-agentic-business-processes-in-dynamics-365/" },
+    ],
+  },
+  {
     slug: "dataverse-storage-email-attachments-sharepoint-case-study",
     ebook: { slug: "the-dynamics-365-ce-power-platform-customization-bible", title: "The Dynamics 365 CE & Power Platform Customization Bible", why: "The Customization Bible walks through the Dataverse SDK, console apps and Power Automate flows used in solutions like this one, from your first project to production." },
     category: "Case study",
