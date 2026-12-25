@@ -1,3 +1,4 @@
+import { ebookAnchor } from "../../../lib/ebookShare.mjs";
 import SiteFooter from "../../../components/SiteFooter";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -73,6 +74,18 @@ export default async function BlogArticle({ params }) {
             <h2 className="text-lg font-bold text-brand-600">Practical takeaway</h2>
             <p className="mt-2 text-ink">{post.takeaway}</p>
           </aside>
+          {post.ebook && (
+            <aside className="flex flex-col gap-5 rounded-2xl bg-ink p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-8">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.17em] text-brand-300">Go deeper with the e-book</p>
+                <h2 className="mt-2 text-xl font-bold sm:text-2xl">{post.ebook.title}</h2>
+                <p className="mt-2 max-w-xl text-base leading-7 text-white/75">{post.ebook.why}</p>
+              </div>
+              <Link href={`/ebooks#${ebookAnchor(post.ebook)}`} className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl bg-brand-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-brand-500 sm:self-center">
+                Get the e-book <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </aside>
+          )}
           <section>
             <h2 className="text-2xl font-bold text-ink">Microsoft sources</h2>
             <ul className="mt-4 space-y-3">

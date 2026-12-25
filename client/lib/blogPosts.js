@@ -9,6 +9,7 @@ export function blogSocialImage(slug) {
 export const blogPosts = [
   {
     slug: "dataverse-storage-email-attachments-sharepoint-case-study",
+    ebook: { slug: "the-dynamics-365-ce-power-platform-customization-bible", title: "The Dynamics 365 CE & Power Platform Customization Bible", why: "The Customization Bible walks through the Dataverse SDK, console apps and Power Automate flows used in solutions like this one, from your first project to production." },
     category: "Case study",
     title: "Over 500 GB of Dataverse storage: how we moved email attachments to SharePoint and cut the storage bill",
     summary: "A Dynamics 365 client was running out of Dataverse file capacity, almost all of it email attachments. A console app, a Power Automate flow and a simple link table moved the files to SharePoint without changing how users work.",
@@ -58,6 +59,7 @@ export const blogPosts = [
   },
   {
     slug: "dynamics-365-ai-agents-guide-for-directors",
+    ebook: { slug: "copilot-studio-bible", title: "The Copilot Studio Bible", why: "The Copilot Studio Bible explains how agents are built, connected to Dataverse and governed, so you can judge a pilot with confidence." },
     category: "AI and agents",
     title: "AI agents in Dynamics 365: a practical guide for directors and partners",
     summary: "Microsoft now ships agents for sales, service, field service and finance. What is ready today, what is still in preview, and how to get real value in 90 days without losing control.",
@@ -106,6 +108,7 @@ export const blogPosts = [
   },
   {
     slug: "customer-service-chatbot-copilot-studio-dynamics-365",
+    ebook: { slug: "copilot-studio-bible", title: "The Copilot Studio Bible", why: "The Copilot Studio Bible covers knowledge sources, actions, authentication and hand-over to a person, step by step." },
     category: "AI and agents",
     title: "From FAQ chatbot to service agent: building AI customer service on Dynamics 365",
     summary: "Most chatbots answer questions and stop. With Copilot Studio and Dynamics 365 Customer Service, an agent can look up orders, create cases and hand over to a person with full context. Here is how we approach it.",
@@ -146,6 +149,7 @@ export const blogPosts = [
   },
   {
     slug: "salesforce-to-dynamics-365-activate",
+    ebook: { slug: "the-dynamics-365-ce-crm-sales-bible", title: "The Dynamics 365 CE/CRM Sales Bible", why: "The Sales Bible maps the full Dynamics 365 Sales process, from lead to invoice, which is the target design for any migration." },
     category: "Strategy",
     title: "Salesforce to Dynamics 365: what Dynamics 365 Activate changes for migration projects",
     summary: "Microsoft's new migration offering is generally available for CRM. What it does, where it saves time, and what still needs careful planning.",
@@ -181,6 +185,7 @@ export const blogPosts = [
   },
   {
     slug: "dataverse-plugin-timeouts-slow-saves-diagnosis",
+    ebook: { slug: "dynamics-365-ce-plug-in-bible", title: "The Dynamics 365 CE Plug-in Bible", why: "The Plug-in Bible covers the event pipeline, filtering attributes, images, tracing and performance in depth, with interview questions." },
     category: "Plug-ins",
     title: "Slow saves and plug-in timeouts in Dataverse: how we diagnose them",
     summary: "A record takes ten seconds to save, or fails with a timeout. Here is the step-by-step approach we use to find the real cause instead of guessing.",
@@ -223,6 +228,7 @@ export const blogPosts = [
   },
   {
     slug: "dataverse-user-cannot-see-record-security-troubleshooting",
+    ebook: { slug: "the-power-apps-fundamentals-bible", title: "The Power Apps Fundamentals Bible", why: "The Power Apps Fundamentals Bible explains business units, security roles, teams and sharing from the ground up." },
     category: "Security",
     title: "\"I can't see the record\": troubleshooting Dataverse security step by step",
     summary: "Access problems are among the most common support calls on a CRM project. This is the order we check things in, from security roles to field security.",
@@ -260,6 +266,7 @@ export const blogPosts = [
   },
   {
     slug: "solution-layers-change-not-showing-in-production",
+    ebook: { slug: "the-dynamics-365-ce-power-platform-customization-bible", title: "The Dynamics 365 CE & Power Platform Customization Bible", why: "The Customization Bible has full chapters on solutions, managed layers and ALM pipelines." },
     category: "ALM",
     title: "Why your change didn't show up after deployment: solution layers explained",
     summary: "You imported the managed solution, but the form or view in production still looks old. The cause is almost always a layer above yours. Here is how to find and fix it.",
@@ -296,6 +303,7 @@ export const blogPosts = [
   },
   {
     slug: "dynamics-365-data-migration-lessons",
+    ebook: { slug: "dynamics-365-ce-crm-interview-question-bank", title: "The Dynamics 365 CE/CRM Interview Question Bank", why: "The Interview Question Bank includes 34 data migration questions with model answers, from basics to architect level." },
     category: "Data migration",
     title: "Migrating data into Dynamics 365: the problems that appear late, and how to avoid them",
     summary: "Created dates reset to today, closed cases reopen, owners default to the import user. Planning for these early saves a painful go-live weekend.",
@@ -338,6 +346,7 @@ export const blogPosts = [
   },
   {
     slug: "model-driven-form-javascript-performance",
+    ebook: { slug: "the-dynamics-365-ce-power-platform-customization-bible", title: "The Dynamics 365 CE & Power Platform Customization Bible", why: "The Customization Bible covers formContext, Xrm.WebApi, async handlers and the deprecated methods to avoid." },
     category: "JavaScript",
     title: "Slow model-driven forms: finding the JavaScript that holds them back",
     summary: "Heavy OnLoad scripts, synchronous requests and too many tabs make forms crawl. A practical approach to measuring and fixing client-side performance.",
@@ -373,6 +382,7 @@ export const blogPosts = [
   },
   {
     slug: "power-platform-developer-environments-december-2026",
+    ebook: { slug: "the-power-apps-fundamentals-bible", title: "The Power Apps Fundamentals Bible", why: "The Power Apps Fundamentals Bible explains tenants, environment types and the Dev, Test and Production lifecycle." },
     category: "Power Platform",
     title: "Power Platform developer environments: what to do before January 2027",
     summary: "Unmanaged developer environments have entered a new retirement phase. Here is what makers and administrators should review before the January deadline.",
@@ -403,6 +413,7 @@ export const blogPosts = [
   },
   {
     slug: "dynamics-365-copilot-agents-december-2026",
+    ebook: { slug: "the-dynamics-365-ce-crm-sales-bible", title: "The Dynamics 365 CE/CRM Sales Bible", why: "The Sales Bible shows how accounts, contacts and opportunities should be structured, the data every Copilot feature depends on." },
     category: "Dynamics 365",
     title: "Dynamics 365 in Copilot: what the December 2026 agent announcements mean for CRM",
     summary: "Microsoft is bringing more sales and service work into Copilot. Explore the new capabilities, preview agents and what CRM teams should prepare for.",
@@ -433,6 +444,7 @@ export const blogPosts = [
   },
   {
     slug: "dataverse-december-service-update-testing",
+    ebook: { slug: "the-dynamics-365-ce-power-platform-customization-bible", title: "The Dynamics 365 CE & Power Platform Customization Bible", why: "The Customization Bible shows how to build and test plug-ins, scripts and flows so platform updates do not break them." },
     category: "Dataverse",
     title: "Dataverse December 2026 service updates: a practical regression checklist",
     summary: "Learn how to interpret the updated Dataverse service release cadence and prepare a focused regression plan for CRM customizations.",
@@ -462,6 +474,7 @@ export const blogPosts = [
   },
   {
     slug: "power-apps-modern-controls-dataverse-ai-november-2026",
+    ebook: { slug: "the-power-apps-fundamentals-bible", title: "The Power Apps Fundamentals Bible", why: "The Power Apps Fundamentals Bible takes you from your first environment to tables, forms, views and apps." },
     category: "Power Apps",
     title: "Modern Power Apps controls and Dataverse AI summaries: what makers should explore",
     summary: "The October and November 2026 Power Platform update introduces richer canvas experiences and preview features worth evaluating in your next app.",
@@ -491,6 +504,7 @@ export const blogPosts = [
   },
   {
     slug: "dynamics-365-power-platform-continuous-roadmap",
+    ebook: { slug: "the-power-apps-fundamentals-bible", title: "The Power Apps Fundamentals Bible", why: "The Power Apps Fundamentals Bible gives you the platform foundations that every release builds on." },
     category: "Release planning",
     title: "The new Microsoft roadmap: planning beyond Dynamics 365 release waves",
     summary: "Dynamics 365, Power Platform and Dataverse roadmap announcements now follow a continuous publishing model. Here is how to adapt your release planning.",
