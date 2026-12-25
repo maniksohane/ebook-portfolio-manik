@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BookOpen, FileText } from "lucide-react";
 import RazorpayCheckout from "./RazorpayCheckout";
 import EbookShare from "./EbookShare";
 import { ebookAnchor } from "../lib/ebookShare.mjs";
-import { approxForeignPrices } from "../lib/approxPrices";
+import { formatLocalPrice, loadVisitorPrice } from "../lib/localPrice.mjs";
 
 const DESCRIPTION_PREVIEW_LENGTH = 190;
 
@@ -20,6 +20,14 @@ function descriptionPreview(description) {
 }
 
 export default function EbookCard({ ebook }) {
+  const [visitor, setVisitor] = useState(null);
+  useEffect(() => {
+    let active = true;
+    loadVisitorPrice().then((data) => { if (active) setVisitor(data); });
+    return () => { active = false; };
+  }, []);
+  const localPrice = visitor && visitor.currency !== "INR" ? formatLocalPrice(ebook.price, visitor.currency, visitor.rate) : "";
+
   const [failedCover, setFailedCover] = useState(null);
   const [descriptionExpanded, setDescriptionExpanded] = useState(false);
   const showCover = ebook.coverImage && failedCover !== ebook.coverImage;
@@ -82,16 +90,20 @@ export default function EbookCard({ ebook }) {
 
         <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-6">
           <div>
-            <div className="flex items-baseline gap-1.5">
-              <p className="text-2xl font-black tracking-tight text-ink">
-                ₹{Number(ebook.price).toLocaleString("en-IN", { maximumFractionDigits: 2 })}
-              </p>
-              <span className="text-xs font-medium text-muted">INR</span>
-            </div>
-            {approxForeignPrices(ebook.price) && (
-              <p className="mt-1 text-xs text-muted">
-                About {approxForeignPrices(ebook.price)}. International cards welcome.
-              </p>
+            {localPrice ? (
+              <div className="flex items-baseline gap-1.5">
+                <p className="text-2xl font-black tracking-tight text-ink">{localPrice}</p>
+                {!localPrice.includes(visitor.currency) && (
+                  <span className="text-xs font-medium text-muted">{visitor.currency}</span>
+                )}
+              </div>
+            ) : (
+              <div className="flex items-baseline gap-1.5">
+                <p className="text-2xl font-black tracking-tight text-ink">
+                  ₹{Number(ebook.price).toLocaleString("en-IN", { maximumFractionDigits: 2 })}
+                </p>
+                <span className="text-xs font-medium text-muted">INR</span>
+              </div>
             )}
           </div>
           <div className="flex flex-wrap justify-end gap-2">

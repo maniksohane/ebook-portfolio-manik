@@ -9,6 +9,7 @@ import { buildRazorpayCheckoutOptions, getRazorpayMode } from "../lib/razorpayCh
 import { fetchPaymentMethods } from "../lib/paymentMethods.mjs";
 import { purchaseConfirmation } from "../lib/purchaseConfirmation.mjs";
 import { CircleCheck, Download, MailCheck, MailWarning } from "lucide-react";
+import { formatLocalPrice, loadVisitorPrice } from "../lib/localPrice.mjs";
 
 const RAZORPAY_SCRIPT =
   "https://checkout.razorpay.com/v1/checkout.js";
@@ -37,6 +38,13 @@ function loadRazorpayScript() {
 }
 
 export default function RazorpayCheckout({ ebook }) {
+  const [visitor, setVisitor] = useState(null);
+  useEffect(() => {
+    let active = true;
+    loadVisitorPrice().then((data) => { if (active) setVisitor(data); });
+    return () => { active = false; };
+  }, []);
+  const localPrice = visitor && visitor.currency !== "INR" ? formatLocalPrice(ebook.price, visitor.currency, visitor.rate) : "";
   const [showBuyerForm, setShowBuyerForm] = useState(false);
 
   const [firstName, setFirstName] = useState("");
@@ -436,10 +444,7 @@ export default function RazorpayCheckout({ ebook }) {
                     </div>
 
                     <p className="text-lg font-semibold text-ink">
-                      ₹
-                      {Number(
-                        ebook.price
-                      ).toFixed(2)}
+                      {localPrice || `₹${Number(ebook.price).toFixed(2)}`}
                     </p>
                   </div>
                 </div>
