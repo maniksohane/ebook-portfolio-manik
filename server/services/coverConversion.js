@@ -78,6 +78,16 @@ async function wordToPdf(bytes, extension) {
   }
 }
 
+// Never called. Vercel bundles only modules reachable from static requires, and
+// it does not follow the worker file, so name the renderer's dependencies here
+// or they are missing at runtime ("Cannot find module 'sharp'").
+/* c8 ignore next 5 */
+function bundleRendererDependencies() {
+  require("sharp");
+  require("@napi-rs/canvas");
+  return import("pdfjs-dist/legacy/build/pdf.mjs");
+}
+
 function renderInWorker(bytes, format) {
   return new Promise((resolve, reject) => {
     let settled = false;
@@ -123,4 +133,4 @@ async function convertCover(bytes, filename) {
   }
 }
 
-module.exports = { convertCover, validateCover, MAX_COVER_BYTES, coverError };
+module.exports = { convertCover, validateCover, MAX_COVER_BYTES, coverError, bundleRendererDependencies };
