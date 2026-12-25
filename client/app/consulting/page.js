@@ -4,7 +4,14 @@ import Navbar from "../../components/Navbar";
 
 export const metadata = {
   alternates: { canonical: "/consulting" },
-  title: "Consultancy Services | Ebooks by Manik",
+  title: "Consultancy Services | Dynamics 365 and Power Platform",
+  openGraph: {
+    title: "Consultancy Services",
+    siteName: "Consultancy Services",
+    url: "/consulting",
+    description: "Consultancy, project discussions and one-to-one sessions for Dynamics 365 and Power Platform.",
+  },
+  twitter: { card: "summary", title: "Consultancy Services" },
   description: "Consultancy, project discussions, one-to-one conversations and knowledge exchange around Dynamics 365 and Power Platform.",
 };
 
