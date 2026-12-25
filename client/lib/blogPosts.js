@@ -8,6 +8,321 @@ export function blogSocialImage(slug) {
 
 export const blogPosts = [
   {
+    slug: "dynamics-365-ai-agents-guide-for-directors",
+    category: "AI and agents",
+    title: "AI agents in Dynamics 365: a practical guide for directors and partners",
+    summary: "Microsoft now ships agents for sales, service, field service and finance. What is ready today, what is still in preview, and how to get real value in 90 days without losing control.",
+    publishedAt: "2026-12-25",
+    status: "Leadership briefing",
+    intro: "Between Microsoft Ignite in November and the December 9 announcements, Dynamics 365 changed shape: Copilot is now the front door, and agents increasingly do the first pass of the work. For directors and partners, the question is no longer whether AI belongs in CRM, but where it pays back first and how to keep it governed.",
+    sections: [
+      {
+        title: "What is generally available today",
+        paragraphs: [
+          "Dynamics 365 in Copilot is generally available, with Sales and Customer Service plugins that bring more than 57 business skills into Microsoft 365 Copilot: account plans, meeting preparation, deal catch-up, pipeline prioritisation and case information, where people already work in Teams, Outlook and Word. An ERP apps plugin adds more than 39 finance and operations skills.",
+          "Microsoft Contact Center Intelligence is generally available and adds AI agents for voice and digital channels on top of an existing contact centre. Dynamics 365 Activate for CRM, which helps move from Salesforce to Dynamics 365, is also generally available.",
+        ],
+      },
+      {
+        title: "What is in preview, and worth piloting",
+        paragraphs: [
+          "Several role-based agents are in public preview: the Sales Development Agent researches, qualifies and engages leads; the Scheduling Operations Agent proposes technician schedules for dispatchers to approve; the Procurement Agent and Account Reconciliation Agent target supply chain and finance. Copilot Studio is adding Agent Accounts with memory and triggers, so agents can act proactively rather than waiting for a prompt.",
+          "Preview means real capability with changing terms. It is the right moment to run a controlled pilot, not to rebuild a core process around it.",
+        ],
+      },
+      {
+        title: "Where the value usually comes from",
+        paragraphs: [
+          "The fastest wins are high-volume, rules-heavy tasks with clean data behind them: qualifying inbound leads, summarising and routing cases, preparing account briefings, and drafting follow-ups. The common blocker is not the AI. It is incomplete records, unclear ownership and inconsistent processes, because an agent can only be as good as the Dataverse data and permissions it works with.",
+        ],
+      },
+      {
+        title: "Keep it governed",
+        paragraphs: [
+          "Treat agents like new team members: give them a defined scope, least-privilege access and a human approval step for anything customer-facing or financial. Microsoft Agent 365 gives IT one place to monitor, secure and control the cost of agents, and Copilot Studio's deterministic workflows let you combine AI steps with fixed approvals. Decide early who owns each agent and how its results are measured.",
+        ],
+      },
+      {
+        title: "A 90-day plan",
+        paragraphs: [
+          "Weeks 1 to 3: pick one process, measure today's baseline (time per lead, time to first response, cost per case) and check data quality for the fields the agent needs. Weeks 4 to 8: pilot with a small team, a human in the loop and weekly review of outputs. Weeks 9 to 12: compare against the baseline, fix the data and process gaps the pilot exposed, and decide whether to scale, adjust or stop.",
+        ],
+      },
+    ],
+    takeaway: "Start with one measurable process, clean the data behind it, keep a human in the loop and govern agents centrally. Scale only what beats the baseline.",
+    sources: [
+      { label: "Microsoft Dynamics 365 Blog · December 9, 2026: the next wave of agentic business processes", url: "https://www.microsoft.com/en-us/dynamics-365/blog/business-leader/2026/12/09/delivering-the-next-wave-of-agentic-business-processes-in-dynamics-365/" },
+      { label: "Microsoft Dynamics 365 Blog · Ignite 2026: Introducing Dynamics 365 in Copilot", url: "https://www.microsoft.com/en-us/dynamics-365/blog/business-leader/2026/11/17/microsoft-ignite-2026-introducing-dynamics-365-in-copilot/" },
+    ],
+  },
+  {
+    slug: "customer-service-chatbot-copilot-studio-dynamics-365",
+    category: "AI and agents",
+    title: "From FAQ chatbot to service agent: building AI customer service on Dynamics 365",
+    summary: "Most chatbots answer questions and stop. With Copilot Studio and Dynamics 365 Customer Service, an agent can look up orders, create cases and hand over to a person with full context. Here is how we approach it.",
+    publishedAt: "2026-12-25",
+    status: "Solution approach",
+    intro: "Customers expect instant answers, and service teams want fewer repetitive tickets. A chatbot that only recites FAQ text rarely achieves either. The real gains come when the bot is connected to your CRM data and processes, and knows when to hand over to a human.",
+    sections: [
+      {
+        title: "Step 1: answer well from trusted knowledge",
+        paragraphs: [
+          "A Copilot Studio agent can use your knowledge articles, public website and SharePoint documents as knowledge sources and generate answers grounded in them. Start here: pick the 20 questions that create most of your contacts, make sure the source content is current, and test answers against them before going live.",
+        ],
+      },
+      {
+        title: "Step 2: let it act on CRM data",
+        paragraphs: [
+          "Connect the agent to Dataverse through actions and flows so it can check an order or case status, update contact details or log a new case with the right category. Authenticate the customer before showing personal data, and give the agent only the permissions those actions need.",
+        ],
+      },
+      {
+        title: "Step 3: hand over with context",
+        paragraphs: [
+          "When the agent cannot resolve something, it should transfer to a human agent in Dynamics 365 Contact Center or Customer Service with the conversation transcript and the details already collected, so the customer never repeats themselves. Behind the scenes, the Case Management agent can create and update cases from conversations and emails automatically, which keeps records complete without manual typing.",
+        ],
+      },
+      {
+        title: "Measure what matters",
+        paragraphs: [
+          "Track containment (conversations resolved without a person), escalation reasons, customer satisfaction and handling time for escalated cases. Review unanswered questions every week: they tell you which knowledge to add next. A good service agent improves steadily because the team keeps teaching it.",
+        ],
+      },
+    ],
+    takeaway: "Ground answers in current knowledge, connect actions to Dynamics 365 securely, and design the handover to a person as carefully as the bot itself.",
+    sources: [
+      { label: "Microsoft Learn · Set up autonomous case agents", url: "https://learn.microsoft.com/en-ca/dynamics365/customer-service/administer/set-up-autonomous-case-agents" },
+      { label: "Microsoft Learn · Dynamics 365 Customer Service 2026 release wave 1", url: "https://learn.microsoft.com/en-us/dynamics365/release-plan/2026wave1/service/dynamics365-customer-service/" },
+    ],
+  },
+  {
+    slug: "salesforce-to-dynamics-365-activate",
+    category: "Strategy",
+    title: "Salesforce to Dynamics 365: what Dynamics 365 Activate changes for migration projects",
+    summary: "Microsoft's new migration offering is generally available for CRM. What it does, where it saves time, and what still needs careful planning.",
+    publishedAt: "2026-12-25",
+    status: "Leadership briefing",
+    intro: "For organisations already standardised on Microsoft 365, moving CRM onto the same platform has long been attractive, but the migration effort held many back. In November 2026 Microsoft made Dynamics 365 Activate for CRM generally available to help assess environments, map processes and migrate data from Salesforce.",
+    sections: [
+      {
+        title: "Why companies are considering the move now",
+        paragraphs: [
+          "Dynamics 365 in Copilot puts CRM skills inside the tools people already use every day, and Dataverse keeps sales, service and Power Platform apps on one data and security model. Microsoft also highlighted a large enterprise on track to move 20,000 users from Salesforce in about five months, roughly twice as fast as typical projects.",
+        ],
+      },
+      {
+        title: "What Activate helps with",
+        paragraphs: [
+          "Activate supports the discovery and mapping work: understanding the current environment, mapping objects and processes to Dynamics 365, and moving data. That shortens the early phases, which are often where migration projects lose weeks.",
+        ],
+      },
+      {
+        title: "What still needs experienced judgement",
+        paragraphs: [
+          "Tools move data; they do not redesign a sales process. Custom Apex logic must be rethought as plug-ins, Power Automate or Copilot Studio agents. Security must be redesigned around business units, teams and roles. Integrations, reports and user adoption need their own plans. History such as created dates, owners and closed records must be preserved deliberately.",
+          "The best migrations treat the move as a chance to simplify: retire unused fields and automations, agree one definition of each stage, and launch with a smaller, cleaner system that people want to use.",
+        ],
+      },
+    ],
+    takeaway: "Activate speeds up assessment and data migration. Success still depends on process redesign, security design and a clear adoption plan.",
+    sources: [
+      { label: "Microsoft Dynamics 365 Blog · Ignite 2026: Introducing Dynamics 365 in Copilot", url: "https://www.microsoft.com/en-us/dynamics-365/blog/business-leader/2026/11/17/microsoft-ignite-2026-introducing-dynamics-365-in-copilot/" },
+      { label: "Microsoft Dynamics 365 Blog · December 9, 2026 announcements", url: "https://www.microsoft.com/en-us/dynamics-365/blog/business-leader/2026/12/09/delivering-the-next-wave-of-agentic-business-processes-in-dynamics-365/" },
+    ],
+  },
+  {
+    slug: "dataverse-plugin-timeouts-slow-saves-diagnosis",
+    category: "Plug-ins",
+    title: "Slow saves and plug-in timeouts in Dataverse: how we diagnose them",
+    summary: "A record takes ten seconds to save, or fails with a timeout. Here is the step-by-step approach we use to find the real cause instead of guessing.",
+    publishedAt: "2026-12-25",
+    status: "Problem solving",
+    intro: "Users rarely report a plug-in problem as a plug-in problem. They say the form is slow, a save spins forever, or an import fails halfway through. The fix is usually small, but finding it needs a method. This is the sequence we follow on Dynamics 365 CE projects.",
+    sections: [
+      {
+        title: "1. Prove where the time goes",
+        paragraphs: [
+          "Before touching code, measure. Turn on the Plug-in Trace Log (Settings, Administration, System Settings, Customization tab) and reproduce the save. Each trace shows the plug-in type, message, stage, depth and execution duration. Open the browser developer tools as well: if the form waits on its own JavaScript or a slow ribbon rule, server-side tuning will not help.",
+          "Look at every step registered on the message, not only your own. Third-party solutions often register synchronous steps on Update of common tables such as account and contact, and the user experiences the total.",
+        ],
+      },
+      {
+        title: "2. Check the usual suspects",
+        paragraphs: [
+          "Most slow synchronous plug-ins we review share the same few patterns: an Update step with no filtering attributes, so it runs whenever any column changes; a Retrieve with all columns instead of the three fields actually needed; queries inside a loop that could be one query with a condition; and calls to external services in the synchronous pipeline.",
+          "Remember the hard limit: a plug-in in the Dataverse sandbox must finish within two minutes or it is terminated. Anything that depends on another system's response time belongs in an asynchronous step, an Azure Function or a Power Automate flow, not in the save transaction.",
+        ],
+      },
+      {
+        title: "3. Watch the depth",
+        paragraphs: [
+          "If a plug-in updates the same record that triggered it, it can trigger itself again. Dataverse stops the chain when depth exceeds the configured maximum (8 by default) and reports an infinite-loop error. Use filtering attributes, compare the target with the pre-image to skip unchanged values, and only check context depth as a last guard, because depth also rises for legitimate nested calls.",
+        ],
+      },
+      {
+        title: "4. Fix, then measure again",
+        paragraphs: [
+          "Change one thing at a time and compare durations in the trace log. Typical results are large: adding filtering attributes and a column set often takes a save from several seconds to well under one. Move work that the user does not need to see immediately to an asynchronous step, and turn the trace log back to Exception only when you are done, because full tracing has its own cost.",
+        ],
+      },
+    ],
+    takeaway: "Measure first, check filtering attributes and column sets, keep external calls out of the synchronous pipeline, and verify each change in the trace log.",
+    sources: [
+      { label: "Microsoft Learn · Best practices for plug-in development", url: "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/best-practices/business-logic/" },
+      { label: "Microsoft Learn · Tracing and logging", url: "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/logging-tracing" },
+    ],
+  },
+  {
+    slug: "dataverse-user-cannot-see-record-security-troubleshooting",
+    category: "Security",
+    title: "\"I can't see the record\": troubleshooting Dataverse security step by step",
+    summary: "Access problems are among the most common support calls on a CRM project. This is the order we check things in, from security roles to field security.",
+    publishedAt: "2026-12-25",
+    status: "Problem solving",
+    intro: "A salesperson can open an account but not its opportunities. A manager sees a record in a view but gets an error when opening it. Dataverse security has several layers, and guessing at roles wastes hours. Working through the layers in order usually finds the cause in minutes.",
+    sections: [
+      {
+        title: "Start with the facts",
+        paragraphs: [
+          "Get the exact record, the exact user and the exact error. Then use Check access on the record in the model-driven app: it shows which privileges the user has on that row and where they come from. This one step often answers the question outright.",
+        ],
+      },
+      {
+        title: "Work through the layers",
+        paragraphs: [
+          "Security roles: does any role the user holds, directly or through a team, grant Read on that table, and at what depth (user, business unit, parent: child business units, organization)? Remember that roles are business-unit specific, so moving a user to another business unit changes what their roles reach.",
+          "Ownership and business units: a Business Unit level Read only reaches records owned in the user's own business unit. If the record belongs to a user or team elsewhere, the user needs a deeper level, a team membership or a share.",
+          "Sharing and teams: check whether the record was shared, and with which access rights. Access teams and owner teams behave differently; owner teams carry roles, access teams carry rights on specific records.",
+          "Field security and related tables: if the record opens but a column is blank or a subgrid is empty, look at column security profiles and at Read access on the related table, not at the parent record.",
+        ],
+      },
+      {
+        title: "Fix the design, not just the user",
+        paragraphs: [
+          "Granting Organization-level Read solves the call and creates a data exposure. When several users hit the same wall, the cause is usually the model: business unit structure, ownership strategy or missing team design. Fix it there, document the rule, and test with a real user from each role rather than a system administrator.",
+        ],
+      },
+    ],
+    takeaway: "Use Check access first, then roles, ownership, sharing and field security in that order, and fix repeated problems in the security model rather than one user at a time.",
+    sources: [
+      { label: "Microsoft Learn · How access to a record is determined", url: "https://learn.microsoft.com/en-us/power-platform/admin/how-record-access-determined" },
+      { label: "Microsoft Learn · Check user access to a row", url: "https://learn.microsoft.com/en-us/power-apps/user/access-checker" },
+    ],
+  },
+  {
+    slug: "solution-layers-change-not-showing-in-production",
+    category: "ALM",
+    title: "Why your change didn't show up after deployment: solution layers explained",
+    summary: "You imported the managed solution, but the form or view in production still looks old. The cause is almost always a layer above yours. Here is how to find and fix it.",
+    publishedAt: "2026-12-25",
+    status: "Problem solving",
+    intro: "One of the most frustrating moments in Dynamics 365 delivery is a successful import that changes nothing. The solution installed without errors, the version number went up, and the users still see the old form. Understanding solution layering turns this from a mystery into a two-minute check.",
+    sections: [
+      {
+        title: "How layering decides what users see",
+        paragraphs: [
+          "Every component can have several layers: the system layer at the bottom, managed solutions above it in installation order, and the unmanaged (active) layer on top. Users see the result of merging those layers, and the top layer wins for most properties.",
+          "So if someone edited the form directly in production, even to move one field, that change lives in the unmanaged layer. Your next managed import updates the layer underneath, and the active layer still sits on top.",
+        ],
+      },
+      {
+        title: "Diagnose in the maker portal",
+        paragraphs: [
+          "Open the component in make.powerapps.com, choose Advanced and then See solution layers. The list shows every layer, top to bottom, with the solution that owns it. If an Active layer appears above your managed solution, you have found the cause. You can compare properties between layers to see exactly what was changed.",
+        ],
+      },
+      {
+        title: "Fix it and prevent it",
+        paragraphs: [
+          "If the unmanaged change is not needed, remove the active layer (Remove active customizations) so your managed layer shows through. If it is needed, bring the same change into the development environment, add it to your solution and redeploy, then remove the active layer.",
+          "Prevention is a process decision: production and test should only receive managed solutions through a pipeline, makers should not have customizer rights in production, and every environment should be traceable to source control. Power Platform pipelines or Azure DevOps and GitHub Actions with the Power Platform Build Tools make this routine.",
+        ],
+      },
+    ],
+    takeaway: "When a deployment seems to do nothing, check solution layers first. An unmanaged active layer in the target environment is the usual cause.",
+    sources: [
+      { label: "Microsoft Learn · Solution layers in Power Platform", url: "https://learn.microsoft.com/en-us/power-apps/maker/data-platform/solution-layers" },
+      { label: "Microsoft Learn · Solutions in Power Apps", url: "https://learn.microsoft.com/en-us/power-apps/maker/data-platform/solutions-overview" },
+    ],
+  },
+  {
+    slug: "dynamics-365-data-migration-lessons",
+    category: "Data migration",
+    title: "Migrating data into Dynamics 365: the problems that appear late, and how to avoid them",
+    summary: "Created dates reset to today, closed cases reopen, owners default to the import user. Planning for these early saves a painful go-live weekend.",
+    publishedAt: "2026-12-25",
+    status: "Problem solving",
+    intro: "Loading accounts and contacts is the easy part of a CRM migration. The trouble starts with history: who owned what, when it was created, which records were closed and how they link together. These are the issues that most often surface in the final test cycle, with the approach that avoids each one.",
+    sections: [
+      {
+        title: "Keep the history honest",
+        paragraphs: [
+          "Created on: every imported row gets today's date unless you set overriddencreatedon during the create. It can only be set on create, so it must be in the first load, not a fix-up afterwards.",
+          "Owners: map legacy users to Dataverse users or teams before the load and pass ownerid explicitly. Records owned by the integration user break both reporting and security, because ownership drives Business Unit level access.",
+        ],
+      },
+      {
+        title: "Load in the right order",
+        paragraphs: [
+          "Load parents before children, and records in their open state before you close them. Cases, opportunities and activities usually need to be created open and then closed through the proper requests, so that resolution records and status reasons stay valid.",
+          "Use alternate keys built from the legacy system's IDs and upsert. Re-running a failed batch then updates instead of duplicating, and lookups can be resolved by key without a separate ID-mapping table.",
+        ],
+      },
+      {
+        title: "Switch off what should not fire",
+        paragraphs: [
+          "Plug-ins, flows and duplicate detection rules written for daily users can send emails, create tasks or slow the load to a crawl. List them and decide which should stay active. For code-based loads, Dataverse lets an authorised caller bypass custom synchronous logic per request; otherwise disable the rest during the migration window, with a script to turn them back on.",
+        ],
+      },
+      {
+        title: "Rehearse and reconcile",
+        paragraphs: [
+          "Run at least one full rehearsal with production-sized data and time it. Reconcile counts per table and per status, and spot-check a sample of records end to end with a business user. A migration is finished when the numbers match and the business agrees, not when the tool says it succeeded.",
+        ],
+      },
+    ],
+    takeaway: "Set created dates and owners on first load, load in dependency order with alternate keys, pause automation, and rehearse with real volumes.",
+    sources: [
+      { label: "Microsoft Learn · Use Upsert to create or update a record", url: "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-upsert-insert-update-record" },
+      { label: "Microsoft Learn · Bypass custom Dataverse logic", url: "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/bypass-custom-business-logic" },
+    ],
+  },
+  {
+    slug: "model-driven-form-javascript-performance",
+    category: "JavaScript",
+    title: "Slow model-driven forms: finding the JavaScript that holds them back",
+    summary: "Heavy OnLoad scripts, synchronous requests and too many tabs make forms crawl. A practical approach to measuring and fixing client-side performance.",
+    publishedAt: "2026-12-25",
+    status: "Problem solving",
+    intro: "When a Dynamics 365 form takes several seconds to become usable, users start avoiding the system. Client-side code is a common cause, and it is also one of the easiest to fix once you can see what is happening.",
+    sections: [
+      {
+        title: "Measure with the right tools",
+        paragraphs: [
+          "Use Live monitor in Power Apps to record a form load: it lists network calls, script handlers and how long each takes. Add the browser's developer tools for detail on individual requests. Run Solution checker as well; it flags known anti-patterns in web resources, such as synchronous requests and unsupported DOM access.",
+        ],
+      },
+      {
+        title: "Fix the common patterns",
+        paragraphs: [
+          "Replace synchronous XMLHttpRequest calls with Xrm.WebApi, which is asynchronous, and use async OnLoad handlers so the platform can wait for them properly. Retrieve only the columns you need, and combine several lookups into one query where possible.",
+          "Do less on load. Logic that only matters on a hidden tab can run when the tab is expanded; subgrids and quick views on collapsed tabs do not need to load first. Use formContext rather than the deprecated Xrm.Page, and avoid reaching into the page HTML, which is unsupported and breaks with updates.",
+        ],
+      },
+      {
+        title: "Keep it fast",
+        paragraphs: [
+          "Treat form load time as a measured requirement. Record a baseline with Live monitor, review new scripts against it before release, and keep each form focused on its main job. A form with fewer, well-chosen fields and lean scripts is faster and easier to use.",
+        ],
+      },
+    ],
+    takeaway: "Measure with Live monitor, move to asynchronous Xrm.WebApi calls and async OnLoad handlers, and defer work that the user does not need on first view.",
+    sources: [
+      { label: "Microsoft Learn · Debug a model-driven app with Live monitor", url: "https://learn.microsoft.com/en-us/power-apps/maker/monitor-modelapps" },
+      { label: "Microsoft Learn · Monitor model-driven app forms", url: "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/monitor-form-checker" },
+    ],
+  },
+  {
     slug: "power-platform-developer-environments-december-2026",
     category: "Power Platform",
     title: "Power Platform developer environments: what to do before January 2027",
