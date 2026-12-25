@@ -44,6 +44,7 @@ async function render() {
   }
 }
 
-render().then(bytes => parentPort.postMessage({ bytes })).catch(() => {
+render().then(bytes => parentPort.postMessage({ bytes })).catch((error) => {
+  console.error("Cover render failed:", error?.message || error);
   parentPort.postMessage({ error: "This cover could not be read. Use an undamaged image or an unprotected PDF/Word document." });
 });

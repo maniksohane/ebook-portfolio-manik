@@ -97,7 +97,12 @@ function renderInWorker(bytes, format) {
       if (result.error) reject(coverError(result.error, 422));
       else resolve(Buffer.from(result.bytes));
     });
-    worker.once("error", () => { settled = true; clearTimeout(timeout); reject(coverError("Unable to render this cover. Try a PDF or image export.", 422)); });
+    worker.once("error", (error) => {
+      settled = true;
+      clearTimeout(timeout);
+      console.error("Cover renderer worker failed:", error?.code || "", error?.message || error);
+      reject(coverError("Unable to render this cover. Try a PDF or image export.", 422));
+    });
     worker.once("exit", () => {
       clearTimeout(timeout);
       if (!settled) reject(coverError("Cover conversion stopped. Try a smaller cover file.", 422));
