@@ -8,7 +8,7 @@ import { usePathname } from "next/navigation";
 const navigation = [
   { label: "Consulting", href: "/consulting" },
   { label: "Blogs", href: "/blog" },
-  { label: "About the Author", href: "/about" },
+  { label: "About Us", href: "/about" },
 ];
 
 export default function Navbar() {
@@ -38,7 +38,7 @@ export default function Navbar() {
             className="brand-logo h-8 w-8 shrink-0 sm:h-10 sm:w-10"
           />
 
-          <span>Ebooks <span className="text-brand-500">by Manik!</span></span>
+          <span>Consultancy <span className="text-brand-500">Services</span></span>
         </Link>
 
         <div className="hidden items-center gap-8 md:flex">

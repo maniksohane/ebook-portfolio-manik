@@ -1,3 +1,4 @@
+import SiteFooter from "../../../components/SiteFooter";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, CalendarDays, Clock3, ExternalLink } from "lucide-react";
@@ -102,6 +103,7 @@ export default async function BlogArticle({ params }) {
           ))}
         </div>
       </section>
+      <SiteFooter />
     </main>
   );
 }

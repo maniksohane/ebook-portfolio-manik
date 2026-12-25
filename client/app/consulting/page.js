@@ -1,3 +1,4 @@
+import SiteFooter from "../../components/SiteFooter";
 import Link from "next/link";
 import { ArrowUpRight, BriefcaseBusiness, MessageCircle, Users, ClipboardList, FileText, LockKeyhole } from "lucide-react";
 import Navbar from "../../components/Navbar";
@@ -59,6 +60,7 @@ export default function ConsultingPage() {
           </div>
         </div>
       </section>
+      <SiteFooter />
     </main>
   );
 }

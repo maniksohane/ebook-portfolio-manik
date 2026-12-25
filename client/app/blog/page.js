@@ -1,3 +1,4 @@
+import SiteFooter from "../../components/SiteFooter";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Clock3 } from "lucide-react";
 import Navbar from "../../components/Navbar";
@@ -61,6 +62,7 @@ export default function BlogPage() {
           {posts.map((post) => <BlogCard key={post.slug} post={post} />)}
         </div>
       </section>
+      <SiteFooter />
     </main>
   );
 }

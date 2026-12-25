@@ -1,3 +1,4 @@
+import SiteFooter from "../../components/SiteFooter";
 import Navbar from "../../components/Navbar";
 import EbookRoadmap from "../../components/EbookRoadmap";
 import EbookShowcase from "../../components/EbookShowcase";
@@ -27,9 +28,7 @@ export default function Page() {
       <Navbar />
       <EbookShowcase showAll />
       <EbookRoadmap />
-      <footer className="border-t border-line px-5 py-8 text-center text-sm text-muted sm:px-6">
-        © {new Date().getFullYear()} Consultancy Services. All rights reserved.
-      </footer>
+      <SiteFooter />
     </main>
   );
 }
