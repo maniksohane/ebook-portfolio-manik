@@ -18,10 +18,10 @@ export const business = {
   legalUpdated: "26 December 2026",
 };
 
-// Official social profiles, shown in the footer and the Contact page. Add the
-// Facebook page here once its address is known.
+// Official social profiles, shown in the footer and the Contact page.
 export const socialLinks = [
   { label: "Instagram", handle: "@consultancyservicesindore", href: "https://www.instagram.com/consultancyservicesindore" },
+  { label: "Facebook", handle: "Consultancy Services", href: "https://www.facebook.com/profile.php?id=61597898318520" },
 ];
 
 export const legalLinks = [

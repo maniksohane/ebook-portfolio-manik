@@ -1,4 +1,4 @@
-import { business } from "./business.mjs";
+import { business, socialLinks } from "./business.mjs";
 import { siteOrigin } from "./site.mjs";
 
 // The site presents the business, never a person, so structured data names
@@ -14,7 +14,7 @@ export function organizationJsonLd() {
         "@id": organizationId,
         name: business.name,
         url: siteOrigin,
-        logo: `${siteOrigin}/logo.png`,
+        logo: `${siteOrigin}/brand-mark.png`,
         image: `${siteOrigin}/og-ebooks.png`,
         email: business.email,
         telephone: business.phone.replace(/\s/g, ""),
@@ -28,7 +28,7 @@ export function organizationJsonLd() {
         },
         areaServed: "Worldwide",
         knowsAbout: ["Microsoft Dynamics 365", "Dataverse", "Power Platform", "Power Apps", "Copilot Studio", "Power Pages", "SharePoint"],
-        sameAs: [`https://www.instagram.com/${business.instagram}/`],
+        sameAs: socialLinks.map((link) => link.href),
       },
       {
         "@type": "WebSite",
