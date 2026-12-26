@@ -1,3 +1,5 @@
+import { hasBookPage } from "./bookPages.mjs";
+
 export function ebookAnchor(ebook) {
   const value = String(ebook?.slug || ebook?.id || "ebook")
     .trim()
@@ -10,8 +12,8 @@ export function ebookAnchor(ebook) {
 
 export function buildEbookShare(ebook, origin) {
   const siteOrigin = new URL(origin).origin;
-  const url = new URL("/ebooks", siteOrigin);
-  url.hash = ebookAnchor(ebook);
+  const url = hasBookPage(ebook?.slug) ? new URL(`/ebooks/${ebook.slug}`, siteOrigin) : new URL("/ebooks", siteOrigin);
+  if (!hasBookPage(ebook?.slug)) url.hash = ebookAnchor(ebook);
 
   const title = String(ebook?.title || "Ebook").trim();
   const subject = `Take a look at ${title}`;

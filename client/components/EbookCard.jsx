@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import Link from "next/link";
 import { BookOpen, FileText } from "lucide-react";
 import RazorpayCheckout from "./RazorpayCheckout";
 import EbookShare from "./EbookShare";
 import { ebookAnchor } from "../lib/ebookShare.mjs";
-import { formatLocalPrice, loadVisitorPrice } from "../lib/localPrice.mjs";
+import PriceTag from "./PriceTag";
+import { bookPath } from "../lib/bookPages.mjs";
 
 const DESCRIPTION_PREVIEW_LENGTH = 190;
 
@@ -20,13 +22,7 @@ function descriptionPreview(description) {
 }
 
 export default function EbookCard({ ebook }) {
-  const [visitor, setVisitor] = useState(null);
-  useEffect(() => {
-    let active = true;
-    loadVisitorPrice().then((data) => { if (active) setVisitor(data); });
-    return () => { active = false; };
-  }, []);
-  const localPrice = visitor && visitor.currency !== "INR" ? formatLocalPrice(ebook.price, visitor.currency, visitor.rate) : "";
+  const page = bookPath(ebook);
 
   const [failedCover, setFailedCover] = useState(null);
   const [descriptionExpanded, setDescriptionExpanded] = useState(false);
@@ -35,11 +31,7 @@ export default function EbookCard({ ebook }) {
   const hasLongDescription = description.length > DESCRIPTION_PREVIEW_LENGTH;
   const descriptionId = `ebook-description-${ebook.id}`;
 
-  return (
-    <article id={ebookAnchor(ebook)} className="group flex h-full min-w-0 scroll-mt-24 flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-sm transition-shadow duration-300 hover:shadow-[0_14px_35px_rgba(23,23,23,0.09)] target:ring-2 target:ring-brand-500">
-      <div className="relative flex aspect-[4/3] w-full shrink-0 items-center justify-center overflow-hidden border-b border-line bg-[#ede9e7] p-6 sm:p-8">
-        <div aria-hidden="true" className="absolute -right-12 -top-12 h-36 w-36 rounded-full border-[26px] border-white/50" />
-        {showCover ? (
+  const coverArt = showCover ? (
           <img
             src={ebook.coverImage}
             alt={`${ebook.title} — ebook cover`}
@@ -53,7 +45,15 @@ export default function EbookCard({ ebook }) {
             <BookOpen size={40} aria-hidden="true" />
             <p className="text-sm">Cover unavailable</p>
           </div>
-        )}
+        );
+
+  return (
+    <article id={ebookAnchor(ebook)} className="group flex h-full min-w-0 scroll-mt-24 flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-sm transition-shadow duration-300 hover:shadow-[0_14px_35px_rgba(23,23,23,0.09)] target:ring-2 target:ring-brand-500">
+      <div className="relative flex aspect-[4/3] w-full shrink-0 items-center justify-center overflow-hidden border-b border-line bg-[#ede9e7] p-6 sm:p-8">
+        <div aria-hidden="true" className="absolute -right-12 -top-12 h-36 w-36 rounded-full border-[26px] border-white/50" />
+        {page ? (
+          <Link href={page} aria-label={`Open the page for ${ebook.title}`} className="relative z-10 flex h-full w-full items-center justify-center">{coverArt}</Link>
+        ) : coverArt}
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col p-5 text-left sm:p-6">
@@ -62,7 +62,7 @@ export default function EbookCard({ ebook }) {
           {ebook.pages > 0 && <span className="inline-flex items-center gap-1"><FileText size={13} aria-hidden="true" />{ebook.pages} pages</span>}
         </div>
         <h3 className="break-words text-xl font-bold leading-snug tracking-tight text-ink">
-          {ebook.title}
+          {page ? <Link href={page} className="hover:text-brand-600">{ebook.title}</Link> : ebook.title}
         </h3>
 
         {description && (
@@ -89,23 +89,7 @@ export default function EbookCard({ ebook }) {
         )}
 
         <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-6">
-          <div>
-            {localPrice ? (
-              <div className="flex items-baseline gap-1.5">
-                <p className="text-2xl font-black tracking-tight text-ink">{localPrice}</p>
-                {!localPrice.includes(visitor.currency) && (
-                  <span className="text-xs font-medium text-muted">{visitor.currency}</span>
-                )}
-              </div>
-            ) : (
-              <div className="flex items-baseline gap-1.5">
-                <p className="text-2xl font-black tracking-tight text-ink">
-                  ₹{Number(ebook.price).toLocaleString("en-IN", { maximumFractionDigits: 2 })}
-                </p>
-                <span className="text-xs font-medium text-muted">INR</span>
-              </div>
-            )}
-          </div>
+          <PriceTag ebook={ebook} />
           <div className="flex flex-wrap justify-end gap-2">
             <EbookShare ebook={ebook} />
             <RazorpayCheckout ebook={ebook} />

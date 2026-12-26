@@ -1,12 +1,14 @@
 import { blogPosts } from "../lib/blogPosts";
 
 import { siteOrigin } from "../lib/site.mjs";
+import { bookPages } from "../lib/bookPages.mjs";
 
 export default function sitemap() {
   const now = new Date();
   const pages = [
     { path: "", priority: 1 },
     { path: "/ebooks", priority: 0.9 },
+    ...Object.keys(bookPages).map((slug) => ({ path: `/ebooks/${slug}`, priority: 0.85 })),
     { path: "/blog", priority: 0.8 },
     { path: "/about", priority: 0.6 },
     { path: "/consulting", priority: 0.6 },
