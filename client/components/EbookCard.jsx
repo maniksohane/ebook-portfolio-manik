@@ -48,9 +48,9 @@ export default function EbookCard({ ebook }) {
         );
 
   return (
-    <article id={ebookAnchor(ebook)} className="group flex h-full min-w-0 scroll-mt-24 flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-sm transition-shadow duration-300 hover:shadow-[0_14px_35px_rgba(23,23,23,0.09)] target:ring-2 target:ring-brand-500">
-      <div className="relative flex aspect-[4/3] w-full shrink-0 items-center justify-center overflow-hidden border-b border-line bg-[#ede9e7] p-6 sm:p-8">
-        <div aria-hidden="true" className="absolute -right-12 -top-12 h-36 w-36 rounded-full border-[26px] border-white/50" />
+    <article id={ebookAnchor(ebook)} className="lift group flex h-full min-w-0 scroll-mt-28 flex-col overflow-hidden rounded-3xl border border-line bg-white target:ring-2 target:ring-brand-500">
+      <div className="relative flex aspect-[4/3] w-full shrink-0 items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_70%_20%,#ffe6eb_0,#f1ecea_45%,#e8e2df_100%)] p-6 sm:p-8">
+        <div aria-hidden="true" className="absolute -right-12 -top-12 h-36 w-36 rounded-full border-[26px] border-white/60" />
         {page ? (
           <Link href={page} aria-label={`Open the page for ${ebook.title}`} className="relative z-10 flex h-full w-full items-center justify-center">{coverArt}</Link>
         ) : coverArt}
@@ -58,7 +58,7 @@ export default function EbookCard({ ebook }) {
 
       <div className="flex min-w-0 flex-1 flex-col p-5 text-left sm:p-6">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-muted">
-          <span className="rounded-md bg-brand-100 px-2.5 py-1 font-bold text-brand-600">{ebook.category || "E-book"}</span>
+          <span className="rounded-full bg-brand-100 px-3 py-1 font-bold text-brand-600">{ebook.category || "E-book"}</span>
           {ebook.pages > 0 && <span className="inline-flex items-center gap-1"><FileText size={13} aria-hidden="true" />{ebook.pages} pages</span>}
         </div>
         <h3 className="break-words text-xl font-bold leading-snug tracking-tight text-ink">

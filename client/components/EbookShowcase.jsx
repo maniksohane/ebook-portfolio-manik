@@ -59,15 +59,15 @@ export default function EbookShowcase({ showAll = false }) {
               Practical e-books for every stage of your Dynamics 365, Dataverse and Power Platform journey, from fundamentals to solution architecture.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <a href="#library" className="inline-flex items-center gap-3 rounded-lg bg-brand-500 px-6 py-3.5 text-sm font-bold text-white shadow-[0_10px_25px_rgba(223,21,52,0.20)] transition hover:bg-brand-600">
+              <a href="#library" className="inline-flex items-center gap-3 rounded-full bg-brand-500 px-6 py-3.5 text-sm font-bold text-white shadow-[0_10px_25px_rgba(223,21,52,0.20)] transition hover:bg-brand-600">
                 Explore e-books <ArrowDown size={17} aria-hidden="true" />
               </a>
-              <a href="#roadmap-heading" className="inline-flex items-center gap-2 rounded-lg border border-line bg-white px-5 py-3.5 text-sm font-bold text-ink transition hover:border-brand-500/50 hover:text-brand-500">
+              <a href="#roadmap-heading" className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-5 py-3.5 text-sm font-bold text-ink transition hover:border-brand-500/50 hover:text-brand-500">
                 Learning roadmap <ArrowRight size={16} aria-hidden="true" />
               </a>
             </div>
           </div>
-          <div className="cover-stage relative isolate aspect-[6/5] overflow-hidden rounded-[1.75rem] sm:aspect-[5/4] lg:aspect-[6/5]">
+          <div className="hero-night relative isolate aspect-[6/5] overflow-hidden rounded-[2rem] sm:aspect-[5/4] lg:aspect-[6/5]">
             <div aria-hidden="true" className="absolute -right-16 -top-24 h-80 w-80 rounded-full border-[48px] border-brand-500/15" />
             <div aria-hidden="true" className="absolute bottom-[11%] left-[12%] h-6 w-[76%] rounded-full bg-black/65 blur-2xl" />
             {heroBooks.length > 0 ? heroBooks.map((ebook, index) => (
@@ -85,7 +85,7 @@ export default function EbookShowcase({ showAll = false }) {
             </div>
           </div>
         </div>
-        <div className="mt-9 grid grid-cols-1 gap-3 rounded-2xl border border-line bg-white px-5 py-5 text-sm font-medium text-muted sm:grid-cols-3 sm:gap-6 sm:px-7">
+        <div className="mt-9 grid grid-cols-1 gap-3 rounded-3xl border border-line bg-white/80 backdrop-blur px-5 py-5 text-sm font-medium text-muted sm:grid-cols-3 sm:gap-6 sm:px-7">
           <span className="flex items-center gap-3"><CircleCheck size={18} className="text-brand-500" aria-hidden="true" /> Practical, structured learning</span>
           <span className="flex items-center gap-3 sm:justify-center"><Download size={18} className="text-brand-500" aria-hidden="true" /> Digital e-books</span>
           <span className="flex items-center gap-3 sm:justify-end"><ShieldCheck size={18} className="text-brand-500" aria-hidden="true" /> Secure payment via Razorpay</span>
@@ -96,10 +96,10 @@ export default function EbookShowcase({ showAll = false }) {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.17em] text-brand-500">The library</p>
-            <h2 className="mt-3 text-3xl font-bold tracking-[-0.04em] sm:text-5xl">Find your next chapter.</h2>
+            <h2 className="mt-3 text-3xl font-black tracking-[-0.04em] sm:text-5xl">Find your next chapter.</h2>
             <p className="mt-3 text-base leading-7 text-muted">Choose a guide tailored to the skills you want to develop.</p>
           </div>
-          {status === "ready" && <span className="rounded-md border border-line bg-white px-4 py-2 text-sm font-semibold text-muted">{ebooks.length} e-books</span>}
+          {status === "ready" && <span className="rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-muted">{ebooks.length} e-books</span>}
         </div>
 
         {status === "loading" ? (
@@ -124,7 +124,7 @@ export default function EbookShowcase({ showAll = false }) {
         )}
         {!showAll && <Link href="/ebooks" className="mt-6 inline-flex items-center gap-2 font-semibold text-brand-500">View all e-books <ArrowUpRight size={17} aria-hidden="true" /></Link>}
 
-        <div className="mt-12 grid gap-5 rounded-2xl border border-line bg-white p-6 sm:p-8 md:grid-cols-[1fr_auto] md:items-center">
+        <div className="mt-12 grid gap-5 rounded-3xl border border-line bg-white p-6 sm:p-8 md:grid-cols-[1fr_auto] md:items-center">
           <div className="flex items-start gap-4 sm:gap-6">
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-brand-500">Why these guides exist</p>

@@ -16,8 +16,8 @@ export const metadata = {
   description:
     "Practical Microsoft Dynamics 365 CE, Dataverse and Power Platform e-books by Consultancy Services.",
   icons: {
-    icon: "/logo.png",
-    apple: "/logo.png",
+    icon: [{ url: "/favicon-48.png", sizes: "48x48", type: "image/png" }, { url: "/brand-mark.png", sizes: "512x512", type: "image/png" }],
+    apple: "/apple-touch-icon.png",
   },
   openGraph: {
     siteName: "Consultancy Services",
@@ -25,6 +25,10 @@ export const metadata = {
     images: [{ url: "/og-ebooks.png", width: 1200, height: 630, alt: "Consultancy Services: Dynamics 365 and Power Platform e-books from beginner to pro" }],
   },
   twitter: { card: "summary_large_image", images: ["/og-ebooks.png"] },
+};
+
+export const viewport = {
+  themeColor: "#121011",
 };
 
 export default function RootLayout({ children }) {

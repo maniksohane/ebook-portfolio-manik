@@ -26,8 +26,9 @@ export default function Navbar() {
   }, []);
 
   return (
-    <nav className="fixed top-0 z-50 w-full border-b border-line bg-white/95 shadow-[0_2px_15px_rgba(24,19,17,0.035)] backdrop-blur-xl">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 md:py-4">
+    <nav className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
+      <div className="mx-auto max-w-7xl rounded-2xl border border-white/60 bg-white/80 shadow-[0_10px_35px_-12px_rgba(18,16,17,0.25)] ring-1 ring-ink/5 backdrop-blur-xl backdrop-saturate-150">
+      <div className="flex items-center justify-between gap-3 px-3 py-2.5 sm:px-5 md:py-3">
         <Link
           href="/"
           onClick={() => setMenuOpen(false)}
@@ -35,20 +36,20 @@ export default function Navbar() {
         >
           <span
             aria-hidden="true"
-            className="brand-logo h-8 w-8 shrink-0 sm:h-10 sm:w-10"
+            className="brand-logo h-8 w-8 shrink-0 sm:h-9 sm:w-9"
           />
 
           <span>Consultancy <span className="text-brand-500">Services</span></span>
         </Link>
 
-        <div className="hidden items-center gap-8 md:flex">
+        <div className="hidden items-center gap-1 md:flex">
           {navigation.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               aria-current={isActive(item.href) ? "page" : undefined}
-              className={`relative py-2 text-sm font-semibold transition hover:text-brand-500 ${
-                isActive(item.href) ? "text-brand-500 after:absolute after:inset-x-0 after:-bottom-1 after:h-0.5 after:rounded-full after:bg-brand-500" : "text-muted"
+              className={`rounded-full px-4 py-2 text-sm font-semibold transition hover:bg-ink/5 hover:text-ink ${
+                isActive(item.href) ? "bg-brand-500/10 text-brand-600" : "text-muted"
               }`}
             >
               {item.label}
@@ -58,7 +59,7 @@ export default function Navbar() {
           <Link
             href="/ebooks"
             aria-current={pathname === "/ebooks" ? "page" : undefined}
-            className="flex items-center gap-2 rounded-lg bg-ink px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-500"
+            className="ml-3 flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_-8px_rgba(18,16,17,0.6)] transition hover:bg-brand-500"
           >
             E-Books
             <ArrowUpRight size={16} aria-hidden="true" />
@@ -70,10 +71,10 @@ export default function Navbar() {
             href="/ebooks"
             onClick={() => setMenuOpen(false)}
             aria-current={pathname === "/ebooks" ? "page" : undefined}
-            className={`flex h-10 items-center gap-2 rounded-lg border px-3 text-xs font-bold transition active:scale-[0.98] min-[400px]:px-4 ${
+            className={`flex h-10 items-center gap-2 rounded-full border px-3 text-xs font-bold transition active:scale-[0.98] min-[400px]:px-4 ${
               pathname === "/ebooks"
                 ? "border-brand-500 bg-brand-500 text-white"
-                : "border-line bg-paper text-ink"
+                : "border-ink bg-ink text-white"
             }`}
             aria-label="Browse E-Books"
           >
@@ -84,7 +85,7 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => setMenuOpen((open) => !open)}
-            className="flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-white text-ink transition hover:border-brand-500/40"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-ink transition hover:border-brand-500/40"
             aria-expanded={menuOpen}
             aria-controls="mobile-navigation"
             aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
@@ -96,13 +97,13 @@ export default function Navbar() {
 
       <div
         id="mobile-navigation"
-        className={`overflow-hidden border-t bg-white transition-[max-height,opacity] duration-300 md:hidden ${
+        className={`overflow-hidden border-t transition-[max-height,opacity] duration-300 md:hidden ${
           menuOpen
             ? "max-h-[420px] border-line opacity-100"
             : "max-h-0 border-transparent opacity-0"
         }`}
       >
-        <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6">
+        <div className="px-4 py-2 sm:px-5">
           {navigation.map((item) => (
             <Link
               key={item.href}
@@ -116,6 +117,7 @@ export default function Navbar() {
             </Link>
           ))}
         </div>
+      </div>
       </div>
     </nav>
   );

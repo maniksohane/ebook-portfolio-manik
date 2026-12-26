@@ -1,7 +1,7 @@
 import { Mail, MapPin, MessageCircle, Phone, ShieldCheck } from "lucide-react";
 import Navbar from "../../components/Navbar";
 import SiteFooter from "../../components/SiteFooter";
-import { business } from "../../lib/business.mjs";
+import { business, socialLinks } from "../../lib/business.mjs";
 
 export const metadata = {
   title: "Contact Us | Consultancy Services",
@@ -35,6 +35,17 @@ export default function ContactPage() {
             </a>
           ))}
         </div>
+
+        {socialLinks.length > 0 && (
+          <div className="mt-5 flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-white p-6">
+            <p className="text-sm font-bold">Follow us</p>
+            {socialLinks.map((link) => (
+              <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer me" className="rounded-full border border-line px-4 py-2 text-sm font-semibold text-muted transition hover:border-brand-500/40 hover:text-brand-600">
+                {link.label} · {link.handle}
+              </a>
+            ))}
+          </div>
+        )}
 
         <div className="mt-5 grid gap-5 md:grid-cols-2">
           <div className="rounded-2xl border border-line bg-white p-6">
