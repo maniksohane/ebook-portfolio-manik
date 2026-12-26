@@ -21,7 +21,7 @@ const services = [
 ];
 
 const principles = [
-  { icon: Target, title: "Microsoft best practice first", description: "Every recommendation is grounded in Microsoft's documented guidance, not shortcuts that break at the next release." },
+  { icon: Target, title: "Microsoft best practice first", description: "Our recommendations follow Microsoft's documented guidance, not shortcuts that break at the next release." },
   { icon: Wrench, title: "Built from real projects", description: "Our advice comes from hands-on delivery, so it explains the why as well as the how." },
   { icon: Globe2, title: "Clients in India and abroad", description: "We work with teams worldwide and bill in your currency, with secure online payments." },
 ];

@@ -15,7 +15,7 @@ export const business = {
   shopsRegistration: "INDO261208SE001368",
   udyamRegistration: "UDYAM-MP-23-0326763",
   jurisdiction: "Indore, Madhya Pradesh",
-  legalUpdated: "25 December 2026",
+  legalUpdated: "26 December 2026",
 };
 
 export const legalLinks = [

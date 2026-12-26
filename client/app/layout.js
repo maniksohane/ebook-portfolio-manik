@@ -3,6 +3,8 @@ import { siteOrigin } from "../lib/site.mjs";
 import { Inter } from "next/font/google";
 import WhatsAppButton from "../components/WhatsAppButton";
 import { Analytics } from "@vercel/analytics/next";
+import JsonLd from "../components/JsonLd";
+import { organizationJsonLd } from "../lib/structuredData.mjs";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -31,6 +33,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={inter.variable}>
       <body>
+        <JsonLd data={organizationJsonLd()} />
         {children}
         <WhatsAppButton />
         <Analytics />

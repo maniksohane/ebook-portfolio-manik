@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, CalendarDays, Clock3, ExternalLink } from "lucide-react";
 import Navbar from "../../../components/Navbar";
 import BlogShare from "../../../components/BlogShare";
+import JsonLd from "../../../components/JsonLd";
+import { breadcrumbJsonLd, organizationId } from "../../../lib/structuredData.mjs";
 import { blogBaseUrl, blogDate, blogPosts, blogReadingTime, blogSocialImage, getBlogPost } from "../../../lib/blogPosts";
 
 export const dynamicParams = false;
@@ -42,10 +44,26 @@ export default async function BlogArticle({ params }) {
   if (!post) notFound();
   const url = `${blogBaseUrl}/${post.slug}`;
   const related = blogPosts.filter((entry) => entry.slug !== post.slug).slice(0, 2);
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    description: post.summary,
+    image: blogSocialImage(post.slug),
+    datePublished: `${post.publishedAt}T00:00:00+05:30`,
+    dateModified: `${post.updatedAt || post.publishedAt}T00:00:00+05:30`,
+    mainEntityOfPage: url,
+    articleSection: post.category,
+    inLanguage: "en",
+    author: { "@id": organizationId, "@type": "Organization", name: "Consultancy Services" },
+    publisher: { "@id": organizationId },
+  };
 
   return (
     <main className="min-h-screen bg-paper text-ink">
       <Navbar />
+      <JsonLd data={articleJsonLd} />
+      <JsonLd data={breadcrumbJsonLd([["Home", "/"], ["Blog", "/blog"], [post.title, `/blog/${post.slug}`]])} />
       <article className="mx-auto max-w-4xl px-5 pb-16 pt-28 sm:px-6 sm:pt-36">
         <Link href="/blog" className="inline-flex items-center gap-2 text-sm font-semibold text-brand-500 hover:text-brand-600"><ArrowLeft size={16} aria-hidden="true" /> All blogs</Link>
         <header className="mt-9 border-b border-line pb-9">
