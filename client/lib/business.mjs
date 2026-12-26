@@ -4,7 +4,7 @@
 export const business = {
   name: "Consultancy Services",
   nature: "Sole proprietorship",
-  grievanceOfficer: "Admin",
+  grievanceOfficer: "Grievance Officer, Consultancy Services",
   addressLines: ["Scheme 94", "Indore, Madhya Pradesh 452016", "India"],
   phone: "+91 83497 06598",
   phoneHref: "tel:+918349706598",

@@ -57,7 +57,7 @@ const sections = [
     "Our services are meant for adults. We do not knowingly collect data from anyone under 18.",
   ]},
   { heading: "Grievance Officer", body: [
-    `${business.grievanceOfficer}, Grievance Officer, ${business.name}, ${business.addressLines.join(", ")}. Email: ${business.email}. Phone: ${business.phone}. We acknowledge complaints within 48 hours and aim to resolve them within one month.`,
+    `${business.grievanceOfficer}, ${business.addressLines.join(", ")}. Email: ${business.email}. Phone: ${business.phone}. We acknowledge complaints within 48 hours and aim to resolve them within one month.`,
   ]},
 ];
 
