@@ -8,6 +8,58 @@ export function blogSocialImage(slug) {
 
 export const blogPosts = [
   {
+    slug: "case-management-agent-dynamics-365-customer-service",
+    ebook: { slug: "the-dynamics-365-ce-crm-customer-service-bible", title: "The Dynamics 365 CE/CRM Customer Service Bible", why: "The Customer Service Bible explains cases, queues, routing, email-to-case rules, SLAs and the Copilot Service workspace, the foundations the Case Management Agent builds on." },
+    category: "Customer Service",
+    title: "The Case Management Agent: letting AI create, update, chase and close cases in Dynamics 365 Customer Service",
+    summary: "Half of a service agent's day goes on typing case details and chasing customers who never reply. Microsoft's Case Management Agent can do both. What it does, the controls that keep people in charge, and how to roll it out safely.",
+    publishedAt: "2026-12-27",
+    status: "AI and agents",
+    intro: "Ask any service team where the time goes and two answers come up again and again: filling in case fields after a chat or email, and chasing customers who have gone quiet so the case can finally be closed. The Case Management Agent in Dynamics 365 Customer Service is built for exactly those two jobs. It predicts and fills case fields, creates cases from conversations, sends follow-up emails and closes cases that get no reply.",
+    sections: [
+      {
+        title: "Creating and updating cases",
+        paragraphs: [
+          "The agent can create cases on its own from voice, live chat and other digital messaging conversations, picking out the key details and filling the fields you choose. It only fills a field when the conversation gives it enough context, and for chat it works with authenticated chats only.",
+          "It also predicts field values when a representative creates a case from an email or conversation, and when automatic record creation rules turn an incoming email into a case. Representatives see the suggested values and can change them before saving. Update rules decide which fields the agent may predict, under which conditions, such as only for product-defect cases, and in what order the rules run. With no update rules, the agent updates nothing on its own.",
+        ],
+      },
+      {
+        title: "Following up and closing",
+        paragraphs: [
+          "The second half of the agent handles the cases that sit waiting for a customer. Rules start a follow-up based on the content of the customer's email, on a status reason such as On Hold, or both. You set how many follow-up emails go out, how long to wait between them and which email templates to use, including template groups for different languages.",
+          "If the customer still doesn't reply after the last follow-up, the agent resolves the case. Microsoft's own example uses three follow-ups 48 hours apart for cases older than seven days. Copilot can also fill in the resolution details when a case is closed.",
+        ],
+      },
+      {
+        title: "The controls that keep people in charge",
+        paragraphs: [
+          "Every follow-up rule has a level of automation. With Require human confirmation, the agent drafts the email and prepares the closure, but a representative sends it and closes the case. With Full automation, the agent sends follow-ups and closes cases itself. Start with human confirmation and move rules to full automation only when the drafts are consistently right.",
+          "Two tools help you test before you trust. Simulations run the agent's predictions against up to 100 existing cases, or an uploaded sample, and show how often it matches what people chose. Shadow mode, in preview, evaluates the agent's actions on live cases without sending emails or changing records. Both use Copilot or AI credits in the same way as real runs.",
+        ],
+      },
+      {
+        title: "What to get ready",
+        paragraphs: [
+          "The agent sits on top of your existing case setup, so the basics matter: clean case fields and choice values, automatic record creation rules for email, unified routing and Contact Center channels for conversations, and agent experience profiles that give representatives access. It runs on Power Platform pay-as-you-go billing linked to an Azure subscription, so agree a budget and watch usage during the pilot.",
+          "The Customer Service Bible covers all of these foundations: how a case is born, the data model behind it, queues and routing, email-to-case, SLAs and the Copilot Service workspace. Teams that already understand those pieces can switch the agent on with far fewer surprises.",
+        ],
+      },
+      {
+        title: "A safe rollout plan",
+        paragraphs: [
+          "Pick one line of business and two or three fields with clear, well-used values, such as category and product. Run a simulation, fix the fields where accuracy is low, then turn on AI-assisted case creation so representatives review every prediction. Add one follow-up rule with human confirmation for a single status reason.",
+          "Measure handling time per case, the share of predictions representatives change, and how many stale cases get closed each week. Widen the rules and the automation level step by step as the numbers prove out.",
+        ],
+      },
+    ],
+    takeaway: "The Case Management Agent removes two of the most tedious parts of service work, data entry and chasing silent customers. Start with simulations and human confirmation, then automate the rules that prove themselves.",
+    sources: [
+      { label: "Microsoft Learn · Set up Case Management Agent for case creation and update", url: "https://learn.microsoft.com/en-us/dynamics365/customer-service/administer/set-up-autonomous-case-agents" },
+      { label: "Microsoft Learn · Set up Case Management Agent for case follow-up and closure", url: "https://learn.microsoft.com/en-us/dynamics365/customer-service/administer/set-up-case-closure" },
+    ],
+  },
+  {
     slug: "field-service-scheduling-operations-agent-dispatchers",
     ebook: { slug: "the-dynamics-365-ce-crm-field-service-bible", title: "The Dynamics 365 CE/CRM Field Service Bible", why: "The Field Service Bible explains work orders, requirements, bookings, resources and Universal Resource Scheduling end to end, the foundations the agent optimises." },
     category: "Field Service",

@@ -1,4 +1,5 @@
 import { ebookAnchor } from "../../../lib/ebookShare.mjs";
+import { bookPath } from "../../../lib/bookPages.mjs";
 import SiteFooter from "../../../components/SiteFooter";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -99,7 +100,7 @@ export default async function BlogArticle({ params }) {
                 <h2 className="mt-2 text-xl font-bold sm:text-2xl">{post.ebook.title}</h2>
                 <p className="mt-2 max-w-xl text-base leading-7 text-white/75">{post.ebook.why}</p>
               </div>
-              <Link href={`/ebooks#${ebookAnchor(post.ebook)}`} className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl bg-brand-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-brand-500 sm:self-center">
+              <Link href={bookPath(post.ebook) || `/ebooks#${ebookAnchor(post.ebook)}`} className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl bg-brand-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-brand-500 sm:self-center">
                 Get the e-book <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </aside>
