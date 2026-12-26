@@ -1,4 +1,6 @@
 import Link from "next/link";
+import JsonLd from "../../../components/JsonLd";
+import { breadcrumbJsonLd, organizationId } from "../../../lib/structuredData.mjs";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, CircleCheck, FileText, ShieldCheck } from "lucide-react";
 import Navbar from "../../../components/Navbar";
@@ -59,18 +61,21 @@ export default async function BookPage({ params }) {
     "@context": "https://schema.org",
     "@type": "Book",
     name: ebook.title,
+    description: extra.tagline,
+    inLanguage: "en",
     bookFormat: "https://schema.org/EBook",
     numberOfPages: ebook.pages || undefined,
     image: ebook.coverImage || undefined,
     url: `${siteOrigin}/ebooks/${slug}`,
-    publisher: { "@type": "Organization", name: "Consultancy Services" },
+    publisher: { "@type": "Organization", "@id": organizationId, name: "Consultancy Services" },
     offers: { "@type": "Offer", price: ebook.price, priceCurrency: ebook.currency || "INR", availability: "https://schema.org/InStock", url: `${siteOrigin}/ebooks/${slug}` },
   };
 
   return (
     <main className="min-h-screen bg-paper text-ink">
       <Navbar />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <JsonLd data={jsonLd} />
+      <JsonLd data={breadcrumbJsonLd([["Home", "/"], ["E-books", "/ebooks"], [ebook.title, `/ebooks/${slug}`]])} />
       <section className="mx-auto max-w-7xl px-5 pb-12 pt-20 sm:px-6 sm:pt-32">
         <Link href="/ebooks" className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-brand-500"><ArrowLeft size={15} aria-hidden="true" /> All e-books</Link>
         <div className="mt-3 grid items-start gap-5 sm:mt-5 sm:gap-8 lg:grid-cols-[.8fr_1.2fr] lg:gap-14">

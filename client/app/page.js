@@ -9,7 +9,7 @@ import { business } from "../lib/business.mjs";
 
 export const metadata = {
   alternates: { canonical: "/" },
-  title: "Consultancy Services | Dynamics 365 & Power Platform consulting, job support and e-books",
+  title: "Dynamics 365 & Power Platform Consulting and E-books | Consultancy Services",
   description: "Dynamics 365 CE, Dataverse and Power Platform consultancy, project discussions, one-to-one sessions, learning guidance, job support and practical e-books, from Indore to clients worldwide.",
   openGraph: {
     title: "Consultancy Services | Dynamics 365 & Power Platform",

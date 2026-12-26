@@ -4,7 +4,7 @@
 export const business = {
   name: "Consultancy Services",
   nature: "Sole proprietorship",
-  grievanceOfficer: "Admin",
+  grievanceOfficer: "Grievance Officer, Consultancy Services",
   addressLines: ["Scheme 94", "Indore, Madhya Pradesh 452016", "India"],
   phone: "+91 83497 06598",
   phoneHref: "tel:+918349706598",
@@ -15,7 +15,7 @@ export const business = {
   shopsRegistration: "INDO261208SE001368",
   udyamRegistration: "UDYAM-MP-23-0326763",
   jurisdiction: "Indore, Madhya Pradesh",
-  legalUpdated: "25 December 2026",
+  legalUpdated: "26 December 2026",
 };
 
 // Official social profiles, shown in the footer and the Contact page. Add the

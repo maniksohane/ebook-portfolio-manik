@@ -493,6 +493,11 @@ export default function RazorpayCheckout({ ebook }) {
                     : "Continue to Payment"}
                 </button>}
 
+                {action === "pay" && !download && (
+                  <p className="mt-4 text-center text-xs leading-5 text-muted">
+                    By continuing you agree to our <a href="/terms" target="_blank" className="underline">Terms</a> and <a href="/refund-policy" target="_blank" className="underline">Refund Policy</a>. E-books are digital downloads and cannot be returned once delivered. We use your details to deliver your e-book and invoice (<a href="/privacy" target="_blank" className="underline">Privacy Policy</a>).
+                  </p>
+                )}
                 <p className="mt-4 text-center text-xs text-muted">
                   Secure payment powered by Razorpay
                 </p>
