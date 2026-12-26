@@ -180,7 +180,31 @@ async function sendConsultingPaymentReceipt({ agreement, invoice }) {
   });
 }
 
+async function sendEnquiryEmail({ replyTo, subject, text, html }) {
+  const config = getEmailConfig();
+  const transport = createTransport(config);
+  try {
+    const info = await transport.sendMail({
+      from: `Consultancy Services website <${config.user}>`,
+      to: (process.env.ENQUIRY_EMAIL || "admin@consultancyservices.in").trim(),
+      cc: config.user,
+      ...(config.bcc ? { bcc: config.bcc } : {}),
+      replyTo,
+      subject,
+      text,
+      html,
+    });
+    if (!info.accepted?.length) throw emailError("EMAIL_DELIVERY_FAILED", "The enquiry email was not accepted.");
+    return { id: info.messageId, provider: "gmail" };
+  } catch (error) {
+    throw smtpError(error);
+  } finally {
+    transport.close();
+  }
+}
+
 module.exports = {
+  sendEnquiryEmail,
   sendPurchaseEmail,
   verifyEmailConnection,
   sendConsultingInvoiceReminder,

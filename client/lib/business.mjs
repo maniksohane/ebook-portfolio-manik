@@ -9,6 +9,7 @@ export const business = {
   phone: "+91 83497 06598",
   phoneHref: "tel:+918349706598",
   whatsappHref: "https://wa.me/918349706598",
+  whatsappMessage: "Hello Consultancy Services, I would like to discuss",
   email: "admin@consultancyservices.in",
   instagram: "consultancyservicesindore",
   shopsRegistration: "INDO261208SE001368",

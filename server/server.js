@@ -77,6 +77,7 @@ app.use("/api/ebooks", ebookRoutes);
 app.use("/api/payment", paymentRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/consulting", consultingRoutes);
+app.use("/api/enquiries", require("./routes/enquiryRoutes"));
 
 app.use((req, res) => res.status(404).json({ success: false, message: "API route not found." }));
 

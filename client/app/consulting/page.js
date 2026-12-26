@@ -2,6 +2,8 @@ import SiteFooter from "../../components/SiteFooter";
 import Link from "next/link";
 import { ArrowUpRight, BriefcaseBusiness, ClipboardList, FileText, GraduationCap, LifeBuoy, LockKeyhole, MessageCircle, Users } from "lucide-react";
 import Navbar from "../../components/Navbar";
+import BookCallForm from "../../components/BookCallForm";
+import { business } from "../../lib/business.mjs";
 
 export const metadata = {
   alternates: { canonical: "/consulting" },
@@ -45,6 +47,7 @@ export default function ConsultingPage() {
             </div>
             <div className="relative mt-9 flex flex-wrap items-center gap-4">
               <Link href="/consulting/account" className="inline-flex items-center gap-3 rounded-lg bg-brand-500 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-brand-600">Client login <ArrowUpRight size={17} aria-hidden="true" /></Link>
+              <a href="#book-a-call" className="inline-flex items-center gap-2 rounded-lg border border-white/25 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-white/10">Book a call</a>
               <span className="flex items-center gap-1.5 text-xs text-white/65"><FileText size={16} aria-hidden="true" /> Monthly invoices</span>
             </div>
           </aside>
@@ -59,6 +62,21 @@ export default function ConsultingPage() {
                 <p className="mt-2 leading-7 text-muted">{text}</p>
               </article>
             ))}
+          </div>
+        </div>
+        <div id="book-a-call" className="mt-12 scroll-mt-28 border-t border-line pt-10 sm:mt-16 sm:pt-12">
+          <div className="grid gap-8 lg:grid-cols-[.8fr_1.2fr] lg:gap-14">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.17em] text-brand-500">Talk to us</p>
+              <h2 className="mt-4 text-3xl font-bold tracking-[-0.04em] sm:text-4xl">Book a call</h2>
+              <p className="mt-4 text-lg leading-8 text-muted">Whether it&apos;s a project, a one-to-one session, learning guidance or job support, tell us a little about it and we&apos;ll arrange a time that suits you.</p>
+              <ul className="mt-6 space-y-3 text-base text-ink">
+                <li>Reply within one working day</li>
+                <li>Mon–Sat, 10 am–7 pm IST</li>
+                <li>Prefer chat? <a href={business.whatsappHref} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-600 underline">Message us on WhatsApp</a></li>
+              </ul>
+            </div>
+            <BookCallForm />
           </div>
         </div>
       </section>

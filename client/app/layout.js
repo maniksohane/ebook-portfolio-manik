@@ -1,6 +1,7 @@
 import "./globals.css";
 import { siteOrigin } from "../lib/site.mjs";
 import { Inter } from "next/font/google";
+import WhatsAppButton from "../components/WhatsAppButton";
 import { Analytics } from "@vercel/analytics/next";
 
 const inter = Inter({
@@ -31,6 +32,7 @@ export default function RootLayout({ children }) {
     <html lang="en" className={inter.variable}>
       <body>
         {children}
+        <WhatsAppButton />
         <Analytics />
       </body>
     </html>
