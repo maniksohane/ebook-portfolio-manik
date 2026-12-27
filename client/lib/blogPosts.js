@@ -8,6 +8,58 @@ export function blogSocialImage(slug) {
 
 export const blogPosts = [
   {
+    slug: "marketing-agents-customer-insights-journeys",
+    ebook: { slug: "dynamics-365-ce-crm-marketing-bible-2026", title: "The Dynamics 365 CE/CRM Customer Insights/Marketing Bible", why: "The Marketing Bible explains real-time journeys, segments, consent, emails and Customer Insights - Data from the ground up, the building blocks both agents depend on." },
+    category: "Marketing",
+    title: "Two AI agents for marketers: building journeys and timing emails in Customer Insights - Journeys",
+    summary: "Microsoft has added two agents to Dynamics 365 Customer Insights - Journeys. One turns a plain-language goal into a journey, the other picks when each email goes out. Both are in preview. What they do, what they need, and how to try them safely.",
+    publishedAt: "2026-12-28",
+    status: "AI and agents",
+    intro: "Marketing teams spend a surprising amount of time on two mechanical jobs: wiring up the steps, waits and branches of a journey, and guessing the best time to send each email. Dynamics 365 Customer Insights - Journeys now has an agent for each. The Journey Creation Agent builds the structure of a journey from a description, and the Outreach Optimization Agent chooses send times from your own engagement history. Both are preview features, so they are for testing, not yet for production campaigns.",
+    sections: [
+      {
+        title: "Journey Creation Agent: describe it, then review it",
+        paragraphs: [
+          "You start a new journey, choose Journey Creation Agent, and describe your goal in plain language, for example a welcome journey that starts when a contact joins a segment and sends onboarding emails over the first ten days. Typing a slash lets you pick existing segments and content. The agent may ask clarifying questions, then proposes the journey type, steps, wait periods, branches and entry and exit conditions.",
+          "You refine the proposal in follow-up messages, then choose Review and refine to open it in the normal journey designer. Nothing goes live until you publish it yourself. It replaces the earlier Journey Copilot.",
+        ],
+      },
+      {
+        title: "What it does not do yet",
+        paragraphs: [
+          "In this release the agent assembles assets you already have. It does not create segments or write email, text or push content, so it works best when your segments exist and your messages are at least in draft. If a channel is not set up, such as push notifications without a push app, it may leave those steps out. It works in English only, and it can only use assets your account has permission to see.",
+        ],
+      },
+      {
+        title: "Outreach Optimization Agent: let the data pick the send time",
+        paragraphs: [
+          "This agent is a step you add anywhere in a journey. You select one or more emails, and it schedules each one at the time your audience is most likely to engage, based on aggregated historical engagement. With several emails it spaces them out using the same data. When there is no history yet, it falls back to a generic strategy.",
+          "For a sequence you set a goal, such as all emails sent, any link clicked or selected links clicked, and an end date before which every send must happen. The journey can then branch on Goal met or Goal not met. The agent respects quiet times and consent: a contact who has opted out of email on an address gets nothing at that address.",
+        ],
+      },
+      {
+        title: "What to get ready",
+        paragraphs: [
+          "Both agents are switched on in the Dynamics 365 AI Hub and use Copilot credits, which are allocated through Copilot Studio capacity, so agree a budget before the pilot. The Journey Creation Agent arrived with version 1.1.65002.153 and uses Anthropic's models, so your tenant must be opted in through the Microsoft 365 admin center and the Power Platform admin center. Users need the Marketing Manager or Marketing Professional role or an equivalent.",
+          "The agents are only as good as the foundations under them: clean segments, consent records that are right, and email content that is ready to use. The Marketing Bible covers those foundations step by step, from real-time journeys and triggers to segments, consent and Customer Insights - Data.",
+        ],
+      },
+      {
+        title: "A safe way to try them",
+        paragraphs: [
+          "Use a test environment and one simple journey, such as a welcome series. Ask the Journey Creation Agent to build it, compare the result with the journey you would have built, and note what you had to change. Then add the Outreach Optimization Agent to a low-risk email sequence, set a sensible end date, and compare open and click rates with a similar send at a fixed time.",
+          "Keep a person reviewing every journey before it is published, watch Copilot credit use, and wait for general availability before relying on either agent for important campaigns.",
+        ],
+      },
+    ],
+    takeaway: "The Journey Creation Agent speeds up building journeys and the Outreach Optimization Agent takes the guesswork out of send times. Both are in preview, so test them now on simple journeys and keep a marketer in charge of what gets published.",
+    sources: [
+      { label: "Microsoft Learn · Journey Creation Agent (preview)", url: "https://learn.microsoft.com/en-us/dynamics365/customer-insights/journeys/journey-creation-agent" },
+      { label: "Microsoft Learn · Outreach Optimization Agent (preview)", url: "https://learn.microsoft.com/en-gb/dynamics365/customer-insights/journeys/outreach-optimization-agent" },
+      { label: "Microsoft Learn · What's new in Customer Insights - Journeys", url: "https://learn.microsoft.com/en-us/dynamics365/customer-insights/journeys/whats-new-marketing" },
+    ],
+  },
+  {
     slug: "case-management-agent-dynamics-365-customer-service",
     ebook: { slug: "the-dynamics-365-ce-crm-customer-service-bible", title: "The Dynamics 365 CE/CRM Customer Service Bible", why: "The Customer Service Bible explains cases, queues, routing, email-to-case rules, SLAs and the Copilot Service workspace, the foundations the Case Management Agent builds on." },
     category: "Customer Service",
