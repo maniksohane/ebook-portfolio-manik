@@ -8,6 +8,56 @@ export function blogSocialImage(slug) {
 
 export const blogPosts = [
   {
+    slug: "dynamics-365-sales-agents-guide-for-sales-leaders",
+    ebook: { slug: "the-dynamics-365-ce-crm-sales-bible", title: "The Dynamics 365 CE/CRM Sales Bible", why: "The Sales Bible walks through leads, qualification, opportunities, quotes and the full lead-to-invoice process, the data every Sales agent reads and writes." },
+    category: "Sales",
+    title: "Seven AI agents in Dynamics 365 Sales: which one does what, and where to start",
+    summary: "Dynamics 365 Sales now lists seven AI agents and assistants, from lead qualification to closing deals and answering questions about your pipeline. A plain guide for sales leaders: what each one does, the controls that matter, and a sensible first pilot.",
+    publishedAt: "2026-12-29",
+    status: "AI and agents",
+    intro: "Microsoft's list of AI agents in Dynamics 365 Sales has grown quickly, and the names are easy to mix up. Some work on their own in the background, some answer questions, and some sit inside Microsoft 365 Copilot. This guide puts them side by side, explains the controls that keep sellers in charge, and suggests where most sales teams should begin.",
+    sections: [
+      {
+        title: "The agents that work on leads and deals",
+        paragraphs: [
+          "The Sales Qualification Agent researches leads, judges whether each one fits your target customer profile, drafts or sends outreach emails and engages with leads. The Sales Opportunity Agent researches open opportunities, flags emerging risks and highlights the promising ones. The Sales Close Agent goes furthest: Microsoft describes it as managing the sales cycle end to end, engaging customers, recommending products, handling objections and driving transactions to closure, using templated personalization for outreach and follow-ups.",
+        ],
+      },
+      {
+        title: "The agents that help sellers think and prioritise",
+        paragraphs: [
+          "The Sales Research Agent lets you ask complex business questions about your sales data in plain language, as a dialog. The Recommended Actions Agent gives sellers a prioritised list of what to do next on their opportunities. The Sales agent in Microsoft 365 Copilot lets sellers search, summarise and act on CRM data from Outlook, Teams and the other Microsoft 365 apps they already use. AI-powered data enrichment fills in opportunity details from sellers' email conversations with customers.",
+        ],
+      },
+      {
+        title: "A closer look at lead qualification",
+        paragraphs: [
+          "The Sales Qualification Agent has two modes, research only, or research and engage, and an organisation can create only one of them. In research-only mode it studies each lead and its company using your configured knowledge sources, public web results and Dataverse data, compares it with your ideal customer profile and drafts an outreach email that the seller reviews, edits and sends.",
+          "You choose which security roles it works for, because it only processes leads owned by sellers in those roles. It works on the standard lead table, and it sends only the company name, website and the Dataverse fields you choose to the web search, not personal data. The more complete your lead records are, the better its research.",
+        ],
+      },
+      {
+        title: "The controls that matter",
+        paragraphs: [
+          "Microsoft recommends deploying agents in a sandbox or test environment first and importing them into production once they behave as expected. The Agent insights dashboard shows how the Sales Qualification Agent and the Sales Close Agent are performing. Check data residency too: depending on service availability, the data agents use can be processed and stored outside your primary region, which matters for regulated customers.",
+          "Some agents are still marked as preview in Microsoft's documentation, such as the Sales Research Agent, so confirm the status of each one in your region before you plan a production roll-out.",
+        ],
+      },
+      {
+        title: "Where to start",
+        paragraphs: [
+          "For most teams the safest first step is the Sales Qualification Agent in research-only mode, for one team and one lead source. Sellers keep every email decision, and you learn quickly whether your ideal customer profile and lead data are good enough. Measure time from lead to first contact and the share of drafts sellers send with few changes.",
+          "Every agent depends on a clean sales process underneath: well-used lead sources, honest qualification, opportunities with real close dates and products. The Sales Bible covers that process from the first lead to the paid invoice, which is the best preparation for any of these agents.",
+        ],
+      },
+    ],
+    takeaway: "Dynamics 365 Sales now has agents for qualifying leads, watching opportunities, closing deals and answering pipeline questions. Start with lead qualification in research-only mode, test in a sandbox, and fix your sales data before you automate outreach.",
+    sources: [
+      { label: "Microsoft Learn · AI agents in Dynamics 365 Sales", url: "https://learn.microsoft.com/dynamics365/sales/ai-agent-overview" },
+      { label: "Microsoft Learn · FAQ for the Sales Qualification Agent", url: "https://learn.microsoft.com/en-au/dynamics365/sales/faqs-sales-qualification-agent" },
+    ],
+  },
+  {
     slug: "marketing-agents-customer-insights-journeys",
     ebook: { slug: "dynamics-365-ce-crm-marketing-bible-2026", title: "The Dynamics 365 CE/CRM Customer Insights/Marketing Bible", why: "The Marketing Bible explains real-time journeys, segments, consent, emails and Customer Insights - Data from the ground up, the building blocks both agents depend on." },
     category: "Marketing",
