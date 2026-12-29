@@ -8,6 +8,74 @@ export function blogSocialImage(slug) {
 
 export const blogPosts = [
   {
+    "slug": "dynamics-365-vs-salesforce-sales-cloud-comparison",
+    "ebook": {
+      "slug": "the-dynamics-365-ce-crm-sales-bible",
+      "title": "The Dynamics 365 CE/CRM Sales Bible",
+      "why": "The Sales Bible walks through the full Dynamics 365 Sales process, from lead to invoice, so you can see exactly what you get before you compare or migrate."
+    },
+    "category": "Strategy",
+    "title": "Dynamics 365 Sales vs Salesforce Sales Cloud: where Dynamics 365 comes out ahead",
+    "summary": "A side-by-side look at list prices, built-in AI, Microsoft 365 and Teams, and the low-code platform underneath. Every figure comes from the vendors' own pricing pages, so you can check it yourself.",
+    "publishedAt": "2026-12-30",
+    "status": "Leadership briefing",
+    "intro": "Most CRM comparisons are either vendor marketing or opinion. This one sticks to what Microsoft and Salesforce publish on their own pricing pages, and looks at the four things that decide most CRM choices: what you pay per seat, where the AI sits, how well the CRM fits the tools your people already use, and what you can build on top. For organisations that already run on Microsoft 365, Dynamics 365 Sales has some clear advantages.",
+    "sections": [
+      {
+        "title": "Price per seat at list price",
+        "paragraphs": [
+          "Microsoft's US pricing page lists Dynamics 365 Sales Professional at $65 per user per month, Sales Enterprise at $105 and Sales Premium at $150, all paid yearly. Salesforce's Sales Cloud page lists Starter Suite at $25, Pro Suite at $100, and the newer Core, Advanced and Max editions at $195, $395 and $550 per user per month, billed annually.",
+          "The tiers are not identical, so compare like for like. Salesforce bundles things into Core and above, such as Slack Business+, Tableau Next, Premier Success and a pool of Flex Credits. Even so, the step from a solid mid-tier CRM to one with AI built in is much smaller on the Microsoft side: $105 for Sales Enterprise against $195 for Salesforce Core."
+        ]
+      },
+      {
+        "title": "AI and agents included from the middle tier",
+        "paragraphs": [
+          "Microsoft says Sales Enterprise includes Copilot in Dynamics 365 and agentic capabilities: Copilot in Dynamics 365 Sales, Outlook and Teams, plus access to the Sales Qualification, Opportunity, Research and Close agents (the Close agent is in preview). Sales Premium adds 1,000 Copilot Credits per user per month for running pre-built and custom agents, plus Sales Insights, recommended actions and AI data enrichment.",
+          "On Salesforce's page, built-in AI starts at the Core edition, and Agentforce skills are listed as available for purchase on Core and Advanced. Agentforce for Sales is listed as included in Max. In other words, the agents a sales team actually works with are part of the Dynamics 365 seat at a lower tier."
+        ]
+      },
+      {
+        "title": "It lives where your people already work",
+        "paragraphs": [
+          "Every Dynamics 365 Sales plan lists Microsoft 365 interoperation, and Copilot works inside Outlook and Teams, not only in the CRM screen. Sellers can track emails and meetings, look up accounts and update opportunities from the apps they spend the day in. For a company that already pays for Microsoft 365, identity, security and compliance run on the same Microsoft Entra tenant, which keeps administration and audits simpler."
+        ]
+      },
+      {
+        "title": "One platform underneath: Dataverse and Power Platform",
+        "paragraphs": [
+          "Dynamics 365 Sales is built on Dataverse, the same data platform as Power Apps, Power Automate and Copilot Studio. That means the same tables, security roles and solutions carry from your CRM into custom apps, approval flows and agents. Be aware that Microsoft lists extra Power Platform licences for some custom apps and automation, so cost those in your plan.",
+          "Microsoft also made Dynamics 365 Activate for CRM generally available in November 2026, to help organisations assess a Salesforce environment, map objects and processes, and move data across. We covered it in an earlier briefing."
+        ]
+      },
+      {
+        "title": "How to run a fair comparison",
+        "paragraphs": [
+          "List prices are a starting point. Price your real seat mix, add-ons and storage, and ask both vendors for a quote. Then run the same two or three sales scenarios in a trial of each, with your own data. If your teams live in Outlook and Teams and you want agents without moving to a top-tier edition, Dynamics 365 Sales is very hard to beat."
+        ]
+      }
+    ],
+    "takeaway": "At list price, Dynamics 365 Sales Enterprise gives you Copilot and sales agents for $105 a seat, works inside Outlook and Teams, and sits on the same platform as Power Apps and Copilot Studio. Check current prices and run your own scenarios, but for Microsoft 365 organisations it is the stronger fit.",
+    "sources": [
+      {
+        "label": "Microsoft · Dynamics 365 Sales pricing",
+        "url": "https://www.microsoft.com/en-us/dynamics-365/products/sales/pricing"
+      },
+      {
+        "label": "Salesforce · Sales Cloud pricing",
+        "url": "https://www.salesforce.com/sales/pricing/"
+      },
+      {
+        "label": "Salesforce News · Salesforce simplifies editions (Sept 2026)",
+        "url": "https://www.salesforce.com/news/stories/salesforce-simplifies-editions-2026/"
+      },
+      {
+        "label": "Microsoft Dynamics 365 Blog · Ignite 2026: Introducing Dynamics 365 in Copilot",
+        "url": "https://www.microsoft.com/en-us/dynamics-365/blog/business-leader/2026/11/17/microsoft-ignite-2026-introducing-dynamics-365-in-copilot/"
+      }
+    ]
+  },
+  {
     slug: "dynamics-365-sales-agents-guide-for-sales-leaders",
     ebook: { slug: "the-dynamics-365-ce-crm-sales-bible", title: "The Dynamics 365 CE/CRM Sales Bible", why: "The Sales Bible walks through leads, qualification, opportunities, quotes and the full lead-to-invoice process, the data every Sales agent reads and writes." },
     category: "Sales",
