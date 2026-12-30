@@ -9,6 +9,8 @@ const {
   getAdminConsultingAgreements,
   resendConsultingReminder,
   createConsultingClient,
+  getConsultingClients,
+  updateConsultingClient,
   resetConsultingClientPassword,
   releaseConsultingInvoice,
   getConsultingGatewaySettings,
@@ -28,7 +30,9 @@ router.get("/consulting/agreements", getAdminConsultingAgreements);
 router.get("/consulting/gateway", getConsultingGatewaySettings);
 router.post("/consulting/agreements", createConsultingAgreement);
 router.delete("/consulting/agreements/:agreementId", deleteConsultingAgreement);
+router.get("/consulting/clients", getConsultingClients);
 router.post("/consulting/clients", createConsultingClient);
+router.patch("/consulting/clients/:clientId", updateConsultingClient);
 router.post("/consulting/clients/reset-password", resetConsultingClientPassword);
 router.get("/consulting/exchange-rate/:currency", getConsultingExchangeRate);
 router.post("/consulting/agreements/:agreementId/invoices", releaseConsultingInvoice);

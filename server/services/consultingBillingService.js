@@ -114,7 +114,10 @@ function buildInvoiceRows(agreement) {
 
 async function createAgreement(input, adminUserId) {
   if (input.billingMode) {
-    const payload = { ...validateEngagement(input), created_by: adminUserId };
+    const client = input.clientId ? await loadClient(input.clientId) : null;
+    const details = client ? { ...input, clientName: client.name, clientEmail: client.email, clientPhone: client.phone } : input;
+    const payload = { ...validateEngagement(details), ...validateAutomation(input), created_by: adminUserId };
+    payload.client_id = client?.id || await findClientIdByEmail(payload.client_email);
     const { data, error } = await supabase.from("consulting_agreements").insert(payload).select().single();
     if (error) {
       if (error.code === "23505") throw Object.assign(new Error("An active agreement already exists for this client and start month."), { status: 409 });
@@ -178,6 +181,51 @@ function validateEngagement(input) {
   };
 }
 
+function validateAutomation(input) {
+  const auto = input.autoInvoice === true || input.autoInvoice === "true";
+  const day = input.invoiceDay === undefined || input.invoiceDay === "" ? 1 : Number(input.invoiceDay);
+  const terms = input.paymentTermsDays === undefined || input.paymentTermsDays === "" ? 7 : Number(input.paymentTermsDays);
+  if (auto && input.billingMode !== "fixed") throw badRequest("Automatic invoices are available for fixed monthly fees only.");
+  if (!Number.isInteger(day) || day < 1 || day > 28) throw badRequest("Choose an invoice day between 1 and 28.");
+  if (!Number.isInteger(terms) || terms < 0 || terms > 60) throw badRequest("Payment terms must be between 0 and 60 days.");
+  return { auto_invoice: auto, invoice_day: day, payment_terms_days: terms };
+}
+
+// Which month's invoice is due today for an automatic agreement, if any.
+function automaticInvoiceFor(agreement, today) {
+  if (!agreement.auto_invoice || agreement.status !== "active" || agreement.deleted_at || agreement.billing_mode !== "fixed") return null;
+  const now = dateParts(today), start = dateParts(agreement.first_due_date);
+  if (!now || !start || now.day < Number(agreement.invoice_day || 1)) return null;
+  const cycle = (now.year - start.year) * 12 + now.month - start.month + 1;
+  if (cycle < 1 || (agreement.duration_months != null && cycle > agreement.duration_months)) return null;
+  return {
+    billingMonth: today.slice(0, 7),
+    dueDate: addDays(today, Number(agreement.payment_terms_days ?? 7)),
+  };
+}
+
+async function generateAutomaticInvoices(now = new Date()) {
+  const today = todayInIndia(now);
+  const { data, error } = await supabase.from("consulting_agreements")
+    .select("*,consulting_invoices(billing_month)")
+    .eq("auto_invoice", true).eq("status", "active").eq("billing_mode", "fixed").is("deleted_at", null);
+  if (error) throw error;
+  const results = [];
+  for (const agreement of data || []) {
+    const next = automaticInvoiceFor(agreement, today);
+    if (!next) continue;
+    if ((agreement.consulting_invoices || []).some(invoice => invoice.billing_month?.slice(0, 7) === next.billingMonth)) continue;
+    try {
+      const result = await releaseInvoice(agreement.id, { ...next, testPayment: false }, { auto: true });
+      results.push({ agreementId: agreement.id, created: true, emailSent: result.emailSent });
+    } catch (releaseError) {
+      if (releaseError.status !== 409) console.error("Automatic consulting invoice failed:", agreement.id, releaseError.code || releaseError.message);
+      results.push({ agreementId: agreement.id, created: false });
+    }
+  }
+  return results;
+}
+
 function buildReleasedInvoice(agreement, input) {
   if (agreement.status !== "active" || !["fixed", "hourly", "manual"].includes(agreement.billing_mode)) throw badRequest("This agreement does not accept new monthly invoices.", 409);
   const period = String(input.billingMonth || "") + "-01";
@@ -224,13 +272,14 @@ async function getInrExchangeRate(value, { manualRate, now = new Date() } = {}) 
   }
 }
 
-async function releaseInvoice(agreementId, input) {
+async function releaseInvoice(agreementId, input, { auto = false } = {}) {
   if (!uuidPattern.test(String(agreementId || ""))) throw badRequest("Invalid agreement.");
   const { data: agreement, error } = await supabase.from("consulting_agreements").select("*").eq("id", agreementId).maybeSingle();
   if (error) throw error;
   if (!agreement) throw badRequest("Agreement not found.", 404);
   const row = buildReleasedInvoice(agreement, input);
-  row.payment_gateway = chooseConsultingGateway(input.testPayment);
+  row.payment_gateway = chooseConsultingGateway(auto ? false : input.testPayment);
+  row.auto_generated = auto;
   if (row.currency !== "INR") {
     const quote = await getInrExchangeRate(row.currency, { manualRate: input.manualInrRate });
     row.inr_exchange_rate = quote.rate;
@@ -273,6 +322,82 @@ async function provisionClient(input = {}) {
   if (error) throw badRequest("Could not create account. If this email already has an account, use that existing login.", 409);
   if (!data?.user?.id) throw new Error("Account was not created.");
   return { email, password };
+}
+
+const gstinPattern = /^[0-9]{2}[A-Z0-9]{10}[0-9A-Z]Z[0-9A-Z]$/;
+const clientColumns = "id,name,email,phone,company,billing_address,gstin,notes,user_id,created_at,updated_at";
+
+function optionalText(value, max, label) {
+  const text = String(value ?? "").trim();
+  if (text.length > max) throw badRequest(`${label} must be ${max} characters or fewer.`);
+  return text || null;
+}
+
+function validateClient(input = {}) {
+  const name = String(input.name || "").trim();
+  const email = String(input.email || "").trim().toLowerCase();
+  const phone = String(input.phone || "").trim();
+  if (!name || name.length > 150) throw badRequest("Enter the client's name (up to 150 characters).");
+  if (!emailPattern.test(email)) throw badRequest("Enter a valid client email address.");
+  if (!phonePattern.test(phone)) throw badRequest("Enter a valid client phone number.");
+  const gstin = optionalText(input.gstin, 15, "GSTIN")?.toUpperCase() || null;
+  if (gstin && !gstinPattern.test(gstin)) throw badRequest("Enter a valid 15-character GSTIN, or leave it blank.");
+  return {
+    name, email, phone, gstin,
+    company: optionalText(input.company, 150, "Company"),
+    billing_address: optionalText(input.billingAddress, 500, "Billing address"),
+    notes: optionalText(input.notes, 1000, "Notes"),
+  };
+}
+
+async function loadClient(id) {
+  if (!uuidPattern.test(String(id || ""))) throw badRequest("Choose a valid client.");
+  const { data, error } = await supabase.from("consulting_clients").select(clientColumns).eq("id", id).maybeSingle();
+  if (error) throw error;
+  if (!data) throw badRequest("Client not found.", 404);
+  return data;
+}
+
+async function findClientIdByEmail(email) {
+  const { data, error } = await supabase.from("consulting_clients").select("id").eq("email", email).maybeSingle();
+  if (error) throw error;
+  return data?.id || null;
+}
+
+async function listClients() {
+  const { data, error } = await supabase.from("consulting_clients").select(clientColumns).order("name", { ascending: true });
+  if (error) throw error;
+  return data || [];
+}
+
+async function createClient(input = {}, adminUserId) {
+  const payload = { ...validateClient(input), created_by: adminUserId };
+  const createLogin = input.createLogin !== false && input.createLogin !== "false";
+  const { data: client, error } = await supabase.from("consulting_clients").insert(payload).select(clientColumns).single();
+  if (error) {
+    if (error.code === "23505") throw badRequest("A client with this email already exists. Edit that client instead.", 409);
+    throw error;
+  }
+  await supabase.from("consulting_agreements").update({ client_id: client.id }).eq("client_email", client.email).is("client_id", null);
+  if (!createLogin) return { client, credentials: null };
+  try {
+    return { client, credentials: await provisionClient({ name: client.name, email: client.email, password: input.password }) };
+  } catch (loginError) {
+    return { client, credentials: null, loginError: loginError.message };
+  }
+}
+
+async function updateClient(id, input = {}) {
+  const current = await loadClient(id);
+  const payload = validateClient({ ...input, email: current.email });
+  const { data: client, error } = await supabase.from("consulting_clients").update(payload).eq("id", id).select(clientColumns).single();
+  if (error) throw error;
+  // Keep open agreements' contact details in step for future invoices and emails.
+  const { error: syncError } = await supabase.from("consulting_agreements")
+    .update({ client_name: client.name, client_phone: client.phone })
+    .eq("client_id", id).is("deleted_at", null).eq("status", "active");
+  if (syncError) throw syncError;
+  return client;
 }
 
 async function findClientAuthUser(email, linkedId) {
@@ -358,7 +483,7 @@ async function deleteAgreement(agreementId, invoiceIds) {
 
 async function listAgreements() {
   const { data, error } = await supabase.from("consulting_agreements")
-    .select("*,consulting_invoices(*)")
+    .select("*,consulting_invoices(*),consulting_clients(company,billing_address,gstin)")
     .is("deleted_at", null)
     .order("created_at", { ascending: false });
   if (error) throw error;
@@ -367,8 +492,13 @@ async function listAgreements() {
 
 function normalizeAgreement(agreement) {
   const invoices = (agreement.consulting_invoices || agreement.invoices || []).slice().sort((a, b) => a.cycle_number - b.cycle_number);
-  const { consulting_invoices, ...rest } = agreement;
-  return { ...rest, invoices: invoices.map(currentInvoiceLink) };
+  const { consulting_invoices, consulting_clients, ...rest } = agreement;
+  const client = consulting_clients || {};
+  return {
+    ...rest,
+    client_company: client.company || null, client_billing_address: client.billing_address || null, client_gstin: client.gstin || null,
+    invoices: invoices.map(currentInvoiceLink),
+  };
 }
 
 async function linkClientAgreements(user) {
@@ -388,7 +518,7 @@ async function getClientPortal(user) {
   if (!user?.email_confirmed_at || user.is_anonymous) throw badRequest("A confirmed client email is required.", 403);
   await linkClientAgreements(user);
   const { data, error } = await supabase.from("consulting_agreements")
-    .select("*,consulting_invoices(*)")
+    .select("*,consulting_invoices(*),consulting_clients(company,billing_address,gstin)")
     .is("deleted_at", null)
     .eq("client_user_id", user.id)
     .order("created_at", { ascending: false });
@@ -469,7 +599,7 @@ async function claimAndIssueInvoice(invoice) {
       const paymentUrl = portalLink(claimed.id);
       const { data, error: issueError } = await supabase.from("consulting_invoices").update({
         status: "issued",
-        razorpay_invoice_number: "CS-" + claimed.id.replace(/-/g, "").toUpperCase(),
+        razorpay_invoice_number: claimed.razorpay_invoice_number || "CS-" + claimed.id.replace(/-/g, "").toUpperCase(),
         payment_url: paymentUrl,
         provider_status: "awaiting_checkout",
         issued_at: new Date().toISOString(),
@@ -589,4 +719,11 @@ module.exports = {
   provisionClient,
   resetClientPassword,
   getInrExchangeRate,
+  validateClient,
+  validateAutomation,
+  automaticInvoiceFor,
+  generateAutomaticInvoices,
+  listClients,
+  createClient,
+  updateClient,
 };

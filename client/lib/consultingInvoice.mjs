@@ -1,4 +1,5 @@
 import { siteOrigin } from "./site.mjs";
+import { business } from "./business.mjs";
 import { jsPDF } from "jspdf";
 
 const red = [204, 20, 42];
@@ -35,7 +36,7 @@ export function buildConsultingInvoice(agreement, invoice) {
   text("CONSULTANCY SERVICES", 15, 20, { size: 19, bold: true });
   text("101, Risi Kuteer, Plot No. ED 36, Sch. 94", 15, 27, { color: muted });
   text("Near Noble Public School, Ring Road, Khajrana, Indore", 15, 32, { color: muted });
-  text("Phone: +91 7869856016", 15, 37, { color: muted });
+  text(`Phone: +91 7869856016  ·  ${business.email}`, 15, 37, { color: muted });
   text("INVOICE", 195, 20, { size: 23, bold: true, color: red, align: "right" });
   text(paid ? "PAID" : "PAYMENT DUE", 195, 30, { size: 12, bold: true, color: paid ? [0, 110, 75] : red, align: "right" });
   if (test) text("TEST ONLY - NO REAL PAYMENT", 195, 39, { size: 9, bold: true, color: red, align: "right" });
@@ -49,10 +50,16 @@ export function buildConsultingInvoice(agreement, invoice) {
   const nameBottom = 62 + name.length * 5;
   pdf.setFont("helvetica", "normal");
   pdf.setFontSize(10);
-  const email = pdf.splitTextToSize(agreement.client_email, 85);
-  pdf.text(email, 15, nameBottom);
+  const billTo = [
+    agreement.client_company,
+    ...(agreement.client_billing_address ? String(agreement.client_billing_address).split(/\r?\n/) : []),
+    agreement.client_email,
+    agreement.client_gstin ? `GSTIN: ${agreement.client_gstin}` : null,
+  ].filter(Boolean).flatMap(line => pdf.splitTextToSize(line, 85));
+  const email = billTo;
+  pdf.text(billTo, 15, nameBottom);
   text("Invoice number", 112, 54, { color: muted });
-  text(number, 112, 60, { size: 8, bold: true });
+  text(number, 112, 60, { size: String(number).length > 20 ? 8 : 11, bold: true });
   text(`Issued: ${formatDate(invoice.issued_at)}`, 112, 68);
   text(`Due: ${formatDate(invoice.due_date)}`, 112, 74);
   const headerY = Math.max(86, nameBottom + email.length * 5 + 7);

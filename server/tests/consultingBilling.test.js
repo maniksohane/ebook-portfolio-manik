@@ -294,6 +294,7 @@ test("daily reminder endpoint fails closed without the configured scheduler secr
     "../services/consultingBillingService": {
       createAgreement() {}, getClientPortal() {}, listAgreements() {}, sendReminder() {},
       async processDueReminders() { runs++; return [{ sent: true }]; },
+      async generateAutomaticInvoices() { return [{ created: true }, { created: false }]; },
     },
   });
   const previous = process.env.CRON_SECRET;
@@ -310,8 +311,44 @@ test("daily reminder endpoint fails closed without the configured scheduler secr
     const accepted = await invoke("Bearer a-secure-cron-value");
     assert.equal(accepted.status, 200);
     assert.equal(accepted.body.sent, 1);
+    assert.equal(accepted.body.generated, 1);
     assert.equal(runs, 1);
   } finally {
     if (previous === undefined) delete process.env.CRON_SECRET; else process.env.CRON_SECRET = previous;
   }
+});
+
+test("automatic invoices start on the chosen day, stay inside the term and use payment terms", () => {
+  const billing = service();
+  const agreement = { auto_invoice: true, status: "active", billing_mode: "fixed", first_due_date: "2027-01-01", duration_months: 3, invoice_day: 5, payment_terms_days: 10 };
+  assert.equal(billing.automaticInvoiceFor(agreement, "2027-01-04"), null);
+  assert.deepEqual({ ...billing.automaticInvoiceFor(agreement, "2027-01-05") }, { billingMonth: "2027-01", dueDate: "2027-01-15" });
+  assert.deepEqual({ ...billing.automaticInvoiceFor(agreement, "2027-03-28") }, { billingMonth: "2027-03", dueDate: "2027-04-07" });
+  assert.equal(billing.automaticInvoiceFor(agreement, "2027-04-05"), null);
+  assert.equal(billing.automaticInvoiceFor(agreement, "2026-12-20"), null);
+  assert.equal(billing.automaticInvoiceFor({ ...agreement, auto_invoice: false }, "2027-01-05"), null);
+  assert.equal(billing.automaticInvoiceFor({ ...agreement, deleted_at: "2027-01-02" }, "2027-01-05"), null);
+  assert.equal(billing.automaticInvoiceFor({ ...agreement, billing_mode: "hourly" }, "2027-01-05"), null);
+  assert.ok(billing.automaticInvoiceFor({ ...agreement, duration_months: null }, "2029-06-05"));
+});
+
+test("automation settings are validated and only allowed for fixed fees", () => {
+  const billing = service();
+  assert.deepEqual({ ...billing.validateAutomation({ billingMode: "fixed", autoInvoice: true, invoiceDay: "3", paymentTermsDays: "14" }) }, { auto_invoice: true, invoice_day: 3, payment_terms_days: 14 });
+  assert.deepEqual({ ...billing.validateAutomation({ billingMode: "hourly" }) }, { auto_invoice: false, invoice_day: 1, payment_terms_days: 7 });
+  assert.throws(() => billing.validateAutomation({ billingMode: "hourly", autoInvoice: true }), /fixed monthly/);
+  assert.throws(() => billing.validateAutomation({ billingMode: "fixed", autoInvoice: true, invoiceDay: 31 }), /invoice day/);
+  assert.throws(() => billing.validateAutomation({ billingMode: "fixed", autoInvoice: true, paymentTermsDays: 90 }), /Payment terms/);
+});
+
+test("client details are normalised and GSTIN is checked", () => {
+  const billing = service();
+  const valid = billing.validateClient({ name: " Asha ", email: "Billing@Example.COM", phone: "+91 98765 43210", company: " Example Pvt Ltd ", gstin: "27aapfu0939f1zv" });
+  assert.equal(valid.name, "Asha");
+  assert.equal(valid.email, "billing@example.com");
+  assert.equal(valid.company, "Example Pvt Ltd");
+  assert.equal(valid.gstin, "27AAPFU0939F1ZV");
+  assert.equal(valid.billing_address, null);
+  assert.throws(() => billing.validateClient({ name: "A", email: "a@example.com", phone: "9876543210", gstin: "1234" }), /GSTIN/);
+  assert.throws(() => billing.validateClient({ name: "A", email: "nope", phone: "9876543210" }), /email/);
 });

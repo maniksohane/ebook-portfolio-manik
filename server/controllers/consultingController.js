@@ -6,15 +6,31 @@ const {
   processDueReminders,
   sendReminder,
   releaseInvoice,
-  provisionClient,
   resetClientPassword,
   getInrExchangeRate,
+  listClients,
+  createClient,
+  updateClient,
+  generateAutomaticInvoices,
 } = require("../services/consultingBillingService");
 
 async function createConsultingClient(req, res, next) {
   try {
     res.set("Cache-Control", "no-store");
-    res.status(201).json({ success: true, credentials: await provisionClient(req.body) });
+    res.status(201).json({ success: true, ...await createClient(req.body, req.user.id) });
+  } catch (error) { next(error); }
+}
+
+async function getConsultingClients(req, res, next) {
+  try {
+    res.set("Cache-Control", "no-store");
+    res.json({ success: true, clients: await listClients() });
+  } catch (error) { next(error); }
+}
+
+async function updateConsultingClient(req, res, next) {
+  try {
+    res.json({ success: true, client: await updateClient(req.params.clientId, req.body) });
   } catch (error) { next(error); }
 }
 
@@ -101,8 +117,15 @@ async function runConsultingReminders(req, res, next) {
     if (!secret || /^YOUR_|^placeholder/i.test(secret) || req.headers.authorization !== `Bearer ${secret}`) {
       return res.status(401).json({ success: false, message: "Invalid reminder scheduler authorization." });
     }
+    // Create this month's automatic invoices first; releasing one also emails it.
+    const generated = await generateAutomaticInvoices();
     const results = await processDueReminders();
-    res.json({ success: true, processed: results.length, sent: results.filter((item) => item.sent).length });
+    res.json({
+      success: true,
+      generated: generated.filter((item) => item.created).length,
+      processed: results.length,
+      sent: results.filter((item) => item.sent).length,
+    });
   } catch (error) { next(error); }
 }
 
@@ -114,6 +137,8 @@ module.exports = {
   resendConsultingReminder,
   runConsultingReminders,
   createConsultingClient,
+  getConsultingClients,
+  updateConsultingClient,
   resetConsultingClientPassword,
   releaseConsultingInvoice,
   getConsultingExchangeRate,

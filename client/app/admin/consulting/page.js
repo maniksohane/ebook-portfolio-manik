@@ -2,18 +2,19 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { createConsultingAgreement, createConsultingClient, deleteConsultingAgreement, getConsultingAgreements, getConsultingExchangeRate, getConsultingGatewaySettings, releaseConsultingInvoice, resendConsultingReminder, resetConsultingClientPassword } from "../../../lib/api";
+import { createConsultingAgreement, deleteConsultingAgreement, getConsultingAgreements, getConsultingClients, getConsultingExchangeRate, getConsultingGatewaySettings, releaseConsultingInvoice, resendConsultingReminder, resetConsultingClientPassword } from "../../../lib/api";
 import ConsultingAdminDashboard from "../../../components/ConsultingAdminDashboard";
+import ConsultingClients from "../../../components/ConsultingClients";
+import { downloadConsultingInvoice } from "../../../lib/consultingInvoice.mjs";
 
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const field = "mt-2 w-full rounded-xl border border-line bg-white p-3 text-ink";
 const modes = { fixed: "Fixed monthly", hourly: "Hourly", manual: "Manual amount", legacy: "Scheduled monthly" };
 const currencies = { INR: "Indian Rupee", CAD: "Canadian Dollar", USD: "US Dollar", GBP: "British Pound", EUR: "Euro", AUD: "Australian Dollar", SGD: "Singapore Dollar" };
-const emptyAccount = { name: "", email: "", password: "" };
-const adminViews = [["overview", "Payment overview"], ["manage", "Agreements & invoices"], ["setup", "Client setup"], ["password", "Reset password"]];
+const adminViews = [["overview", "Payment overview"], ["clients", "Clients"], ["setup", "New agreement"], ["manage", "Agreements & invoices"], ["password", "Reset password"]];
 
 const initial = {
-  clientName: "", clientEmail: "", clientPhone: "", billingMode: "fixed", currency: "INR", monthlyFee: "", hourlyRate: "", durationMonths: "",
+  clientId: "", clientName: "", clientEmail: "", clientPhone: "", billingMode: "fixed", autoInvoice: true, invoiceDay: "1", paymentTermsDays: "7", currency: "INR", monthlyFee: "", hourlyRate: "", durationMonths: "",
   startMonth: today().slice(0, 7), serviceDescription: "Project support and technical discussions",
 };
 
@@ -189,16 +190,17 @@ export default function ConsultingAdminPage() {
   const [sending, setSending] = useState(null);
   const [access, setAccess] = useState("loading");
   const [gateway, setGateway] = useState(null);
-  const [account, setAccount] = useState(emptyAccount);
-  const [credentials, setCredentials] = useState(null);
-  const [accountBusy, setAccountBusy] = useState(false);
+  const [clients, setClients] = useState([]);
   const [view, setView] = useState("overview");
   const [manageEmail, setManageEmail] = useState("");
   const [resetEmail, setResetEmail] = useState("");
   const agreementQuote = useInrQuote(form.currency);
 
   async function load() {
-    try { setAgreements((await getConsultingAgreements()).agreements || []); setAccess("authorized"); }
+    try {
+      const [agreementResult, clientResult] = await Promise.all([getConsultingAgreements(), getConsultingClients()]);
+      setAgreements(agreementResult.agreements || []); setClients(clientResult.clients || []); setAccess("authorized");
+    }
     catch (error) { setNotice(error.message); setAccess("denied"); }
   }
   useEffect(() => {
@@ -207,22 +209,16 @@ export default function ConsultingAdminPage() {
   }, []);
   function change(key, value) { setForm((current) => ({ ...current, [key]: value })); }
 
-  async function createClient(event) {
-    event.preventDefault();
-    setAccountBusy(true); setCredentials(null); setNotice("");
-    try {
-      const { credentials } = await createConsultingClient(account);
-      setCredentials(credentials);
-      setForm(current => ({ ...current, clientName: account.name, clientEmail: account.email }));
-      setAccount(emptyAccount);
-    } catch (error) { setNotice(error.message); }
-    finally { setAccountBusy(false); }
+  function chooseClient(id) {
+    const client = clients.find(item => item.id === id);
+    setForm(current => ({ ...current, clientId: id, clientName: client?.name || "", clientEmail: client?.email || "", clientPhone: client?.phone || "" }));
   }
+  function newAgreementFor(client) { setForm({ ...initial, clientId: client.id, clientName: client.name, clientEmail: client.email, clientPhone: client.phone }); setView("setup"); }
 
   async function submit(event) {
     event.preventDefault(); setBusy(true); setNotice("");
     try {
-      await createConsultingAgreement(form);
+      await createConsultingAgreement({ ...form, autoInvoice: form.billingMode === "fixed" && form.autoInvoice });
       setManageEmail(form.clientEmail.trim().toLowerCase()); setView("manage"); setForm(initial); setNotice("Agreement saved. Release an invoice when ready."); await load();
     } catch (error) { setNotice(error.message); }
     finally { setBusy(false); }
@@ -242,7 +238,6 @@ export default function ConsultingAdminPage() {
   }
   function openPasswordReset(email = "") { setResetEmail(email); setView("password"); }
   function selectView(nextView) {
-    setCredentials(null);
     if (nextView === "manage") manageClient();
     else if (nextView === "password") openPasswordReset();
     else setView(nextView);
@@ -257,32 +252,20 @@ export default function ConsultingAdminPage() {
         {access === "loading" && <p className="mt-8 text-muted">Checking administrator access…</p>}
         {access === "denied" && <div className="mt-8 rounded-xl border border-line p-6"><h2 className="font-bold">Administrator access required</h2><p className="mt-2 text-muted">{notice}</p><Link href="/account" className="mt-4 inline-block rounded-lg bg-brand-500 text-white px-4 py-2">Sign in to admin account</Link></div>}
         {access === "authorized" && <>
-        <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3"><nav aria-label="Consulting administration" className="flex flex-wrap gap-2">{adminViews.map(([key, label]) => <button key={key} type="button" aria-current={view === key ? "page" : undefined} onClick={() => selectView(key)} className={`rounded-xl px-4 py-2.5 text-sm font-semibold ${view === key ? "bg-ink text-white" : "text-muted hover:bg-white hover:text-ink"}`}>{label}</button>)}</nav><div className="flex items-center gap-3"><span className={`rounded-full px-3 py-1 text-xs font-semibold ${gateway?.live ? "bg-emerald-50 text-emerald-700" : "bg-stone-100 text-stone-600"}`}>{gateway?.live ? "Razorpay live" : "Gateway status unavailable"}</span><button type="button" onClick={() => selectView("setup")} className="rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white">+ New client</button></div></div>
+        <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3"><nav aria-label="Consulting administration" className="flex flex-wrap gap-2">{adminViews.map(([key, label]) => <button key={key} type="button" aria-current={view === key ? "page" : undefined} onClick={() => selectView(key)} className={`rounded-xl px-4 py-2.5 text-sm font-semibold ${view === key ? "bg-ink text-white" : "text-muted hover:bg-white hover:text-ink"}`}>{label}</button>)}</nav><div className="flex items-center gap-3"><span className={`rounded-full px-3 py-1 text-xs font-semibold ${gateway?.live ? "bg-emerald-50 text-emerald-700" : "bg-stone-100 text-stone-600"}`}>{gateway?.live ? "Razorpay live" : "Gateway status unavailable"}</span><button type="button" onClick={() => selectView("clients")} className="rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white">+ New client</button></div></div>
 
         {notice && <p role="status" className="mt-5 rounded-xl border border-brand-400/20 bg-brand-400/5 p-4 text-sm text-brand-500">{notice}</p>}
 
         {view === "overview" && <ConsultingAdminDashboard agreements={agreements} today={today()} onRefresh={load} onManage={manageClient} />}
         {view === "password" && <ResetPasswordForm key={resetEmail} initialEmail={resetEmail} />}
+        {view === "clients" && <ConsultingClients clients={clients} agreements={agreements} onChanged={load} onNewAgreement={newAgreementFor} onManage={manageClient} />}
 
         {view === "setup" && <>
-        <form onSubmit={createClient} className="mt-8 rounded-3xl border border-line bg-white p-6 sm:p-8">
-          <h2 className="text-xl font-bold">Create client login</h2>
-          <p className="mt-2 text-sm text-muted">Generate credentials to share privately. Existing website accounts can use their current login.</p>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <label className="text-sm">Client name<input required className={field} value={account.name} onChange={e => setAccount(a => ({ ...a, name: e.target.value }))} /></label>
-            <label className="text-sm">Email<input required type="email" className={field} value={account.email} onChange={e => setAccount(a => ({ ...a, email: e.target.value }))} /></label>
-            <PasswordField value={account.password} onChange={password => setAccount(current => ({ ...current, password }))} />
-          </div>
-          <button disabled={accountBusy} className="mt-4 rounded-xl bg-brand-500 text-white px-5 py-3 font-semibold disabled:opacity-50">{accountBusy ? "Creating…" : "Create client login"}</button>
-          {credentials && <ClientCredentials credentials={credentials} title="Client login created" onHide={() => setCredentials(null)} />}
-        </form>
-
         <form onSubmit={submit} className="mt-10 rounded-3xl border border-line bg-white p-6 sm:p-8">
           <h2 className="text-xl font-bold">Set up billing agreement</h2>
+          <p className="mt-1 text-sm text-muted">Pick a client account, then choose how they are billed. <button type="button" onClick={() => setView("clients")} className="font-semibold text-brand-500">Add a new client</button></p>
           <div className="mt-6 grid gap-4 md:grid-cols-2">
-            <label className="text-sm text-muted">Client name<input required value={form.clientName} onChange={(e) => change("clientName", e.target.value)} className="mt-2 w-full rounded-xl border border-line bg-white p-3 text-ink" /></label>
-            <label className="text-sm text-muted">Client email<input required type="email" value={form.clientEmail} onChange={(e) => change("clientEmail", e.target.value)} className="mt-2 w-full rounded-xl border border-line bg-white p-3 text-ink" /></label>
-            <label className="text-sm text-muted">Client phone<input required type="tel" value={form.clientPhone} onChange={(e) => change("clientPhone", e.target.value)} placeholder="+91 98765 43210" className="mt-2 w-full rounded-xl border border-line bg-white p-3 text-ink" /></label>
+            <label className="text-sm text-muted md:col-span-2">Client<select required className={field} value={form.clientId} onChange={e => chooseClient(e.target.value)}><option value="">Choose a client…</option>{clients.map(client => <option key={client.id} value={client.id}>{client.name}{client.company ? ` (${client.company})` : ""} · {client.email}</option>)}</select></label>
             <label className="text-sm text-muted">Billing method<select className={field} value={form.billingMode} onChange={e => change("billingMode", e.target.value)}>{Object.entries(modes).filter(([key]) => key !== "legacy").map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
             <label className="text-sm text-muted">Invoice currency<select className={field} value={form.currency} onChange={e => change("currency", e.target.value)}>{Object.entries(currencies).map(([code, label]) => <option key={code} value={code}>{code} – {label}</option>)}</select></label>
             {form.billingMode === "fixed" && <label className="text-sm text-muted">Monthly fee ({form.currency})<input required type="number" min="1" step="0.01" value={form.monthlyFee} onChange={e => change("monthlyFee", e.target.value)} className={field} /><InrEstimate amount={Number(form.monthlyFee) * 100} currency={form.currency} result={agreementQuote} /></label>}
@@ -290,6 +273,14 @@ export default function ConsultingAdminPage() {
             {form.billingMode === "manual" && <p className="self-end text-sm text-muted">Enter a custom amount when releasing each invoice.</p>}
             <label className="text-sm text-muted">Start month<input required type="month" value={form.startMonth} onChange={e => change("startMonth", e.target.value)} className={field} /></label>
             <label className="text-sm text-muted">Term in months (optional)<input type="number" min="1" max="120" placeholder="Ongoing" value={form.durationMonths} onChange={e => change("durationMonths", e.target.value)} className={field} /></label>
+            {form.billingMode === "fixed" && <div className="md:col-span-2 rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4">
+              <label className="flex items-center gap-2 text-sm font-semibold text-ink"><input type="checkbox" checked={form.autoInvoice} onChange={e => change("autoInvoice", e.target.checked)} /> Generate and email invoices automatically every month</label>
+              {form.autoInvoice && <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                <label className="text-sm text-muted">Invoice day of the month<input required type="number" min="1" max="28" className={field} value={form.invoiceDay} onChange={e => change("invoiceDay", e.target.value)} /></label>
+                <label className="text-sm text-muted">Payment due after (days)<input required type="number" min="0" max="60" className={field} value={form.paymentTermsDays} onChange={e => change("paymentTermsDays", e.target.value)} /></label>
+                <p className="text-xs text-muted sm:col-span-2">Each month on day {form.invoiceDay || 1}, at about 9 AM India time, the next invoice is numbered, saved and emailed to the client with a pay link. Payment reminders and receipts follow as today.</p>
+              </div>}
+            </div>}
             <label className="text-sm text-muted md:col-span-2">Service description<textarea required rows="3" value={form.serviceDescription} onChange={(e) => change("serviceDescription", e.target.value)} className="mt-2 w-full rounded-xl border border-line bg-white p-3 text-ink" /></label>
           </div>
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-muted">GST will be recorded as not applicable.</p><button disabled={busy} className="rounded-xl bg-brand-500 text-white px-6 py-3 font-semibold disabled:opacity-50">{busy ? "Creating…" : "Create agreement"}</button></div>
@@ -301,7 +292,7 @@ export default function ConsultingAdminPage() {
         {!managedAgreements.length && <p className="mt-4 text-muted">{manageEmail ? "No agreements for this client." : "No agreements yet."}</p>}
         <div className="mt-6 space-y-6">
           {managedAgreements.map((agreement) => <section key={agreement.id} className="rounded-3xl border border-line bg-white p-6 sm:p-8">
-            <div className="flex flex-wrap justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-brand-500">{modes[agreement.billing_mode || "legacy"]} · {agreement.currency} · {agreement.status}</p><h2 className="mt-2 text-xl font-bold">{agreement.client_name}</h2><p className="mt-1 text-sm text-muted">{agreement.client_email} · {agreement.client_phone}</p></div><div className="text-right"><p className="text-xl font-black">{agreement.billing_mode === "manual" ? "Custom per invoice" : agreement.billing_mode === "hourly" ? money(agreement.hourly_rate_paise, agreement.currency) + "/hour" : money(agreement.monthly_fee_paise, agreement.currency) + "/month"}</p><p className="text-sm text-muted">{agreement.duration_months ? agreement.duration_months + " month term" : "Ongoing"}</p></div></div>
+            <div className="flex flex-wrap justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-brand-500">{modes[agreement.billing_mode || "legacy"]} · {agreement.currency} · {agreement.status}</p><h2 className="mt-2 text-xl font-bold">{agreement.client_name}</h2><p className="mt-1 text-sm text-muted">{agreement.client_email} · {agreement.client_phone}</p></div><div className="text-right"><p className="text-xl font-black">{agreement.billing_mode === "manual" ? "Custom per invoice" : agreement.billing_mode === "hourly" ? money(agreement.hourly_rate_paise, agreement.currency) + "/hour" : money(agreement.monthly_fee_paise, agreement.currency) + "/month"}</p><p className="text-sm text-muted">{agreement.duration_months ? agreement.duration_months + " month term" : "Ongoing"}</p>{agreement.auto_invoice && <p className="mt-1 inline-block rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">Auto-invoice on day {agreement.invoice_day} · due in {agreement.payment_terms_days} days</p>}</div></div>
             {agreement.billing_mode && agreement.billing_mode !== "legacy" && agreement.status === "active" && <ReleaseForm agreement={agreement} gateway={gateway} onComplete={load} />}
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               <button type="button" onClick={() => openPasswordReset(agreement.client_email)} className="rounded-lg border border-line px-4 py-2 text-sm font-semibold hover:border-brand-500 hover:text-brand-500">Reset client password</button>
@@ -309,7 +300,7 @@ export default function ConsultingAdminPage() {
             </div>
             <div className="mt-6 divide-y divide-white/10 rounded-2xl border border-line">
               {!agreement.invoices.length && <p className="p-4 text-sm text-muted">No invoices released for this agreement.</p>}
-              {agreement.invoices.map((invoice) => <div key={invoice.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-semibold">{invoice.billing_month?.slice(0, 7) || "Month " + invoice.cycle_number}: {money(invoice.amount_paise, invoice.currency)} · <span className="capitalize">{invoice.status}</span>{invoice.payment_gateway === "checkout_test" && <span className="ml-2 rounded-md bg-amber-100 px-2 py-1 text-xs font-semibold text-amber-800">TEST ONLY</span>}</p>{invoice.inr_exchange_rate && <p className="mt-1 text-sm text-emerald-700">≈ {money(Math.round(invoice.amount_paise * invoice.inr_exchange_rate))} · {invoice.inr_exchange_rate_source === "manual" ? "Manual" : "Reference"} rate {invoice.inr_exchange_rate} on {date(invoice.inr_exchange_rate_date)}</p>}<p className="mt-1 text-xs text-muted">{invoice.billable_hours != null ? invoice.billable_hours + " hours · " : ""}Due {date(invoice.due_date)}{invoice.reminder_sent_at ? " · Email sent" : ""}</p></div>{invoice.status !== "paid" && !["expired","cancelled"].includes(invoice.status) && <button type="button" disabled={sending === invoice.id} onClick={() => remind(invoice)} className="rounded-lg border border-brand-400/30 px-4 py-2 text-sm text-brand-500 disabled:opacity-50">{sending === invoice.id ? "Sending…" : invoice.reminder_sent_at ? "Resend reminder" : "Send / retry invoice"}</button>}</div>)}
+              {agreement.invoices.map((invoice) => <div key={invoice.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-semibold">{invoice.billing_month?.slice(0, 7) || "Month " + invoice.cycle_number}: {money(invoice.amount_paise, invoice.currency)} · <span className="capitalize">{invoice.status}</span>{invoice.payment_gateway === "checkout_test" && <span className="ml-2 rounded-md bg-amber-100 px-2 py-1 text-xs font-semibold text-amber-800">TEST ONLY</span>}{invoice.auto_generated && <span className="ml-2 rounded-md bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700">AUTO</span>}</p>{invoice.razorpay_invoice_number && <p className="mt-1 text-xs font-semibold text-muted">Invoice {invoice.razorpay_invoice_number}</p>}{invoice.inr_exchange_rate && <p className="mt-1 text-sm text-emerald-700">≈ {money(Math.round(invoice.amount_paise * invoice.inr_exchange_rate))} · {invoice.inr_exchange_rate_source === "manual" ? "Manual" : "Reference"} rate {invoice.inr_exchange_rate} on {date(invoice.inr_exchange_rate_date)}</p>}<p className="mt-1 text-xs text-muted">{invoice.billable_hours != null ? invoice.billable_hours + " hours · " : ""}Due {date(invoice.due_date)}{invoice.reminder_sent_at ? " · Email sent" : ""}</p></div><div className="flex flex-wrap gap-2">{["issued", "paid"].includes(invoice.status) && <button type="button" onClick={() => downloadConsultingInvoice(agreement, invoice)} className="rounded-lg border border-line px-4 py-2 text-sm font-semibold hover:border-brand-500 hover:text-brand-500">Download PDF</button>}{invoice.status !== "paid" && !["expired","cancelled"].includes(invoice.status) && <button type="button" disabled={sending === invoice.id} onClick={() => remind(invoice)} className="rounded-lg border border-brand-400/30 px-4 py-2 text-sm text-brand-500 disabled:opacity-50">{sending === invoice.id ? "Sending…" : invoice.reminder_sent_at ? "Resend reminder" : "Send / retry invoice"}</button>}</div></div>)}
             </div>
           </section>)}
         </div></>}
