@@ -8,6 +8,68 @@ export function blogSocialImage(slug) {
 
 export const blogPosts = [
   {
+    "slug": "power-pages-table-permissions-list-shows-no-records",
+    "ebook": {
+      "slug": "power-pages-bible",
+      "title": "The Power Pages Bible",
+      "why": "The Power Pages Bible explains web roles, table permissions, parent-child access, authentication and secure lists and forms from the ground up."
+    },
+    "category": "Power Pages",
+    "title": "Power Pages list shows no records? A step-by-step guide to table permissions",
+    "summary": "The list works for you in the maker studio, but signed-in customers see nothing, or worse, see everything. Almost every case comes back to table permissions and web roles. The order we check them in.",
+    "publishedAt": "2026-12-31",
+    "status": "Problem-solving guide",
+    "intro": "A new Power Pages site goes live, a customer signs in, and the list of their cases is empty. Or the opposite: an internal tester notices they can see every customer's records. Both problems usually have the same root. Power Pages restricts access to Dataverse records by default, and the only way to open it up is table permissions linked to web roles. Here is how they fit together and the order we troubleshoot them in.",
+    "sections": [
+      {
+        "title": "Start from the default: nothing is visible",
+        "paragraphs": [
+          "Microsoft's documentation is clear that access to Dataverse records is automatically restricted in Power Pages when you use forms, lists, Liquid, the Portals Web API and other components that read Dataverse tables. An empty list is therefore not a bug. It means no table permission grants that user access to those records yet.",
+          "To allow access you create a table permission, choose its access type and privileges, and associate it with one or more web roles. A table permission with no web role has no effect, and the studio will not save one without a role."
+        ]
+      },
+      {
+        "title": "Pick the right access type",
+        "paragraphs": [
+          "Global access applies the permission to all records in the table for users in the selected roles. Contact access limits it to records related to the signed-in user, and needs a relationship between the contact and the table. Account access limits it to records related to the signed-in user's account, which suits business customers who share records with colleagues. Self access applies only to the user's own contact record, the usual choice for a profile page.",
+          "For records that hang off another record, such as notes or line items under a case, you add a child permission to the existing parent permission in the design studio. Child permissions inherit their web roles from the parent. Microsoft also lists a Custom access type, in preview and only for sites with enhanced authorization, that filters records with FetchXML conditions."
+        ]
+      },
+      {
+        "title": "Check the web role behind it",
+        "paragraphs": [
+          "A web role is a collection of permissions to your site's content, and users must be assigned to one before they can reach restricted tables or pages. You can mark one web role per site as the Authenticated Users role, which becomes the default for every signed-in user, and one as the Anonymous Users role, which applies to visitors who are not signed in and respects only table permissions.",
+          "If one customer sees data and another does not, compare their contact records: the web roles assigned, and the relationship that a Contact or Account access type relies on. A missing account on the contact is one of the most common causes of an empty list."
+        ]
+      },
+      {
+        "title": "Our troubleshooting order",
+        "paragraphs": [
+          "First, confirm a table permission exists for the exact table the list or form uses. Second, check the access type matches how the data is related: Contact, Account or a parent-child chain. Third, check the privileges, such as read for a list and create for a form that adds records. Fourth, check that the permission is linked to a web role the user actually has. Fifth, check the user's contact record has the relationship the access type needs.",
+          "When everything looks right but a related subgrid is still empty, look at the child permission: if the parent is deactivated, its children stay active but have no effect."
+        ]
+      },
+      {
+        "title": "The mistake that costs the most",
+        "paragraphs": [
+          "When a list is empty the day before go-live, the quick fix is Global access on the Authenticated Users role. The list fills up, and every signed-in customer can now read every other customer's records. Use Global only for genuinely public reference data, such as a product catalogue or knowledge articles, and scope everything personal through Contact, Account or child permissions. Test with two different customer logins before launch.",
+          "The Power Pages Bible covers web roles, table permissions, parent-child access and authentication in depth, with a running example from first page to secure portal."
+        ]
+      }
+    ],
+    "takeaway": "Power Pages shows no Dataverse data until a table permission, with the right access type and privileges, is linked to a web role the user holds. Scope personal data by contact or account, keep Global for public data, and test with two customer logins.",
+    "sources": [
+      {
+        "label": "Microsoft Learn · Configure table permissions in Power Pages",
+        "url": "https://learn.microsoft.com/power-pages/security/table-permissions"
+      },
+      {
+        "label": "Microsoft Learn · Create and assign web roles",
+        "url": "https://learn.microsoft.com/power-pages/security/create-web-roles"
+      }
+    ]
+  },
+  {
     "slug": "dynamics-365-vs-salesforce-sales-cloud-comparison",
     "ebook": {
       "slug": "the-dynamics-365-ce-crm-sales-bible",
