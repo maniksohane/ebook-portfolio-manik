@@ -36,7 +36,7 @@ export function buildConsultingInvoice(agreement, invoice) {
   text("CONSULTANCY SERVICES", 15, 20, { size: 19, bold: true });
   text("101, Risi Kuteer, Plot No. ED 36, Sch. 94", 15, 27, { color: muted });
   text("Near Noble Public School, Ring Road, Khajrana, Indore", 15, 32, { color: muted });
-  text(`Phone: +91 7869856016  ·  ${business.email}`, 15, 37, { color: muted });
+  text(`Phone: ${business.phone}  ·  ${business.email}`, 15, 37, { color: muted });
   text("INVOICE", 195, 20, { size: 23, bold: true, color: red, align: "right" });
   text(paid ? "PAID" : "PAYMENT DUE", 195, 30, { size: 12, bold: true, color: paid ? [0, 110, 75] : red, align: "right" });
   if (test) text("TEST ONLY - NO REAL PAYMENT", 195, 39, { size: 9, bold: true, color: red, align: "right" });
