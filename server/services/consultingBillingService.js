@@ -117,7 +117,7 @@ async function createAgreement(input, adminUserId) {
     const client = input.clientId ? await loadClient(input.clientId) : null;
     const details = client ? { ...input, clientName: client.name, clientEmail: client.email, clientPhone: client.phone } : input;
     const payload = { ...validateEngagement(details), ...validateAutomation(input), created_by: adminUserId };
-    payload.client_id = client?.id || await findClientIdByEmail(payload.client_email);
+    payload.client_id = client?.id || await findClientIdByEmail(payload.client_email) || await addClientFromAgreement(payload, adminUserId);
     const { data, error } = await supabase.from("consulting_agreements").insert(payload).select().single();
     if (error) {
       if (error.code === "23505") throw Object.assign(new Error("An active agreement already exists for this client and start month."), { status: 409 });
@@ -336,10 +336,10 @@ function optionalText(value, max, label) {
 function validateClient(input = {}) {
   const name = String(input.name || "").trim();
   const email = String(input.email || "").trim().toLowerCase();
-  const phone = String(input.phone || "").trim();
+  const phone = String(input.phone || "").trim() || null;
   if (!name || name.length > 150) throw badRequest("Enter the client's name (up to 150 characters).");
   if (!emailPattern.test(email)) throw badRequest("Enter a valid client email address.");
-  if (!phonePattern.test(phone)) throw badRequest("Enter a valid client phone number.");
+  if (phone && !phonePattern.test(phone)) throw badRequest("Enter a valid client phone number, for example +91 98765 43210.");
   const gstin = optionalText(input.gstin, 15, "GSTIN")?.toUpperCase() || null;
   if (gstin && !gstinPattern.test(gstin)) throw badRequest("Enter a valid 15-character GSTIN, or leave it blank.");
   return {
@@ -364,6 +364,17 @@ async function findClientIdByEmail(email) {
   return data?.id || null;
 }
 
+// An agreement typed in by hand (or from an older admin page) still gets a
+// client account, so it shows on the Clients tab.
+async function addClientFromAgreement(agreement, adminUserId) {
+  const { data, error } = await supabase.from("consulting_clients").insert({
+    name: agreement.client_name, email: agreement.client_email, phone: agreement.client_phone, created_by: adminUserId,
+  }).select("id").single();
+  if (error?.code === "23505") return findClientIdByEmail(agreement.client_email);
+  if (error) throw error;
+  return data.id;
+}
+
 async function listClients() {
   const { data, error } = await supabase.from("consulting_clients").select(clientColumns).order("name", { ascending: true });
   if (error) throw error;
@@ -371,8 +382,14 @@ async function listClients() {
 }
 
 async function createClient(input = {}, adminUserId) {
-  const payload = { ...validateClient(input), created_by: adminUserId };
   const createLogin = input.createLogin !== false && input.createLogin !== "false";
+  if (!String(input.phone || "").trim() && createLogin) {
+    // Login only, as the earlier admin page sends it. The client account is
+    // saved when their agreement is set up with a phone number.
+    return { client: null, credentials: await provisionClient({ name: input.name, email: input.email, password: input.password }) };
+  }
+  const payload = { ...validateClient(input), created_by: adminUserId };
+  if (!payload.phone) throw badRequest("Enter the client's phone number, for example +91 98765 43210.");
   const { data: client, error } = await supabase.from("consulting_clients").insert(payload).select(clientColumns).single();
   if (error) {
     if (error.code === "23505") throw badRequest("A client with this email already exists. Edit that client instead.", 409);
