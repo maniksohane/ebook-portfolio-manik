@@ -351,4 +351,22 @@ test("client details are normalised and GSTIN is checked", () => {
   assert.equal(valid.billing_address, null);
   assert.throws(() => billing.validateClient({ name: "A", email: "a@example.com", phone: "9876543210", gstin: "1234" }), /GSTIN/);
   assert.throws(() => billing.validateClient({ name: "A", email: "nope", phone: "9876543210" }), /email/);
+  // The phone is optional on the account, so a login-only form still works,
+  // and spaces, dashes and brackets are accepted.
+  assert.equal(billing.validateClient({ name: "A", email: "a@example.com" }).phone, null);
+  for (const phone of ["+91 98765 43210", "9876543210", "+91-98765-43210", "(0731) 255 1234"]) assert.equal(billing.validateClient({ name: "A", email: "a@example.com", phone }).phone, phone);
+  assert.throws(() => billing.validateClient({ name: "A", email: "a@example.com", phone: "abc" }), /phone/);
+});
+
+test("a login-only request (no phone) creates just the login, as the earlier admin page sends it", async () => {
+  let inserted = false;
+  const billing = service({ "../config/supabase": {
+    auth: { admin: { async createUser() { return { data: { user: { id: "user-1" } }, error: null }; } } },
+    from() { inserted = true; throw new Error("no table write expected"); },
+  } });
+  const result = await billing.createClient({ name: "Example client", email: "client@example.com" }, "admin-1");
+  assert.equal(result.client, null);
+  assert.equal(result.credentials.email, "client@example.com");
+  assert.equal(inserted, false);
+  await assert.rejects(billing.createClient({ name: "A", email: "a@example.com", createLogin: false }, "admin-1"), /phone number/);
 });
