@@ -8,6 +8,63 @@ export function blogSocialImage(slug) {
 
 export const blogPosts = [
   {
+    "slug": "copilot-in-sharepoint-december-2026-dashboards-forms-templates",
+    "ebook": {
+      "slug": "sharepoint-bible",
+      "title": "The SharePoint Bible",
+      "why": "The SharePoint Bible explains lists and libraries, permissions and sharing, metadata, Microsoft Purview and Copilot readiness, the groundwork every one of these Copilot features relies on."
+    },
+    "category": "SharePoint",
+    "title": "Copilot in SharePoint, December 2026: dashboards from lists, forms from templates, and what to check first",
+    "summary": "Microsoft's December update lets Copilot turn a list into a live dashboard, build guided forms and generate documents from your own templates. What each feature does, who needs a licence, and the admin change that retired three PowerShell settings.",
+    "publishedAt": "2027-01-01",
+    "status": "Release update",
+    "intro": "Microsoft's December 2026 update to Copilot in SharePoint moves it from answering questions about content to building things with it. A list can become a live dashboard, an approved template can become a fill-in form, and a conversation can end in a finished PDF. The updates apply to customers with a Microsoft 365 Copilot licence in worldwide commercial environments. Microsoft's post does not label each feature as preview or generally available, so check the Message Center for your own tenant before you plan around a date.",
+    "sections": [
+      {
+        "title": "Dashboards and reports from your lists",
+        "paragraphs": [
+          "HTML list views turn the data in a list or library into a live, interactive HTML dashboard or report, saved as a view. The licensing detail matters here: only the person who builds the view needs a Copilot licence. Anyone who can open the list can use the view, which makes it one of the easier Copilot features to share across a team.",
+          "Richer interactive reports let Copilot build HTML pages with charts, diagrams and 3D, using libraries such as Chart.js, D3 and Mermaid that SharePoint hosts and keeps up to date. You can edit the generated HTML by hand in the HTML editor, or edit text inline in OneDrive, and you can preview generated HTML, pages and cards in place before you publish anything."
+        ]
+      },
+      {
+        "title": "Forms and documents from your own templates",
+        "paragraphs": [
+          "Interactive forms put a guided form over a list or library, so Copilot acts only on what the user confirms. A saved form can be reused. This is a useful pattern for requests that used to arrive as free-text emails, because the form collects the same fields every time.",
+          "You can also turn an approved template into a fill-in form that produces consistent documents, and set up collection forms that gather documents into a library. Copilot can create a finished or blank PDF from text, tables, images and links you give it, and convert an Office document, such as a Word report, to PDF from the conversation."
+        ]
+      },
+      {
+        "title": "Smaller changes users will notice",
+        "paragraphs": [
+          "A prompt gallery in OneDrive offers ready-made prompts grouped into Create, Analyze, Find and Collaborate, and places the chosen prompt in the chat box for editing. Copilot also now pauses to ask clarifying questions in a question card when a request is ambiguous, instead of guessing."
+        ]
+      },
+      {
+        "title": "The admin change: three PowerShell settings retired",
+        "paragraphs": [
+          "If your tenant used the preview opt-out settings KnowledgeAgentScope, KnowledgeAgentSelectedSitesList or KnowledgeAgentSelectedSitesListOperation, note that Microsoft retired them in early November. Availability is now managed through Site AI settings and Restricted Content Discovery. Any internal runbook or script that still sets those values should be updated."
+        ]
+      },
+      {
+        "title": "What to check before you roll it out",
+        "paragraphs": [
+          "Copilot works with the content each person can already reach, so the first job is permissions and sharing: sites shared with everyone, broken inheritance and old guest links all become more visible once people can ask for dashboards and summaries. Restricted Content Discovery and Site AI settings are the controls Microsoft now points to for limiting which sites take part.",
+          "Then look at information architecture. A dashboard built from a list is only as good as the list's columns, so consistent metadata and content types pay off immediately. Templates deserve the same care: pick a small set of approved templates before turning them into forms, so the documents Copilot produces are the ones your organisation actually wants.",
+          "The SharePoint Bible covers each of these foundations, from lists, libraries and metadata to permissions, Microsoft Purview retention and a full chapter on governance and Copilot readiness."
+        ]
+      }
+    ],
+    "takeaway": "Copilot in SharePoint can now build dashboards from lists, guided forms and documents from your templates. Clean up permissions and metadata first, update any scripts that used the retired PowerShell settings, and confirm availability in your own tenant.",
+    "sources": [
+      {
+        "label": "Microsoft SharePoint Blog · What's New in Copilot in SharePoint: December 2026",
+        "url": "https://techcommunity.microsoft.com/blog/spblog/whats-new-in-copilot-in-sharepoint-december-2026/4535424"
+      }
+    ]
+  },
+  {
     "slug": "power-pages-table-permissions-list-shows-no-records",
     "ebook": {
       "slug": "power-pages-bible",
