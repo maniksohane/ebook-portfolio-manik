@@ -8,6 +8,82 @@ export function blogSocialImage(slug) {
 
 export const blogPosts = [
   {
+    "slug": "customer-insights-journeys-emails-not-sending-consent-suppression",
+    "ebook": {
+      "slug": "dynamics-365-ce-crm-marketing-bible-2026",
+      "title": "The Dynamics 365 CE/CRM Customer Insights/Marketing Bible",
+      "why": "The Marketing Bible covers real-time journeys, consent and compliance profiles, segments, email design and deliverability from the ground up, so you can set them up right before the first send."
+    },
+    "category": "Marketing",
+    "title": "Customer Insights - Journeys emails not reaching people? Check the journey, consent and suppression, in that order",
+    "summary": "The journey is live, the segment has 10,000 people, and far fewer emails went out. In almost every case the answer sits in one of three places: the consent check, the suppression list or the journey's own exit reasons. How to find which one.",
+    "publishedAt": "2027-01-02",
+    "status": "Problem-solving guide",
+    "intro": "A marketing team launches a real-time journey to a segment of 10,000 contacts. The next morning the numbers don't add up: fewer people started the journey, fewer emails were sent, and some that were sent never arrived. Customer Insights - Journeys is usually doing exactly what it was configured to do. The job is to find which rule stopped each message. Here is the order we check things in, with what Microsoft's documentation says about each one.",
+    "sections": [
+      {
+        "title": "1. Start with the journey's own analytics",
+        "paragraphs": [
+          "Before touching consent or deliverability, open the journey's analytics. Microsoft's operational analytics is designed to explain why the number of customers in the starting segment differs from the number who reached the first step, why customers who were triggered didn't reach the first step, and why and where customers exited before completing each step.",
+          "Open a step's flow details to see exit reasons, and select the list icon to see the individual people and the reason code for their status. You can export lists of customers who exited a step, up to 50,000 records. One caveat from Microsoft: operational analytics prioritises speed, so counts can look out of sequence while a journey is still running and only total correctly once execution completes. Don't raise an alarm over numbers from the first hour.",
+          "For each email, the delivery details show how many messages were sent, blocked or bounced, along with the reasons. That split tells you where to look next: blocked messages point to consent and compliance settings, bounced messages point to addresses and deliverability."
+        ]
+      },
+      {
+        "title": "2. Check the consent rules, not just the contact",
+        "paragraphs": [
+          "Right before sending, the service checks the email's purpose, its optional topic, the contact point consent records and the enforcement model on that purpose. You pick the compliance profile, purpose and topic in the email's header settings, so a journey that uses the wrong purpose can block people who would happily receive the right one.",
+          "The enforcement model decides what happens when a person has no consent record at all. Restrictive sends only to addresses that have explicitly opted in, so missing consent means blocked. Nonrestrictive sends unless the address has opted out, so missing consent means sent. Disabled skips consent checks entirely, and Microsoft warns that it sends even to people who opted out. By default the Commercial purpose uses Nonrestrictive and the Transactional purpose uses Disabled, and Microsoft notes these are product defaults, not legal advice.",
+          "Two details catch teams out. Consent is stored per email address or phone number, not per contact record, so two contacts sharing an address share one consent state. And the Allow Tracking field on the contact is a separate check for tracking that applies only to contacts, not to leads. If a whole region is blocked, look at its compliance profile and purpose before anyone edits thousands of contact records."
+        ]
+      },
+      {
+        "title": "3. Look at the suppression list",
+        "paragraphs": [
+          "Bounced or silently missing emails often come from the suppression list. Microsoft adds an address after a hard bounce, after five consecutive soft bounces to the same address, and when a recipient marks your email as spam. Deliverability engineers can also add patterns such as disposable email domains.",
+          "Soft-bounce suppressions expire on a rising scale: 7 days the first time, then 14, 30 and finally 180 days from the fourth time. Hard-bounce information is kept for 180 days. Spam complaints don't expire, and only the recipient can ask for removal. Suppression applies to the email address, not to the contact or lead record.",
+          "You can remove eligible addresses from a contact's Communication tab with Remove from suppression list, for example a soft-bounced address whose mailbox problem is fixed, or a hard-bounced address on your own sending domain. If the real problem is a typo, Microsoft's advice is to correct the address on the contact instead of removing the bad one from the list."
+        ]
+      },
+      {
+        "title": "4. If internal colleagues are missing emails, check your own mail filters",
+        "paragraphs": [
+          "When the people not receiving emails are your own staff, the usual cause is a spam filter quarantining the mail. Microsoft's troubleshooting guidance is to add Customer Insights - Journeys to your SPF record and to allowlist the sending service in your email security product, using the published list of public IP addresses used for sending."
+        ]
+      },
+      {
+        "title": "5. Keep an eye on the account-level limits",
+        "paragraphs": [
+          "Individual blocks are one thing. Microsoft can also suspend sending for the whole account. Its email policies set a hard-bounce limit of 8%, with under 2% preferred, and a spam-report limit of 0.3%. Purchased, rented or scraped lists are grounds for termination, and bulk sending from the default domain is a suspension cause. If sending is suspended, a warning banner appears in the email tool with the problem and recommendations.",
+          "This is why the suppression list exists, and why forcing addresses back onto a send list is the wrong fix. Authenticate your own sending domain, clean lists before importing them, and watch bounce and complaint rates after every large send."
+        ]
+      }
+    ],
+    "takeaway": "Work out first whether messages were blocked or bounced. Blocked usually means the purpose, compliance profile or enforcement model, bounced means the address or the suppression list. Fix the rule, not the contact records, and never push suppressed addresses back onto a list.",
+    "sources": [
+      {
+        "label": "Microsoft Learn · Access and interpret analytics (real-time journeys)",
+        "url": "https://learn.microsoft.com/en-us/dynamics365/customer-insights/journeys/real-time-marketing-analytics"
+      },
+      {
+        "label": "Microsoft Learn · Email and text consent in real-time journeys",
+        "url": "https://learn.microsoft.com/en-us/dynamics365/customer-insights/journeys/real-time-marketing-email-text-consent"
+      },
+      {
+        "label": "Microsoft Learn · How Customer Insights - Journeys uses suppression lists",
+        "url": "https://learn.microsoft.com/en-us/dynamics365/customer-insights/journeys/suppression-lists"
+      },
+      {
+        "label": "Microsoft Learn · Email policies",
+        "url": "https://learn.microsoft.com/en-us/dynamics365/customer-insights/journeys/email-policies"
+      },
+      {
+        "label": "Microsoft Learn · Troubleshoot email delivery",
+        "url": "https://learn.microsoft.com/en-us/dynamics365/marketing/email-troubleshooting"
+      }
+    ]
+  },
+  {
     "slug": "copilot-in-sharepoint-december-2026-dashboards-forms-templates",
     "ebook": {
       "slug": "sharepoint-bible",
