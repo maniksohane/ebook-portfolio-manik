@@ -8,6 +8,76 @@ export function blogSocialImage(slug) {
 
 export const blogPosts = [
   {
+    "slug": "dynamics-365-sales-forecast-zero-blank-not-updating-troubleshooting",
+    "ebook": {
+      "slug": "the-dynamics-365-ce-crm-sales-bible",
+      "title": "The Dynamics 365 CE/CRM Sales Bible",
+      "why": "The Sales Bible explains opportunities, pipeline, forecast categories, goals and forecasting from the ground up, so the numbers in the forecast grid make sense before anything goes wrong."
+    },
+    "category": "Sales",
+    "title": "Dynamics 365 Sales forecast showing zeros, blanks or old numbers: a troubleshooting guide",
+    "summary": "A sales manager opens the forecast on Monday morning and the pipeline column says zero, a won deal is still sitting in Pipeline, or nobody below them can see the forecast at all. Most of these come back to a handful of settings. What each symptom means and how to fix it.",
+    "publishedAt": "2027-01-03",
+    "status": "Problem-solving guide",
+    "intro": "Forecasting in Dynamics 365 Sales is one of the features leaders look at every week, which means problems with it get noticed quickly. The good news is that the forecast engine is predictable: it reads opportunities through a configuration, a hierarchy, a set of permissions and a couple of background processes. When a number looks wrong, one of those is usually the reason. This guide walks through the symptoms we see most, with the causes and fixes Microsoft documents for each.",
+    "sections": [
+      {
+        "title": "How the forecast gets its numbers",
+        "paragraphs": [
+          "A forecast is configured in the Sales Hub app under App Settings, Performance management, Forecast configuration. The setup runs in order: choose a template, define and schedule the forecast model, provide access permissions, configure columns and layouts, configure drill-down entities, set advanced options, then activate the forecast and upload quota data.",
+          "Two details matter for troubleshooting. A forecast is built on a hierarchy, and the users in that hierarchy get access after activation. And the forecast columns such as Pipeline, Best case, Committed and Won depend on each opportunity's Forecast category, which an out-of-the-box workflow keeps in line with the opportunity's status.",
+          "If you never configure a forecast, sellers still see a default forecast for the current month. It can't be customised, deleted or deactivated, which is a common reason teams think their own configuration is missing when it was simply never activated."
+        ]
+      },
+      {
+        "title": "Symptom 1: the forecast shows zero or blank values",
+        "paragraphs": [
+          "If every user sees 0 or an empty value in a column, check field-level security first. Microsoft documents that when field security is enabled on the columns used as the Selector, Amount field or Date field, the forecast can't read them. The fix is to open the field security profile for that column, add the Dynamics 365 Sales Forecasting user, grant Read under Field Permissions, save, and then recalculate the forecast.",
+          "This one is easy to cause by accident. A security review locks down the Est. Revenue column, nobody thinks about the forecasting service user, and the next Monday the whole pipeline reads zero."
+        ]
+      },
+      {
+        "title": "Symptom 2: won or lost deals stay in the pipeline column",
+        "paragraphs": [
+          "When an opportunity is closed as Won or Lost but stays in its old forecast bucket, the Opportunity Forecast Category Mapping Process workflow is usually disabled. Activate it from the processes list in the customisation settings. Microsoft notes that opportunities changed before you reactivate it need to be corrected by hand, and that you should check the conditions defined for each forecast category.",
+          "The same workflow matters for predictions. The prediction column is calculated by AI models from historical data and the open pipeline, based on the opportunity Status field, and it recalculates automatically every seven days. It can't be recalculated manually. If Forecast category and Status drift apart, predictions get less accurate."
+        ]
+      },
+      {
+        "title": "Symptom 3: people can't see the forecast",
+        "paragraphs": [
+          "For a forecast based on the user hierarchy, a person can see it only if they are the forecast owner set in the Permissions step, hold a security role given read permission in that step, or have had the forecast shared with them. If the Owner lookup field is set to None, nobody can view it.",
+          "If someone can open the grid but drill-down fails with an error retrieving forecast records, they are missing read privileges on the Forecast Configuration table, which an administrator grants in their security role. If an admin can't find the forecast configuration option in App Settings at all, assign the Forecast Manager role, or add the forecast grid and configuration items to the site map of a custom app.",
+          "After upgrading from an older forecasting version, users can also be sent to the old forecast page because an unmanaged layer on the Sales Hub app keeps the old site map entry. Updating the site map entry to the current forecast grid fixes it."
+        ]
+      },
+      {
+        "title": "Symptom 4: the forecast won't activate or the grid won't load",
+        "paragraphs": [
+          "Activation fails when a mandatory part of the configuration is incomplete, or when hierarchy filters exclude the entire hierarchy, so check the Preview in the General step. If the hierarchy uses a lookup column, the Dynamics 365 Sales Forecasting user needs organisation-level Read on that lookup's table through the Forecast AppUser role.",
+          "If the grid shows \"Action (ForecastInstanceActions) for fetching forecasts has been disabled\", the ForecastInstanceActions process has been deactivated, often after the organisation's owner changed. Find it in the Process Center, where it shows as Draft, and activate it. For territory-based forecasts that error after an update, Microsoft's fix is to set the territory Parent relationship back to Hierarchical. And if the underlying records grid is read-only while the page loads, look for custom JavaScript in the forecast configuration that disables it."
+        ]
+      },
+      {
+        "title": "Prevent it next quarter",
+        "paragraphs": [
+          "Add the Dynamics 365 Sales Forecasting user to any security review checklist, so field security and role changes don't silently break the grid. Keep the forecast category mapping workflow and the ForecastInstanceActions process on the list of processes that must stay active after any owner change or deployment. And agree who owns each forecast configuration, so the Permissions step is reviewed when the sales hierarchy changes."
+        ]
+      }
+    ],
+    "takeaway": "Zeros usually mean field security is hiding a column from the forecasting user. Stale buckets usually mean the forecast category mapping workflow is off. Missing forecasts usually mean the Permissions step or a security role. Fix the setting, then recalculate.",
+    "sources": [
+      {
+        "label": "Microsoft Learn · Troubleshoot issues with forecasting",
+        "url": "https://learn.microsoft.com/en-gb/dynamics365/sales/ts-forecasts"
+      },
+      {
+        "label": "Microsoft Learn · Configure forecasts in your organization",
+        "url": "https://learn.microsoft.com/en-us/dynamics365/sales/configure-forecast"
+      }
+    ]
+  },
+  {
     "slug": "customer-insights-journeys-emails-not-sending-consent-suppression",
     "ebook": {
       "slug": "dynamics-365-ce-crm-marketing-bible-2026",
